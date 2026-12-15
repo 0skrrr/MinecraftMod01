@@ -10,7 +10,7 @@ A rift is a thin dark seam between two blocks. Touching it moves a player one-wa
 | Wall rift | On the seam between two wall blocks, 1 to 10 blocks high | Touch it, for example by walking into the wall |
 
 - Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side.
-- Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. Every target currently leads to `backrooms:void`.
+- Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
 

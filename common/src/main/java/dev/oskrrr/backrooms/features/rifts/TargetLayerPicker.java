@@ -14,7 +14,15 @@ public final class TargetLayerPicker {
     private TargetLayerPicker() {
     }
 
-    public static int pick(RandomSource random) {
+    public static int pick(RandomSource random, int currentLayer) {
+        int layer = pickAny(random);
+        while (layer == currentLayer) {
+            layer = pickAny(random);
+        }
+        return layer;
+    }
+
+    private static int pickAny(RandomSource random) {
         int roll = random.nextInt(100);
         if (roll < SHALLOW_PERCENT) {
             return random.nextIntBetweenInclusive(1, SHALLOW_MAX);

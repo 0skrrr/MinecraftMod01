@@ -36,7 +36,7 @@ public final class RiftSpawner {
         return RiftSiteFinder.findNear(level, randomPositionAround(player, random), random)
                 .filter(seam -> isFarFromOtherRifts(level, seam))
                 .filter(seam -> !isVisibleToAnyone(level, seam))
-                .map(seam -> new Rift(seam, TargetLayerPicker.pick(random)))
+                .map(seam -> new Rift(seam, TargetLayerPicker.pick(random, Layers.numberOf(level))))
                 .map(rift -> {
                     Rifts.open(level, rift);
                     return true;

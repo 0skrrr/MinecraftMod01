@@ -3,6 +3,10 @@
   "package": "dev.oskrrr.backrooms.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "layers.MappedRegistryMixin",
+    "layers.MinecraftServerAccessor",
+    "layers.PrepareSpawnTaskMixin",
+    "layers.ServerLevelAccessor",
     "rifts.PlayerChunkSenderMixin",
     "rifts.ServerGamePacketListenerImplMixin"
   ],

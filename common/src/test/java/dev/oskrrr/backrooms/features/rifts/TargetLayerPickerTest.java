@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.rifts;
 
+import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TargetLayerPickerTest {
     private static final int SAMPLES = 100_000;
     private static final RandomSource RANDOM = RandomSource.create(42);
-    private static final int[] PICKS = IntStream.range(0, SAMPLES).map(_ -> TargetLayerPicker.pick(RANDOM)).toArray();
+    private static final int[] PICKS = IntStream.range(0, SAMPLES).map(_ -> TargetLayerPicker.pick(RANDOM, Layers.OVERWORLD)).toArray();
 
     private static double shareBetween(int min, int max) {
         return IntStream.of(PICKS).filter(layer -> layer >= min && layer <= max).count() / (double) SAMPLES;
@@ -33,5 +34,11 @@ class TargetLayerPickerTest {
     @Test
     void abyssHasNoFixedBottom() {
         assertTrue(IntStream.of(PICKS).distinct().filter(layer -> layer > TargetLayerPicker.ABYSS_MIN).count() > 100);
+    }
+
+    @Test
+    void neverLeadsBackToTheLayerItIsIn() {
+        int currentLayer = 5;
+        assertTrue(IntStream.range(0, SAMPLES).map(_ -> TargetLayerPicker.pick(RANDOM, currentLayer)).noneMatch(layer -> layer == currentLayer));
     }
 }
