@@ -1,0 +1,4 @@
+{
+  "backrooms.rifts.command.noRoom": "A rift needs open air in front of it and solid blocks on both sides of the seam",
+  "backrooms.rifts.command.placed": "Placed a rift at %s, %s, %s"
+}

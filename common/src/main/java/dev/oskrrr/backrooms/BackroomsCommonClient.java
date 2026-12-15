@@ -1,0 +1,14 @@
+package dev.oskrrr.backrooms;
+
+import dev.oskrrr.backrooms.features.rifts.RiftsInChunkPayload;
+import dev.oskrrr.backrooms.features.rifts.client.ClientRifts;
+import dev.oskrrr.backrooms.shared.services.ServicesClient;
+
+public final class BackroomsCommonClient {
+    private BackroomsCommonClient() {
+    }
+
+    public static void init() {
+        ServicesClient.CLIENT_NETWORK.registerPayloadHandler(RiftsInChunkPayload.TYPE, ClientRifts::receive);
+    }
+}
