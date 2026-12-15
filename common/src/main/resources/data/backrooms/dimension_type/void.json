@@ -6,9 +6,7 @@
       "can_sleep": "never",
       "explodes": false
     },
-    "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:visual/fog_color": "#000000",
-    "minecraft:visual/sky_color": "#000000"
+    "minecraft:gameplay/respawn_anchor_works": false
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:overworld",
@@ -21,5 +19,6 @@
   "logical_height": 384,
   "min_y": -64,
   "monster_spawn_block_light_limit": 0,
-  "monster_spawn_light_level": 0
+  "monster_spawn_light_level": 0,
+  "skybox": "none"
 }
