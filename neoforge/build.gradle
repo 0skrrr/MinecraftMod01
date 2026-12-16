@@ -5,7 +5,6 @@ plugins {
 
 neoForge {
     version = neoforge_version
-    // Automatically enable neoforge AccessTransformers if the file exists
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
@@ -13,7 +12,7 @@ neoForge {
     runs {
         configureEach {
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
         }
         client {
             client()
@@ -22,7 +21,6 @@ neoForge {
         data {
             clientData()
             gameDirectory = this.mkdir(this.file("runs/data"))
-            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', rootProject.project(':common').file('src/generated/resources/').getAbsolutePath(),
                     '--existing', rootProject.project(':common').file('src/main/resources/').getAbsolutePath()
@@ -40,7 +38,6 @@ neoForge {
     }
 }
 
-// Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
     configurations.named("$variant") {
