@@ -1,0 +1,61 @@
+package dev.oskrrr.backrooms.features.rifts;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.ChunkPos;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RiftIndexTest {
+    private static final Rift ACROSS_CHUNK_BORDER =
+            new Rift(RiftSeam.onFloor(new BlockPos(12, 64, 8), Direction.Axis.X, 10), 3);
+
+    @BeforeAll
+    static void startMinecraftRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    private final RiftIndex index = new RiftIndex();
+
+    @Test
+    void riftIsTouchableFromEveryChunkItReaches() {
+        index.add(ACROSS_CHUNK_BORDER);
+
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableFrom(ChunkPos.pack(0, 0)));
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableFrom(ChunkPos.pack(1, 0)));
+        assertEquals(List.of(), index.touchableFrom(ChunkPos.pack(2, 0)));
+    }
+
+    @Test
+    void riftIsTouchableByAPlayerStandingJustAcrossTheBorder() {
+        Rift onBorder = new Rift(RiftSeam.onWall(new BlockPos(0, 64, 8), Direction.EAST, 2), 1);
+        index.add(onBorder);
+
+        assertEquals(List.of(onBorder), index.touchableFrom(ChunkPos.pack(-1, 0)));
+    }
+
+    @Test
+    void riftIsSentWithExactlyOneChunk() {
+        index.add(ACROSS_CHUNK_BORDER);
+
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.startingIn(ChunkPos.pack(0, 0)));
+        assertEquals(List.of(), index.startingIn(ChunkPos.pack(1, 0)));
+    }
+
+    @Test
+    void findsNeighboursOnlyWithinTheRadius() {
+        index.add(ACROSS_CHUNK_BORDER);
+
+        assertTrue(index.hasRiftWithin(new BlockPos(16 * 4, 0, 0), 4));
+        assertFalse(index.hasRiftWithin(new BlockPos(16 * 5, 0, 0), 4));
+    }
+}

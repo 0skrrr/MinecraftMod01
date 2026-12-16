@@ -17,6 +17,9 @@
       "dev.oskrrr.backrooms.BackroomsClient"
     ]
   },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",

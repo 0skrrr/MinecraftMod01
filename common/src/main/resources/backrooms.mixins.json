@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.oskrrr.backrooms.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [
+    "rifts.PlayerChunkSenderMixin",
+    "rifts.ServerGamePacketListenerImplMixin"
+  ],
+  "client": [
+    "rifts.client.LevelLoadingScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

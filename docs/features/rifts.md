@@ -1,0 +1,69 @@
+# Rifts
+
+A rift is a thin dark seam between two blocks. Touching it moves a player one-way into another layer, at exactly the same coordinates.
+
+## How it behaves
+
+| Kind | Where | How you enter |
+|---|---|---|
+| Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Fall or jump into it. Walking across it does nothing |
+| Wall rift | On the seam between two wall blocks, 1 to 10 blocks high | Touch it, for example by walking into the wall |
+
+- Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side.
+- Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. Every target currently leads to `backrooms:void`.
+- Spectators, dead players and players riding something don't enter. Mobs and items don't either.
+- A rift stays where it is when the blocks around it change. It never expires.
+
+## Natural spawning
+
+Every 20 seconds each dimension with players makes one attempt: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
+
+1. The spot is air, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
+2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
+3. There is no other rift within 8 chunks.
+4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
+
+In 24 test spawns underground, about 1 in 105 attempts succeeded, which is roughly one new rift per 35 minutes. Rifts in caves are mostly 1 to 4 blocks long, because cave floors are uneven. An attempt took 0.02 ms on average and 4 ms at worst, mostly the sight-line checks of the rare spot that passed everything else.
+
+Rifts spawn in the Overworld and in layers, not in the Nether or the End.
+
+## Placing one by hand
+
+Operators only. `position` is the open block in front of the surface, and the rift starts at that block's north-west corner.
+
+```
+/backrooms rift place floor <position> <x|z> <length> [layer]
+/backrooms rift place wall <position> <north|south|west|east> <length> [layer]
+```
+
+The direction of a wall rift is the side it faces, so a rift on a wall south of you faces `north`. Without a layer, one is picked the same way as for natural rifts. The command never tells you which.
+
+## How it is built
+
+| Part | Job |
+|---|---|
+| `RiftSeam` | The visible geometry, and the test whether a moving body enters it |
+| `Rift` | A seam plus its target layer |
+| `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
+| `RiftPassage` | Moves the player |
+| `RiftSpawner`, `RiftSiteFinder`, `Enclosure` | Natural spawning |
+| `RiftSync`, `RiftsInChunkPayload`, `ClientRifts`, `RiftRenderer` | Sending and drawing |
+
+### Why it is built this way
+
+- **Saved data instead of chunk attachments.** Each dimension has one `data/backrooms/rifts.dat`. Both loaders offer chunk attachments, but in different formats, and a world would lose its rifts when moved between Fabric and NeoForge. Rifts are rare enough that one small file per dimension is fine.
+- **One hash lookup per move.** Every rift is listed under each chunk from which it can be touched, so the check for a moving player is a single map lookup.
+- **The check runs on the server, between movement validation and fall damage.** That is the only moment when the new position is trusted and the fall distance is still intact. The client never reports touching a rift.
+- **Whole movements are tested, not just positions,** so a player falling several blocks per tick can't skip through a rift.
+- **Speed comes from the previous movement.** The last movement before contact is cut short by the floor or wall, so the faster of the last two is used for each axis.
+- **Rotation is sent as "unchanged" instead of a number.** Otherwise mouse movement during the network delay would snap back.
+- **The client only receives `RiftSeam`.** The target layer is never sent, so nobody can read it from the network.
+- **Saved data uses the `SAVED_DATA_COMMAND_STORAGE` data fixer type.** Saved data needs a vanilla type, and this one leaves unknown content alone.
+
+### The cut to black
+
+Minecraft shows a loading screen during every dimension change. When the new dimension is a layer, `LevelLoadingScreenMixin` draws it as plain black without text. It lasted 0.1 to 0.2 seconds in testing. Opening a saved world inside a layer still shows the normal progress screen.
+
+### A trap in `handleMovePlayer`
+
+The method calls `doCheckFallDamage` twice, once for accepted moves and once for rejected ones. The order of the two calls in the compiled class **differs between Fabric and NeoForge**, because NeoForge recompiles the game. Selecting "the first call" therefore picks the wrong one on Fabric. `ServerGamePacketListenerImplMixin` selects the first call after `setOnGroundWithMovement`, which only accepted moves reach.

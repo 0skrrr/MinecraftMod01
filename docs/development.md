@@ -39,6 +39,20 @@ Inside `common`, code is grouped by feature under `dev.oskrrr.backrooms.features
 
 `runData` writes generated resources to `common/src/generated/resources`.
 
+## Tests
+
+Logic that doesn't need a running game has JUnit tests in `common/src/test`. `./gradlew build` runs them, and this runs only them:
+
+```bash
+./gradlew :common:test
+```
+
+Tests that touch Minecraft registries have to call `SharedConstants.tryDetectVersion()` and `Bootstrap.bootStrap()` first.
+
+## Mixins
+
+Mixins live in `dev.oskrrr.backrooms.mixin.<feature>` and are listed in `common/src/main/resources/backrooms.mixins.json`, which both loaders use. They can't live inside the feature packages, because the mixin library blocks normal access to every class in the package it is given. When a method calls the same target more than once, don't select it by number alone: NeoForge recompiles the game, so the order can differ from Fabric.
+
 ## Updating versions
 
 All versions are set in `gradle.properties` and the root `build.gradle`:
