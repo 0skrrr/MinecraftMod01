@@ -14,7 +14,7 @@ import java.util.List;
 final class DropShaft {
     static final String ENTRANCE = "drop_entrance";
     static final String LANDING = "drop_landing";
-    static final Vec3i SIZE = new Vec3i(7, 2 * HallwayGrid.STOREY_HEIGHT, 15);
+    static final Vec3i SIZE = new Vec3i(7, HallwayGrid.STOREY_HEIGHT + HallwayGrid.ROOM_HEIGHT, 15);
 
     private static final int EAST_EDGE = SIZE.getX() - 1;
     private static final int SOUTH_EDGE = SIZE.getZ() - 1;
@@ -56,7 +56,7 @@ final class DropShaft {
         if (pos.getY() == 0) {
             return Blocks.BIRCH_PLANKS.defaultBlockState();
         }
-        if (pos.getY() < UPPER_FLOOR) {
+        if (pos.getY() < HallwayGrid.ROOM_HEIGHT) {
             return pos.getY() == 1 && isInShaft(pos) ? Blocks.RED_CARPET.defaultBlockState() : torchOrAir(pos, 0);
         }
         if (isInShaft(pos)) {

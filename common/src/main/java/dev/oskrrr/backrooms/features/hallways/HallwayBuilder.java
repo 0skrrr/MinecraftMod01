@@ -59,7 +59,20 @@ final class HallwayBuilder {
         CellPos cell = new CellPos(HallwayGrid.withinRegion(cellX), HallwayGrid.withinRegion(cellZ));
         for (int storey = 0; storey < storeys.length; storey++) {
             BlockPos origin = new BlockPos(HallwayGrid.firstBlockOf(cellX), HallwayGrid.floorY(storey), HallwayGrid.firstBlockOf(cellZ));
+            fillGap(storeys[storey], cell, origin);
             buildCell(storeys[storey], cell, origin);
+        }
+    }
+
+    private void fillGap(StoreyPlan plan, CellPos cell, BlockPos origin) {
+        boolean isOpen = !plan.isCorridor(cell) && plan.roomAt(cell).isOpenAbove();
+        int firstOpenX = plan.boundary(cell, Direction.WEST) == Boundary.NONE ? 0 : 1;
+        int firstOpenZ = plan.boundary(cell, Direction.NORTH) == Boundary.NONE ? 0 : 1;
+        int lastInCell = HallwayGrid.CELL_SIZE - 1;
+        for (BlockPos pos : BlockPos.betweenClosed(0, HallwayGrid.ROOM_HEIGHT, 0, lastInCell, HallwayGrid.STOREY_HEIGHT - 1, lastInCell)) {
+            if (!isOpen || pos.getX() < firstOpenX || pos.getZ() < firstOpenZ) {
+                setBlock(origin.offset(pos), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            }
         }
     }
 

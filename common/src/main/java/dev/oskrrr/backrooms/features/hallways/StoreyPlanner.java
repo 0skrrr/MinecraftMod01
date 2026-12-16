@@ -135,7 +135,7 @@ public final class StoreyPlanner {
             List<Footprint> fitting = Footprint.covering(shape, cell).stream().filter(this::fits).toList();
             if (!fitting.isEmpty()) {
                 Footprint footprint = Util.getRandom(fitting, random);
-                addRoom(new Room(Util.getRandom(shape.pieces(), random), footprint, 0), footprint.door(), true);
+                addRoom(new Room(Util.getRandom(shape.pieces(), random), footprint, 0, false), footprint.door(), true);
                 return;
             }
         }

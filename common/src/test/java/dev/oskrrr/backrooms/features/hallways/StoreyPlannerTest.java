@@ -70,7 +70,7 @@ class StoreyPlannerTest {
 
     @Test
     void sealedRoomsAreAlwaysTheClosedEndOfAPassage() {
-        Set<String> passagePieces = Set.of("1x2_c_stairs", "1x2_d_stairs", DropShaft.ENTRANCE, DropShaft.LANDING);
+        Set<String> passagePieces = Set.of(Staircase.FROM_NORTH, Staircase.FROM_SOUTH, DropShaft.ENTRANCE, DropShaft.LANDING);
         forManyStoreys((plan, where) -> CellPos.REGION.stream()
                 .filter(cell -> isSealedPassage(plan, cell))
                 .forEach(cell -> assertTrue(passagePieces.contains(plan.roomAt(cell).piece()), where)));

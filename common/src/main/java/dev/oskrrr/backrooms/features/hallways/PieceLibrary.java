@@ -46,6 +46,8 @@ public final class PieceLibrary {
         return switch (key.piece()) {
             case DropShaft.ENTRANCE -> PieceBlocks.arrange(DropShaft.entrance(), DropShaft.SIZE, key.orientation(), ROOM_OFFSET);
             case DropShaft.LANDING -> PieceBlocks.arrange(DropShaft.landing(), DropShaft.SIZE, key.orientation(), ROOM_OFFSET);
+            case Staircase.FROM_NORTH -> PieceBlocks.arrange(Staircase.fromNorth(), Staircase.SIZE, key.orientation(), ROOM_OFFSET);
+            case Staircase.FROM_SOUTH -> PieceBlocks.arrange(Staircase.fromSouth(), Staircase.SIZE, key.orientation(), ROOM_OFFSET);
             default -> loadTemplate(key.piece())
                     .map(template -> PieceBlocks.arrange(withLoweredCeiling(template), template.getSize(), key.orientation(), ROOM_OFFSET))
                     .orElse(PieceBlocks.EMPTY);
@@ -68,8 +70,8 @@ public final class PieceLibrary {
     private static List<StructureBlockInfo> withLoweredCeiling(StructureTemplate template) {
         List<StructureBlockInfo> blocks = new ArrayList<>(blocksOf(template));
         Vec3i size = template.getSize();
-        if (size.getY() < HallwayGrid.STOREY_HEIGHT) {
-            BlockPos.betweenClosedStream(0, size.getY(), 0, size.getX() - 1, HallwayGrid.STOREY_HEIGHT - 1, size.getZ() - 1)
+        if (size.getY() < HallwayGrid.ROOM_HEIGHT) {
+            BlockPos.betweenClosedStream(0, size.getY(), 0, size.getX() - 1, HallwayGrid.ROOM_HEIGHT - 1, size.getZ() - 1)
                     .map(pos -> new StructureBlockInfo(pos.immutable(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), null))
                     .forEach(blocks::add);
         }
