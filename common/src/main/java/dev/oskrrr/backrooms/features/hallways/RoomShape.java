@@ -9,7 +9,7 @@ public enum RoomShape {
             "1x1_a1", "1x1_a2", "1x1_a3", "1x1_a4", "1x1_a5",
             "1x1_b1", "1x1_b2", "1x1_b3", "1x1_b4", "1x1_b5")),
     LONG_WITH_SIDE_DOOR(1, 2, new CellSide(new CellPos(0, 0), Direction.EAST), List.of(
-            "1x2_a1", "1x2_a2", "1x2_a4", "1x2_a5", "1x2_a6", "1x2_a7", "1x2_a8", "1x2_a9",
+            "1x2_a1", "1x2_a2", "1x2_a4", "1x2_a5", "1x2_a7", "1x2_a8", "1x2_a9",
             "1x2_c1", "1x2_c2", "1x2_c3", "1x2_c4")),
     LONG_WITH_END_DOOR(1, 2, new CellSide(new CellPos(0, 1), Direction.SOUTH), List.of(
             "1x2_b1", "1x2_b2", "1x2_b3", "1x2_b4", "1x2_b5",

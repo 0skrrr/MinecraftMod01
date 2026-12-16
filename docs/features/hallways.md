@@ -12,7 +12,7 @@ Every [layer](layers.md) is filled from bottom to top with endless mansion hallw
 
 Bedrock closes the layer at y -64 and y 319. Dark oak planks fill the few blocks between the bedrock and the hallways.
 
-Everything is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors, staircases and 43 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
+Everything is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors, staircases and 40 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
 
 There are no mobs, and the chests are empty.
 
@@ -24,13 +24,15 @@ There are no mobs, and the chests are empty.
 | Stairs down, stairs up | The next layer | The same staircase exists at the same coordinates in both layers, so you can go back |
 | Drop | 2 to 5 layers down | A black shaft. You arrive in the matching landing room and can't climb back up. The landing costs half a heart, because the part you fell before the switch doesn't count |
 
-All staircases look alike. You switch layers about halfway along the stairs. Going up from layer 1 leads to the surface of the Overworld.
+All staircases look alike. You switch layers about halfway along the stairs. Going up from layer 1 leads to the surface of the Overworld, see [Safe arrival](#safe-arrival).
 
 Each region has one passage between every storey and the next, and most of them are ordinary stairs.
 
 ## Safe arrival
 
 Rifts and passages arrive at the same coordinates they started from. If that spot is inside a block, `HallwayArrival` tries one and two blocks higher, and then the middle of the nearest corridor. A player who was moved sideways arrives standing still, because the old speed makes no sense in a new place. Speed and fall distance carry over in all other cases.
+
+Going up to the Overworld works differently, because what is on the surface there is unknown. `OverworldArrival` takes the nearest safe column within 16 blocks of the staircase, and otherwise the nearest one within 16 blocks of the world spawn. Lava, fire, magma, cactus, powder snow, blocked spots and empty columns are not safe. Water is, so you can come up swimming in an ocean. If nothing is safe around the world spawn either, the staircase doesn't lead anywhere and you stay in layer 1.
 
 ## How it is built
 
@@ -83,5 +85,6 @@ Measured on an Apple laptop with the test client running alongside:
 |---|---|
 | Secret rooms (`*_s*`) | They have no door, and contain diamond blocks, spawners or TNT |
 | `1x2_a3` | Contains lava, which would set the wooden hallways on fire |
+| `1x2_a6` | Has a plank wall right behind its only door, so nobody could get in, or out after arriving inside |
 
-`MansionPiecesTest` checks that every piece in use exists, fits its cells and holds nothing harmful. If it fails after a Minecraft update, the mansion has changed.
+`MansionPiecesTest` checks that every piece in use exists, fits its cells, is open behind its door and holds nothing harmful. If it fails after a Minecraft update, the mansion has changed.

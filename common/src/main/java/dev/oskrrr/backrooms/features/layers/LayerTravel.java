@@ -1,11 +1,9 @@
 package dev.oskrrr.backrooms.features.layers;
 
 import dev.oskrrr.backrooms.features.hallways.HallwayArrival;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,10 +23,13 @@ public final class LayerTravel {
         if (destination == player.level()) {
             return false;
         }
-        Vec3 arrival = targetLayer == Layers.OVERWORLD
-                ? surfaceAbove(destination, player.position())
-                : HallwayArrival.findOpenSpot(destination, player, player.position()).orElse(player.position());
-        boolean isMovedAside = arrival.x != player.getX() || arrival.z != player.getZ() || targetLayer == Layers.OVERWORLD;
+        if (targetLayer == Layers.OVERWORLD) {
+            return OverworldArrival.findSafeSpot(destination, player.position())
+                    .filter(arrival -> move(player, destination, arrival, Vec3.ZERO, NOT_FALLING))
+                    .isPresent();
+        }
+        Vec3 arrival = HallwayArrival.findOpenSpot(destination, player, player.position()).orElse(player.position());
+        boolean isMovedAside = arrival.x != player.getX() || arrival.z != player.getZ();
         return isMovedAside
                 ? move(player, destination, arrival, Vec3.ZERO, NOT_FALLING)
                 : move(player, destination, arrival, velocity, fallDistance);
@@ -49,11 +50,5 @@ public final class LayerTravel {
         }
         player.fallDistance = fallDistance;
         return true;
-    }
-
-    private static Vec3 surfaceAbove(ServerLevel overworld, Vec3 position) {
-        BlockPos column = BlockPos.containing(position);
-        overworld.getChunk(column);
-        return Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));
     }
 }

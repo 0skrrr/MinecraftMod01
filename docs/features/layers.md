@@ -24,6 +24,7 @@ A layer without players is not just idle, it isn't in memory at all. What remain
 | `Layers` | The entry point: find a layer, load it, unload abandoned ones |
 | `LayerLoader` | Creates and closes the actual dimension, with a hallway generator for its number |
 | `LayerTravel` | Moves a player to another layer or to the Overworld's surface. Rifts and passages both use it |
+| `OverworldArrival` | Finds a safe spot on the Overworld's surface |
 | `ILevelEventsHelper` | Tells other mods that a dimension was loaded or unloaded, with each loader's own events |
 | `WorldStability` | Decides which content may not trigger the "Experimental Settings" warning |
 

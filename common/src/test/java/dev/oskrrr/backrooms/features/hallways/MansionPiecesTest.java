@@ -6,8 +6,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -26,11 +28,13 @@ import java.io.InputStream;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MansionPiecesTest {
     private static final int WALL = 1;
+    private static final int CELL_MIDDLE = 3;
 
     @BeforeAll
     static void startMinecraft() {
@@ -38,14 +42,31 @@ class MansionPiecesTest {
         Bootstrap.bootStrap();
     }
 
-    private static StructureTemplate load(String piece) throws IOException {
+    private static CompoundTag read(String piece) throws IOException {
         try (InputStream file = StructureTemplate.class.getResourceAsStream("/data/minecraft/structure/woodland_mansion/" + piece + ".nbt")) {
             assertNotNull(file, piece);
-            CompoundTag content = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-            StructureTemplate template = new StructureTemplate();
-            template.load(BuiltInRegistries.BLOCK, content);
-            return template;
+            return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         }
+    }
+
+    private static StructureTemplate load(String piece) throws IOException {
+        StructureTemplate template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK, read(piece));
+        return template;
+    }
+
+    private static BlockState blockAt(CompoundTag piece, BlockPos pos) {
+        ListTag palette = piece.getListOrEmpty("palette");
+        return piece.getListOrEmpty("blocks").compoundStream()
+                .filter(block -> positionOf(block).equals(pos))
+                .map(block -> NbtUtils.readBlockState(BuiltInRegistries.BLOCK, palette.getCompoundOrEmpty(block.getIntOr("state", 0))))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static BlockPos positionOf(CompoundTag block) {
+        ListTag pos = block.getListOrEmpty("pos");
+        return new BlockPos(pos.getIntOr(0, 0), pos.getIntOr(1, 0), pos.getIntOr(2, 0));
     }
 
     private static boolean contains(StructureTemplate template, Block block) {
@@ -64,6 +85,19 @@ class MansionPiecesTest {
             for (Block block : harmful) {
                 assertTrue(!contains(template, block), () -> piece + " contains " + block);
             }
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(RoomShape.class)
+    void everyRoomIsOpenBehindItsDoor(RoomShape shape) throws IOException {
+        BlockPos doorstep = new BlockPos(shape.door().cell().x(), 0, shape.door().cell().z()).multiply(HallwayGrid.CELL_SIZE)
+                .offset(CELL_MIDDLE, 0, CELL_MIDDLE)
+                .relative(shape.door().side(), CELL_MIDDLE);
+        for (String piece : shape.pieces()) {
+            CompoundTag content = read(piece);
+            assertFalse(blockAt(content, doorstep.above()).blocksMotion(), piece);
+            assertFalse(blockAt(content, doorstep.above(2)).blocksMotion(), piece);
         }
     }
 
