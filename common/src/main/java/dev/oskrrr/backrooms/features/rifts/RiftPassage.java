@@ -22,7 +22,7 @@ public final class RiftPassage {
             return false;
         }
         return findEntered(player, movement)
-                .flatMap(rift -> Layers.find(player.level().getServer(), rift.targetLayer()))
+                .map(rift -> Layers.getOrLoad(player.level().getServer(), rift.targetLayer()))
                 .filter(destination -> destination != player.level())
                 .filter(destination -> travel(player, destination, movement))
                 .isPresent();

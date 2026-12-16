@@ -58,9 +58,13 @@ public final class RiftCommand {
 
     private static ArgumentBuilder<CommandSourceStack, ?> lengthAndLayer(SeamFactory seams) {
         return Commands.argument(LENGTH, IntegerArgumentType.integer(RiftSeam.MIN_LENGTH, RiftSeam.MAX_LENGTH))
-                .executes(context -> place(context, seams, TargetLayerPicker.pick(context.getSource().getLevel().getRandom())))
+                .executes(context -> place(context, seams, pickLayer(context.getSource().getLevel())))
                 .then(Commands.argument(LAYER, IntegerArgumentType.integer(Layers.FIRST_LAYER))
                         .executes(context -> place(context, seams, IntegerArgumentType.getInteger(context, LAYER))));
+    }
+
+    private static int pickLayer(ServerLevel level) {
+        return TargetLayerPicker.pick(level.getRandom(), Layers.numberOf(level));
     }
 
     private static int place(CommandContext<CommandSourceStack> context, SeamFactory seams, int layer) throws CommandSyntaxException {

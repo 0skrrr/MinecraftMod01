@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms;
 
+import dev.oskrrr.backrooms.features.layers.Layers;
 import dev.oskrrr.backrooms.features.rifts.RiftCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftSpawner;
 import dev.oskrrr.backrooms.shared.services.NeoForgeNetworkHelper;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(Constants.MOD_ID)
 public class Backrooms {
@@ -29,6 +31,7 @@ public class Backrooms {
         NeoForgeNetworkHelper.register(eventBus);
         NeoForge.EVENT_BUS.addListener(Backrooms::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(Backrooms::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(Backrooms::onServerTick);
     }
 
     private static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
@@ -57,5 +60,9 @@ public class Backrooms {
         if (event.getLevel() instanceof ServerLevel level) {
             RiftSpawner.tick(level);
         }
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        Layers.tick(event.getServer());
     }
 }
