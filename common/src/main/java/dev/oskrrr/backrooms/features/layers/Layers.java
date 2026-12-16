@@ -26,6 +26,9 @@ public final class Layers {
     }
 
     public static ServerLevel getOrLoad(MinecraftServer server, int layer) {
+        if (layer == OVERWORLD) {
+            return server.overworld();
+        }
         ServerLevel loaded = server.getLevel(LayerKeys.of(layer));
         return loaded != null ? loaded : LayerLoader.load(server, layer);
     }

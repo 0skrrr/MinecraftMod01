@@ -1,11 +1,11 @@
 package dev.oskrrr.backrooms.features.layers;
 
 import dev.oskrrr.backrooms.Constants;
+import dev.oskrrr.backrooms.features.hallways.HallwayGenerator;
 import dev.oskrrr.backrooms.mixin.layers.MinecraftServerAccessor;
 import dev.oskrrr.backrooms.mixin.layers.ServerLevelAccessor;
 import dev.oskrrr.backrooms.shared.services.Services;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -15,8 +15,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.FlatLevelSource;
-import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.storage.DerivedLevelData;
 
 import java.io.IOException;
@@ -65,6 +63,7 @@ final class LayerLoader {
 
     private static ServerLevel create(MinecraftServer server, int layer) {
         MinecraftServerAccessor internals = (MinecraftServerAccessor) server;
+        long seed = server.getWorldGenSettings().options().seed();
         boolean isDebugWorld = false;
         boolean advancesWorldTime = false;
         return new ServerLevel(
@@ -73,18 +72,17 @@ final class LayerLoader {
                 internals.backrooms$storageSource(),
                 new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
                 LayerKeys.of(layer),
-                emptyStem(server),
+                hallwayStem(server, layer, seed),
                 isDebugWorld,
-                BiomeManager.obfuscateSeed(server.getWorldGenSettings().options().seed()),
+                BiomeManager.obfuscateSeed(seed),
                 List.of(),
                 advancesWorldTime
         );
     }
 
-    private static LevelStem emptyStem(MinecraftServer server) {
+    private static LevelStem hallwayStem(MinecraftServer server, int layer, long seed) {
         Holder<DimensionType> type = server.registryAccess().getOrThrow(LAYER_TYPE);
         Holder<Biome> biome = server.registryAccess().getOrThrow(LAYER_BIOME);
-        FlatLevelGeneratorSettings nothing = new FlatLevelGeneratorSettings(Optional.of(HolderSet.empty()), biome, List.of());
-        return new LevelStem(type, new FlatLevelSource(nothing));
+        return new LevelStem(type, new HallwayGenerator(biome, server.getStructureManager(), seed, layer));
     }
 }

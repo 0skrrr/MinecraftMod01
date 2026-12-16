@@ -3,6 +3,7 @@
   "package": "dev.oskrrr.backrooms.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "hallways.StructureTemplateAccessor",
     "layers.MappedRegistryMixin",
     "layers.MinecraftServerAccessor",
     "layers.PrepareSpawnTaskMixin",
