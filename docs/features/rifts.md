@@ -1,6 +1,6 @@
 # Rifts
 
-A rift is a thin dark seam between two blocks. Touching it moves a player one-way into another layer, at exactly the same coordinates.
+A rift is a thin dark seam between two blocks. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
 
 ## How it behaves
 
@@ -9,21 +9,24 @@ A rift is a thin dark seam between two blocks. Touching it moves a player one-wa
 | Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Fall or jump into it. Walking across it does nothing |
 | Wall rift | On the seam between two wall blocks, 1 to 10 blocks high | Touch it, for example by walking into the wall |
 
-- Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side.
+- Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side. You do take it when you land there.
+- If the same coordinates are inside a block, you arrive a little higher or in the nearest corridor. See [Safe arrival](hallways.md#safe-arrival).
 - Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
 
 ## Natural spawning
 
-Every 20 seconds each dimension with players makes one attempt: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
+The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
 
 1. The spot is air, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
 2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
 3. There is no other rift within 8 chunks.
 4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
 
-In 24 test spawns underground, about 1 in 105 attempts succeeded, which is roughly one new rift per 35 minutes. Rifts in caves are mostly 1 to 4 blocks long, because cave floors are uneven. An attempt took 0.02 ms on average and 4 ms at worst, mostly the sight-line checks of the rare spot that passed everything else.
+In 24 test spawns underground in the Overworld, about 1 in 105 attempts succeeded, which is roughly one new rift per 35 minutes. Rifts in caves are mostly 1 to 4 blocks long, because cave floors are uneven. An attempt took 0.02 ms on average and 4 ms at worst, mostly the sight-line checks of the rare spot that passed everything else.
+
+Hallways are enclosed everywhere, so about 1 in 4 attempts succeeds there. That is why layers try less often. The result is about the same: one new rift per 40 minutes. An attempt in a layer took 0.3 to 0.6 ms on average.
 
 Rifts spawn in the Overworld and in layers, not in the Nether or the End.
 
@@ -45,7 +48,7 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 | `RiftSeam` | The visible geometry, and the test whether a moving body enters it |
 | `Rift` | A seam plus its target layer |
 | `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
-| `RiftPassage` | Moves the player |
+| `RiftPassage` | Notices that a player enters a rift and sends them on their way through `LayerTravel` |
 | `RiftSpawner`, `RiftSiteFinder`, `Enclosure` | Natural spawning |
 | `RiftSync`, `RiftsInChunkPayload`, `ClientRifts`, `RiftRenderer` | Sending and drawing |
 
@@ -62,7 +65,7 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 
 ### The cut to black
 
-Minecraft shows a loading screen during every dimension change. When the new dimension is a layer, `LevelLoadingScreenMixin` draws it as plain black without text. It lasted 0.1 to 0.2 seconds in testing. Opening a saved world inside a layer still shows the normal progress screen.
+Minecraft shows a loading screen during every dimension change. When the new dimension is a layer, `LevelLoadingScreenMixin` draws it as plain black without text. It lasted 0.5 to 0.8 seconds in testing when the player was the first to enter a layer, because its hallways have to be built first. Taking a passage up from layer 1 to the Overworld shows the normal loading screen. Opening a saved world inside a layer still shows the normal progress screen.
 
 ### A trap in `handleMovePlayer`
 

@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.mixin.rifts;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.oskrrr.backrooms.features.hallways.HallwayPassages;
 import dev.oskrrr.backrooms.features.rifts.RiftPassage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -21,8 +22,8 @@ public class ServerGamePacketListenerImplMixin {
             slice = @Slice(from = @At(value = "INVOKE", target = ACCEPTED_MOVE)),
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;doCheckFallDamage(DDDZ)V", ordinal = 0)
     )
-    private void backrooms$enterRiftBeforeLanding(ServerPlayer player, double xa, double ya, double za, boolean onGround, Operation<Void> original) {
-        if (!RiftPassage.tryEnter(player, new Vec3(xa, ya, za))) {
+    private void backrooms$changeLayerBeforeLanding(ServerPlayer player, double xa, double ya, double za, boolean onGround, Operation<Void> original) {
+        if (!RiftPassage.tryEnter(player, new Vec3(xa, ya, za)) && !HallwayPassages.tryTake(player)) {
             original.call(player, xa, ya, za, onGround);
         }
     }

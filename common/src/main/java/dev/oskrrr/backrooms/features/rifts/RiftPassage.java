@@ -1,10 +1,7 @@
 package dev.oskrrr.backrooms.features.rifts;
 
-import dev.oskrrr.backrooms.features.layers.Layers;
-import net.minecraft.server.level.ServerLevel;
+import dev.oskrrr.backrooms.features.layers.LayerTravel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
-import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -12,19 +9,15 @@ import java.util.List;
 import java.util.Optional;
 
 public final class RiftPassage {
-    private static final float KEEP_CURRENT_ROTATION = 0.0F;
-
     private RiftPassage() {
     }
 
     public static boolean tryEnter(ServerPlayer player, Vec3 movement) {
-        if (player.isSpectator() || !player.isAlive()) {
+        if (!LayerTravel.canTravel(player)) {
             return false;
         }
         return findEntered(player, movement)
-                .map(rift -> Layers.getOrLoad(player.level().getServer(), rift.targetLayer()))
-                .filter(destination -> destination != player.level())
-                .filter(destination -> travel(player, destination, movement))
+                .filter(rift -> travel(player, rift, movement))
                 .isPresent();
     }
 
@@ -41,22 +34,9 @@ public final class RiftPassage {
                 .findFirst();
     }
 
-    private static boolean travel(ServerPlayer player, ServerLevel destination, Vec3 movement) {
+    private static boolean travel(ServerPlayer player, Rift rift, Vec3 movement) {
         Vec3 velocity = RiftMomentum.beforeImpact(player.getKnownMovement(), movement);
         double fallDistance = player.fallDistance + Math.max(0.0, -movement.y);
-        TeleportTransition transition = new TeleportTransition(
-                destination,
-                player.position(),
-                velocity,
-                KEEP_CURRENT_ROTATION,
-                KEEP_CURRENT_ROTATION,
-                Relative.ROTATION,
-                TeleportTransition.DO_NOTHING
-        );
-        if (player.teleport(transition) == null) {
-            return false;
-        }
-        player.fallDistance = fallDistance;
-        return true;
+        return LayerTravel.travel(player, rift.targetLayer(), velocity, fallDistance);
     }
 }

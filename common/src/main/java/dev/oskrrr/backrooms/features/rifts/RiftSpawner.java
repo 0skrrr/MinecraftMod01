@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class RiftSpawner {
     private static final int TICKS_BETWEEN_ATTEMPTS = 400;
+    private static final int TICKS_BETWEEN_ATTEMPTS_IN_LAYERS = 12_000;
     private static final int MIN_PLAYER_DISTANCE = 24;
     private static final int MAX_PLAYER_DISTANCE = 96;
     private static final int MAX_HEIGHT_DIFFERENCE = 32;
@@ -24,7 +25,8 @@ public final class RiftSpawner {
     }
 
     public static void tick(ServerLevel level) {
-        boolean isDue = level.getGameTime() % TICKS_BETWEEN_ATTEMPTS == 0 && level.tickRateManager().runsNormally();
+        int ticksBetweenAttempts = Layers.isLayer(level.dimension()) ? TICKS_BETWEEN_ATTEMPTS_IN_LAYERS : TICKS_BETWEEN_ATTEMPTS;
+        boolean isDue = level.getGameTime() % ticksBetweenAttempts == 0 && level.tickRateManager().runsNormally();
         if (isDue && !level.players().isEmpty() && canHostRifts(level)) {
             attempt(level);
         }
