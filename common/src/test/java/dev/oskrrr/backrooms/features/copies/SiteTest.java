@@ -4,6 +4,7 @@ import dev.oskrrr.backrooms.features.hallways.HallwayGrid;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,25 @@ class SiteTest {
         assertTrue(site.isSealed(HallwayGrid.cellAt(30), storey, HallwayGrid.cellAt(30)));
         assertFalse(site.isSealed(HallwayGrid.cellAt(40), storey, 0));
         assertFalse(site.isHall(0, storey, 0));
+    }
+
+    @Test
+    void aTempleThatSettlesKeepsTheLowestLandUnderIt() {
+        BoundingBox temple = new BoundingBox(200, GROUND, 200, 220, GROUND + 14, 220);
+        int dipY = GROUND - 15;
+        Terrain dipInTheCorner = new Terrain() {
+            @Override
+            public int surfaceY(int x, int z) {
+                return groundY(x, z);
+            }
+
+            @Override
+            public int groundY(int x, int z) {
+                return x == temple.minX() && z == temple.minZ() ? dipY : GROUND;
+            }
+        };
+        Site site = new Site(TestStructures.start(StructureType.DESERT_PYRAMID, TerrainAdjustment.NONE, temple), dipInTheCorner);
+        assertEquals(dipY, site.groundY(temple.minX(), temple.minZ()));
     }
 
     @Test

@@ -76,7 +76,7 @@ public final class Site {
     private double distanceToWall(int x, int z) {
         int cellX = HallwayGrid.cellAt(x);
         int cellZ = HallwayGrid.cellAt(z);
-        double nearest = HALL_MARGIN;
+        double nearest = Double.MAX_VALUE;
         for (int nextX = cellX - SLOPE_CELLS; nextX <= cellX + SLOPE_CELLS; nextX++) {
             for (int nextZ = cellZ - SLOPE_CELLS; nextZ <= cellZ + SLOPE_CELLS; nextZ++) {
                 if (!hall.contains(new Column(nextX, nextZ))) {
@@ -84,7 +84,7 @@ public final class Site {
                 }
             }
         }
-        return Math.max(0.0, nearest - 1.0);
+        return Math.clamp(nearest - 1.0, 0.0, HALL_MARGIN);
     }
 
     private static int distanceToCell(int block, int cell) {

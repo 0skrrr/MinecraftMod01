@@ -29,7 +29,11 @@ public final class TestStructures {
     }
 
     public static StructureStart start(TerrainAdjustment adjustment, BoundingBox... pieces) {
-        Structure structure = new FixedStructure(adjustment);
+        return start(StructureType.JIGSAW, adjustment, pieces);
+    }
+
+    public static StructureStart start(StructureType<?> type, TerrainAdjustment adjustment, BoundingBox... pieces) {
+        Structure structure = new FixedStructure(type, adjustment);
         List<StructurePiece> built = Arrays.stream(pieces).map(Piece::new).map(StructurePiece.class::cast).toList();
         BlockPos centre = pieces[0].getCenter();
         return new StructureStart(structure, ChunkPos.containing(centre), 0, new PiecesContainer(built));
@@ -50,8 +54,11 @@ public final class TestStructures {
     }
 
     private static final class FixedStructure extends Structure {
-        FixedStructure(TerrainAdjustment adjustment) {
+        private final StructureType<?> type;
+
+        FixedStructure(StructureType<?> type, TerrainAdjustment adjustment) {
             super(new StructureSettings(HolderSet.empty(), Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, adjustment));
+            this.type = type;
         }
 
         @Override
@@ -61,7 +68,7 @@ public final class TestStructures {
 
         @Override
         public StructureType<?> type() {
-            return StructureType.JIGSAW;
+            return type;
         }
     }
 

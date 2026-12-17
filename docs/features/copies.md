@@ -16,6 +16,7 @@ Left out: mineshafts, because they are everywhere and would hollow out every lay
 
 - **Chests keep their loot.** A copied chest gets the same loot table and the same seed as the original, so it holds the same items until something changes them. Mutation will, in a later step.
 - **No mobs.** Villagers, guardians, witches and other creatures from the structure are left out for now, and the layer doesn't spawn the mobs a structure normally attracts. Spawner blocks are copied like any other block.
+- **Only the structure is copied.** What grows around it in the Overworld isn't: the sculk spreading through an ancient city, trees, mushrooms and vines. Layers have no biome decoration.
 - **Monuments are dry.** A layer has no sea, so the water around and inside a monument is air.
 
 ## Halls
@@ -45,6 +46,7 @@ A hall covers every cell within 16 blocks of a structure piece, on every storey 
 - **Loot matches because the seed matches.** Minecraft seeds each chunk's decoration from the world seed, the chunk and the structure's position in the registry. The layer runs the same step with the same values.
 - **Pieces need the Overworld's ground.** Some structures look up the ground while they are placed: village paths, shipwrecks, ocean ruins, desert temples. In a layer the answer would be the bedrock ceiling, so `CopyRegion` answers with the hall's own ground, or with `OverworldTerrain` outside halls. A village path then lies exactly on the hall's ground, also where that ground was levelled for a house.
 - **Heights are sampled every 4 blocks** and blended in between, and kept for the last 65,536 samples. Asking the noise for every column would make a chunk several times slower.
+- **Temples are measured over their whole footprint.** Desert and jungle temples, igloos and swamp huts sit on the *lowest* ground under them. The hall's lowest storey is chosen from that same lowest point, or the hall would raise the ground and the temple would sit higher than in the Overworld.
 - **A hall never depends on chunk order.** `Site` uses only the structure's start, its pieces and the Overworld's noise. Pieces that move up or down while they are placed, such as shipwrecks, are measured from the ground under them instead of from their saved position, because that position changes after the first chunk is built.
 - **A hall reaches at most 7 chunks from its structure's start.** A chunk only sees structures that start within 8 chunks, and building a cell needs to know its neighbours.
 

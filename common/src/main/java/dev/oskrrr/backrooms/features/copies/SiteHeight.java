@@ -17,6 +17,7 @@ record SiteHeight(int lowestStorey, int entranceStorey, int highestStorey, boole
             StructureType.SHIPWRECK, StructureType.OCEAN_RUIN, StructureType.IGLOO,
             StructureType.SWAMP_HUT, StructureType.JUNGLE_TEMPLE, StructureType.DESERT_PYRAMID);
     private static final int SPACE_ABOVE = 3;
+    private static final int GROUND_SAMPLE_STEP = 4;
     private static final int DEEPEST_GROUND_IN_GAP = HallwayGrid.GAP_HEIGHT - 2;
 
     static SiteHeight of(StructureStart start, List<PieceGround> pieceGrounds, Terrain terrain) {
@@ -44,11 +45,24 @@ record SiteHeight(int lowestStorey, int entranceStorey, int highestStorey, boole
         int top = centreGroundY;
         for (StructurePiece piece : start.getPieces()) {
             BlockPos centre = piece.getBoundingBox().getCenter();
-            int groundY = terrain.groundY(centre.getX(), centre.getZ());
-            bottom = Math.min(bottom, groundY);
+            bottom = Math.min(bottom, lowestGroundUnder(piece.getBoundingBox(), terrain));
             top = Math.max(top, terrain.surfaceY(centre.getX(), centre.getZ()) + piece.getBoundingBox().getYSpan());
         }
         return between(bottom, centreGroundY, top, false);
+    }
+
+    private static int lowestGroundUnder(BoundingBox box, Terrain terrain) {
+        int lowest = Integer.MAX_VALUE;
+        for (int x = box.minX(); x <= box.maxX(); x = nextSample(x, box.maxX())) {
+            for (int z = box.minZ(); z <= box.maxZ(); z = nextSample(z, box.maxZ())) {
+                lowest = Math.min(lowest, terrain.groundY(x, z));
+            }
+        }
+        return lowest;
+    }
+
+    private static int nextSample(int current, int last) {
+        return current == last ? last + 1 : Math.min(current + GROUND_SAMPLE_STEP, last);
     }
 
     private static SiteHeight between(int bottomY, int centreGroundY, int topY, boolean isUnderground) {
