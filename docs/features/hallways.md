@@ -7,12 +7,12 @@ Every [layer](layers.md) is filled from bottom to top with endless mansion hallw
 | Part | Size |
 |---|---|
 | Cell | 8×8 blocks: one piece of corridor, or part of a room |
-| Storey | 11 blocks high. There are 34 of them, with floors from y -59 up |
+| Storey | A hallway 11 blocks high, floor and ceiling included, and 10 blocks of solid planks above it. There are 18 of them, with floors from y -59 up |
 | Region | 6×6 cells on one storey, planned as one unit |
 
-Bedrock closes the layer at y -64 and y 319. Dark oak planks fill the few blocks between the bedrock and the hallways.
+Bedrock closes the layer at y -64 and y 319. Dark oak planks fill the space between the bedrock and the lowest floor, and the gap between one storey and the next.
 
-Everything is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors, staircases and 40 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
+Everything except the [staircases](#staircases) and drops is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors and 40 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
 
 There are no mobs, and the chests are empty.
 
@@ -24,9 +24,13 @@ There are no mobs, and the chests are empty.
 | Stairs down, stairs up | The next layer | The same staircase exists at the same coordinates in both layers, so you can go back |
 | Drop | 2 to 5 layers down | A black shaft. You arrive in the matching landing room and can't climb back up. The landing costs half a heart, because the part you fell before the switch doesn't count |
 
-All staircases look alike. You switch layers about halfway along the stairs. Going up from layer 1 leads to the surface of the Overworld, see [Safe arrival](#safe-arrival).
+All staircases look alike. You switch layers about halfway along the stairs, where neither door is in sight. Going up from layer 1 leads to the surface of the Overworld, see [Safe arrival](#safe-arrival).
 
 Each region has one passage between every storey and the next, and most of them are ordinary stairs.
+
+## Staircases
+
+The mansion's own staircases climb 11 blocks in one straight flight, which fills their whole room. That is too short to cross the gap between storeys, so `Staircase` builds one from the same materials. It has the same size and the same doors, but folds into five short flights with landings between them. A wall separates the flights, so nobody can fall off.
 
 ## Safe arrival
 
@@ -42,6 +46,7 @@ Going up to the Overworld works differently, because what is on the surface ther
 | `StoreyPlanner`, `StoreyPlan` | Decide what is in each cell of one region and storey |
 | `Passage`, `PassageKind`, `PassagePose` | Decide which passage a region has, where it stands and where it leads |
 | `PieceLibrary`, `PieceBlocks`, `CellPiece` | Load the mansion pieces, turn them and cut them into cells |
+| `Staircase` | The folded staircase between two storeys |
 | `DropShaft` | The entrance and landing of a drop. The mansion has no such room, so the mod builds its own |
 | `HallwayGenerator`, `HallwayBuilder`, `HallwayPlans` | Fill chunks, and remember the plans of the last 256 regions |
 | `SectionBlocks` | Collects the blocks of one chunk section and packs them |
@@ -64,7 +69,8 @@ Because of steps 3 to 5, every room and corridor in a layer can be reached on fo
 - **Regions don't look at their neighbours' plans.** The opening between two regions comes from a random number that both sides compute, so any region can be built alone and in any order.
 - **Passages can't collide.** Each passage slot belongs to one layer in every eight, and only that layer can start a passage there. A passage reaches at most five layers, so it ends before the next one can start.
 - **Passages above and below each other can't overlap.** Slots on even storeys use the west half of a region, and slots on odd storeys use the east half.
-- **Stairs switch at two different heights.** You go down below 5.5 blocks and up above 7 blocks, measured from the lower floor. With a single height, jumping on that step would bounce you between layers.
+- **Stairs switch at two different heights.** You go down below 11.5 blocks and up above 13 blocks, measured from the lower floor. With a single height, jumping on that step would bounce you between layers.
+- **Drops switch just above the landing,** at 5.5 blocks. The fall before the switch does no damage, so switching higher up would make the landing hurt more.
 - **Blocks are written straight into the chunk.** Minecraft's own structure placement updates neighbours and light block by block, which is far too slow for a full world. Air is skipped because new chunks already are air.
 - **Each 16×16×16 section is collected first and packed once.** Minecraft stores a section as a list of the blocks it uses plus small numbers pointing into that list. Adding blocks one by one makes it rebuild the whole section each time the list outgrows its size, and that took 59% of the time in a profile. `SectionBlocks` avoids this and made filling a chunk about three times faster.
 - **The generator is not registered.** Layers are never in the world's saved list of dimensions, so Minecraft never has to write the generator to a file.

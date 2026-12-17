@@ -11,8 +11,9 @@ public record Passage(PassageKind kind, int destinationLayer, PassagePose pose, 
     private static final int SOURCE_CYCLE = 8;
     private static final int DROP_PERCENT = 35;
     private static final int PERCENT = 100;
-    private static final double GOES_DOWN_BELOW = 5.5;
-    private static final double GOES_UP_ABOVE = 7.0;
+    private static final double WALKS_DOWN_BELOW = 11.5;
+    private static final double WALKS_UP_ABOVE = 13.0;
+    private static final double FALLS_BELOW = 5.5;
 
     public static Passage plan(long seed, int layer, int regionX, int lowerStorey, int regionZ) {
         int cycle = HallwayRandom.PASSAGE_SOURCE.at(seed, 0, regionX, lowerStorey, regionZ).nextInt(SOURCE_CYCLE);
@@ -32,21 +33,22 @@ public record Passage(PassageKind kind, int destinationLayer, PassagePose pose, 
     public boolean leadsAwayFrom(double y) {
         double height = y - HallwayGrid.floorY(lowerStorey);
         return switch (kind) {
-            case STAIRS_DOWN, DROP -> height < GOES_DOWN_BELOW;
-            case STAIRS_UP -> height > GOES_UP_ABOVE;
+            case STAIRS_DOWN -> height < WALKS_DOWN_BELOW;
+            case STAIRS_UP -> height > WALKS_UP_ABOVE;
+            case DROP -> height < FALLS_BELOW;
             case STAIRS_WITHIN_LAYER, LANDING -> false;
         };
     }
 
     public Room roomOn(int storey) {
-        return new Room(piece(), pose.footprint(), storey - lowerStorey);
+        return new Room(piece(), pose.footprint(), storey - lowerStorey, storey == lowerStorey);
     }
 
     private String piece() {
         if (kind.isShaft()) {
             return kind == PassageKind.DROP ? DropShaft.ENTRANCE : DropShaft.LANDING;
         }
-        return pose.footprint().shape() == RoomShape.LONG_WITH_SIDE_DOOR ? "1x2_c_stairs" : "1x2_d_stairs";
+        return pose.footprint().shape() == RoomShape.LONG_WITH_SIDE_DOOR ? Staircase.FROM_NORTH : Staircase.FROM_SOUTH;
     }
 
     private static Passage planFrom(long seed, int source, int layersBelowSource, int regionX, int lowerStorey, int regionZ) {

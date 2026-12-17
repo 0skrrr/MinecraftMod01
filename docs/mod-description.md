@@ -35,6 +35,7 @@ Under your world there is another world, and under that one another, without end
 - Each layer runs everything it contains through the mutation engine. See [The mutation engine](#the-mutation-engine).
 - Layers copy only points of interest. Hallways, rooms and passages are never copied, because each layer makes its own.
 - Layers use the full height of the world, with floors of hallways stacked from bottom to top. That way a rift at any height leads somewhere.
+- The floors don't touch. About 10 blocks of solid material separate one from the next.
 
 **Proposed**
 

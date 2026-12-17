@@ -3,7 +3,6 @@ package dev.oskrrr.backrooms.features.hallways;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -21,7 +20,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,7 +79,7 @@ class MansionPiecesTest {
             StructureTemplate template = load(piece);
             assertEquals(shape.width() * HallwayGrid.CELL_SIZE - WALL, template.getSize().getX(), piece);
             assertEquals(shape.depth() * HallwayGrid.CELL_SIZE - WALL, template.getSize().getZ(), piece);
-            assertTrue(template.getSize().getY() <= HallwayGrid.STOREY_HEIGHT, piece);
+            assertTrue(template.getSize().getY() <= HallwayGrid.ROOM_HEIGHT, piece);
             for (Block block : harmful) {
                 assertTrue(!contains(template, block), () -> piece + " contains " + block);
             }
@@ -102,15 +100,9 @@ class MansionPiecesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1x2_c_stairs", "1x2_d_stairs"})
-    void staircasesAreExactlyTwoStoreysTall(String piece) throws IOException {
-        assertEquals(new Vec3i(7, 2 * HallwayGrid.STOREY_HEIGHT, 15), load(piece).getSize());
-    }
-
-    @ParameterizedTest
     @EnumSource(CellPiece.class)
     void everyWallAndFloorPieceExists(CellPiece piece) throws IOException {
-        assertTrue(load(piece.piece()).getSize().getY() <= HallwayGrid.STOREY_HEIGHT);
+        assertTrue(load(piece.piece()).getSize().getY() <= HallwayGrid.ROOM_HEIGHT);
     }
 
     @Test

@@ -122,7 +122,7 @@ class PassageTest {
     @Test
     void arrivingNeverSendsYouStraightBackEvenWhenJumping() {
         double jump = 1.25;
-        double justBelowTheSwitch = 5.49;
+        double justBelowTheSwitch = 11.49;
         for (Spot spot : spots()) {
             Passage down = spot.in(31);
             if (down.kind() == PassageKind.STAIRS_DOWN) {

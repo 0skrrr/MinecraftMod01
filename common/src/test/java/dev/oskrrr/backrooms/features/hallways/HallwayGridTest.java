@@ -29,7 +29,7 @@ class HallwayGridTest {
     @Test
     void storeysFillTheWorldAndLeaveRoomForBedrock() {
         assertTrue(HallwayGrid.floorY(0) > WORLD_BOTTOM);
-        assertTrue(HallwayGrid.floorY(HallwayGrid.STOREYS) < WORLD_TOP);
+        assertTrue(HallwayGrid.floorY(HallwayGrid.STOREYS) <= WORLD_TOP);
         assertTrue(HallwayGrid.floorY(HallwayGrid.STOREYS + 1) > WORLD_TOP);
     }
 }

@@ -4,8 +4,10 @@ import net.minecraft.util.Mth;
 
 public final class HallwayGrid {
     public static final int CELL_SIZE = 8;
-    public static final int STOREY_HEIGHT = 11;
-    public static final int STOREYS = 34;
+    public static final int ROOM_HEIGHT = 11;
+    public static final int GAP_HEIGHT = 10;
+    public static final int STOREY_HEIGHT = ROOM_HEIGHT + GAP_HEIGHT;
+    public static final int STOREYS = 18;
     public static final int REGION_CELLS = 6;
 
     private static final int LOWEST_FLOOR_Y = -59;
