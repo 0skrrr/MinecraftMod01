@@ -22,6 +22,7 @@ public final class HallwayPassages {
         }
         return findAt(player.level(), player.position())
                 .filter(passage -> passage.leadsAwayFrom(player.getY()))
+                .filter(passage -> isIntact(player.level(), player.position(), passage))
                 .filter(passage -> take(player, passage))
                 .isPresent();
     }
@@ -37,6 +38,12 @@ public final class HallwayPassages {
                         HallwayGrid.regionOf(cellX), lowerStorey, HallwayGrid.regionOf(cellZ)))
                 .filter(passage -> passage.pose().footprint().cells().contains(cell))
                 .findFirst();
+    }
+
+    private static boolean isIntact(ServerLevel layer, Vec3 position, Passage passage) {
+        int cellX = HallwayGrid.cellAt(Mth.floor(position.x));
+        int cellZ = HallwayGrid.cellAt(Mth.floor(position.z));
+        return HallwayMap.around(layer, position).useOf(cellX, passage.lowerStorey(), cellZ) == CellUse.HALLWAY;
     }
 
     private static boolean take(ServerPlayer player, Passage passage) {

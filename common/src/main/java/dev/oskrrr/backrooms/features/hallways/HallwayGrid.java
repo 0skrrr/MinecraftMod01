@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
 public final class HallwayGrid {
@@ -37,5 +38,9 @@ public final class HallwayGrid {
 
     public static int floorY(int storey) {
         return LOWEST_FLOOR_Y + storey * STOREY_HEIGHT;
+    }
+
+    public static BlockPos originOf(int cellX, int storey, int cellZ) {
+        return new BlockPos(firstBlockOf(cellX), floorY(storey), firstBlockOf(cellZ));
     }
 }

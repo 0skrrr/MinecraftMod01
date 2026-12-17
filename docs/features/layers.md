@@ -1,6 +1,6 @@
 # Layers
 
-Every layer is a dimension of its own, named `backrooms:layer_<number>` and mapped 1:1 onto the Overworld. A layer's dimension is created when a player first enters it, so there is no list of layers and no deepest one. Every layer is filled with [hallways](hallways.md).
+Every layer is a dimension of its own, named `backrooms:layer_<number>` and mapped 1:1 onto the Overworld. A layer's dimension is created when a player first enters it, so there is no list of layers and no deepest one. Every layer is filled with [hallways](hallways.md) and contains copies of the Overworld's [structures](copies.md).
 
 The choice to create dimensions at runtime is explained in [decision 0003](../decisions/0003-dimensions-at-runtime.md).
 
