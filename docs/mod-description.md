@@ -46,6 +46,8 @@ Under your world there is another world, and under that one another, without end
 
 - **Generated structures are known without generating terrain.** The world seed tells the mod where villages, monuments and outposts are, so a layer can find them even in Overworld areas nobody has explored. No Overworld chunks have to be generated.
 - **Player builds are found by tracking placed blocks.** The mod remembers which blocks players placed, in a compact form per chunk.
+- **Moved blocks stay tracked.** A placed block pushed by a piston, or sand and gravel that fall, still counts as placed at its new position.
+- **Player builds stand in small halls.** A copied build gets a small room cut out of the hallways around it, so it can be seen and walked around.
 - **Points of interest stand in halls.** A copied structure stands in one huge dark hall cut out of the hallways, and the corridors open straight into it. The hall's ground follows the land the structure stood on. Upper floors become balconies with ladders down. Structures that are buried in the Overworld, such as strongholds, stay sealed in solid material, and you have to dig to find them.
 - **A layer exists only once someone visits it.** Layer 300 is computed when a player first arrives and costs nothing before that.
 - **Things placed in a layer also count as points of interest** for the layer below. A base built in layer 5 turns up, damaged, in layer 6.

@@ -3,6 +3,10 @@
   "package": "dev.oskrrr.backrooms.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "builds.BlockItemMixin",
+    "builds.FallingBlockEntityMixin",
+    "builds.LevelChunkMixin",
+    "builds.PistonBaseBlockMixin",
     "copies.WorldGenRegionAccessor",
     "hallways.StructureTemplateAccessor",
     "layers.MappedRegistryMixin",
