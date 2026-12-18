@@ -72,7 +72,7 @@ final class LayerLoader {
                 internals.backrooms$storageSource(),
                 new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
                 LayerKeys.of(layer),
-                hallwayStem(server, layer, seed),
+                hallwayStem(server, layer),
                 isDebugWorld,
                 BiomeManager.obfuscateSeed(seed),
                 List.of(),
@@ -80,9 +80,9 @@ final class LayerLoader {
         );
     }
 
-    private static LevelStem hallwayStem(MinecraftServer server, int layer, long seed) {
+    private static LevelStem hallwayStem(MinecraftServer server, int layer) {
         Holder<DimensionType> type = server.registryAccess().getOrThrow(LAYER_TYPE);
         Holder<Biome> biome = server.registryAccess().getOrThrow(LAYER_BIOME);
-        return new LevelStem(type, new HallwayGenerator(biome, server.getStructureManager(), seed, layer));
+        return new LevelStem(type, new HallwayGenerator(biome, server.getStructureManager(), server.overworld(), layer));
     }
 }

@@ -36,12 +36,17 @@ Under your world there is another world, and under that one another, without end
 - Layers copy only points of interest. Hallways, rooms and passages are never copied, because each layer makes its own.
 - Layers use the full height of the world, with floors of hallways stacked from bottom to top. That way a rift at any height leads somewhere.
 - The floors don't touch. About 10 blocks of solid material separate one from the next.
+- **Every block a player placed is copied,** even a single torch. There is no minimum size for a build.
+- **Copies are snapshots.** A part of a layer is copied when someone first visits it, and never updated afterwards. Layer 1 may hold your base as it was weeks ago.
+- **Chests are copied with their items.** The items are cursed like everything else in that layer, and the chest itself can be too damaged to use.
+- **Valuable blocks are copied too.** A diamond block in layer 5 isn't a normal diamond block. It is layer 5's cursed variant, and every layer has a different one.
+- **Mobs and other entities are copied as well,** but only from build steps 5 and 6 on.
 
 **Proposed**
 
 - **Generated structures are known without generating terrain.** The world seed tells the mod where villages, monuments and outposts are, so a layer can find them even in Overworld areas nobody has explored. No Overworld chunks have to be generated.
-- **Player builds are found by tracking placed blocks.** The mod remembers which blocks players placed, then copies clusters of them that are large enough. It stores almost nothing per chunk.
-- **Points of interest are fitted into the hallways.** A copied village sits inside a huge room, or its houses are spread along a corridor. It is never just pasted onto empty ground.
+- **Player builds are found by tracking placed blocks.** The mod remembers which blocks players placed, in a compact form per chunk.
+- **Points of interest stand in halls.** A copied structure stands in one huge dark hall cut out of the hallways, and the corridors open straight into it. The hall's ground follows the land the structure stood on. Upper floors become balconies with ladders down. Structures that are buried in the Overworld, such as strongholds, stay sealed in solid material, and you have to dig to find them.
 - **A layer exists only once someone visits it.** Layer 300 is computed when a player first arrives and costs nothing before that.
 - **Things placed in a layer also count as points of interest** for the layer below. A base built in layer 5 turns up, damaged, in layer 6.
 
@@ -285,7 +290,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 1. **Rifts:** a working rift between the Overworld and a single empty layer, including the target layer stored in each rift.
 2. **Endless layers:** create a layer's dimension when someone first enters it.
 3. **Hallways and passages:** the core structure generator, and travel between neighbouring layers.
-4. **Points of interest:** copy generated structures and player builds from the layer above.
+4. **Points of interest:** copy generated structures first, then everything players placed, from the layer above. Mobs and entities are left out until steps 5 and 6.
 5. **DNA for facts:** describe textures, numbers and recipes as data, then prune and fill them. Versions are part of this step, because adding them later would break saved worlds.
 6. **DNA for behaviour:** blocks first, then fire and fluids, then entities, then world rules.
 7. **Hybrid crafting:** mix items from different layers. Before this step, mixed ingredients don't craft anything.

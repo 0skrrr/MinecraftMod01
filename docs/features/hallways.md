@@ -14,7 +14,7 @@ Bedrock closes the layer at y -64 and y 319. Dark oak planks fill the space betw
 
 Everything except the [staircases](#staircases) and drops is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors and 40 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
 
-There are no mobs, and the chests are empty.
+There are no mobs, and the chests are empty. The Overworld's structures are copied into the hallways too, see [Copied structures](copies.md).
 
 ## Passages
 
@@ -49,6 +49,8 @@ Going up to the Overworld works differently, because what is on the surface ther
 | `Staircase` | The folded staircase between two storeys |
 | `DropShaft` | The entrance and landing of a drop. The mansion has no such room, so the mod builds its own |
 | `HallwayGenerator`, `HallwayBuilder`, `HallwayPlans` | Fill chunks, and remember the plans of the last 256 regions |
+| `HallwayMap`, `CellUse` | Decide whether a cell is hallway, part of a [hall](copies.md#halls) or solid |
+| `ChunkBlocks` | Collects the blocks of a whole chunk before they are written |
 | `SectionBlocks` | Collects the blocks of one chunk section and packs them |
 | `HallwayPassages`, `HallwayArrival` | Move players through passages and find them a place to stand |
 | `LayerTravel` | The one way into another layer, shared by rifts and passages |
