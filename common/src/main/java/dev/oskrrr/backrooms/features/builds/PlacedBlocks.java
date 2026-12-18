@@ -40,14 +40,6 @@ public final class PlacedBlocks {
         packedPositions = shrunk;
     }
 
-    public void moved(int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
-        if (!isPlaced(fromX, fromY, fromZ)) {
-            return;
-        }
-        markRemoved(fromX, fromY, fromZ);
-        markPlaced(toX, toY, toZ);
-    }
-
     public int size() {
         return packedPositions.length;
     }

@@ -45,22 +45,6 @@ class PlacedBlocksTest {
     }
 
     @Test
-    void followsMovedBlocks() {
-        PlacedBlocks blocks = new PlacedBlocks();
-        blocks.markPlaced(4, 80, 4);
-        blocks.moved(4, 80, 4, 4, 79, 4);
-        assertFalse(blocks.isPlaced(4, 80, 4));
-        assertTrue(blocks.isPlaced(4, 79, 4));
-    }
-
-    @Test
-    void ignoresMovesOfUntrackedBlocks() {
-        PlacedBlocks blocks = new PlacedBlocks();
-        blocks.moved(4, 80, 4, 4, 79, 4);
-        assertFalse(blocks.isPlaced(4, 79, 4));
-    }
-
-    @Test
     void survivesSaveAndLoad() {
         PlacedBlocks blocks = new PlacedBlocks();
         blocks.markPlaced(0, DEEP_Y, 0);
