@@ -4,11 +4,15 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.serialization.MapCodec;
+import dev.oskrrr.backrooms.features.builds.BuildReader;
+import dev.oskrrr.backrooms.features.builds.CopiedBuild;
+import dev.oskrrr.backrooms.features.builds.WorldBuilds;
 import dev.oskrrr.backrooms.features.copies.CopyRegion;
 import dev.oskrrr.backrooms.features.copies.OverworldTerrain;
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.copies.StructureCopier;
 import dev.oskrrr.backrooms.features.copies.Terrain;
+import dev.oskrrr.backrooms.mixin.builds.ChunkMapAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -33,16 +37,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.status.WorldGenContext;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.stream.Stream;
 
 public final class HallwayGenerator extends ChunkGenerator {
@@ -53,9 +60,15 @@ public final class HallwayGenerator extends ChunkGenerator {
     private final PieceLibrary pieces;
     private final StructureCopier copier;
     private final OverworldTerrain terrain;
+    private final int layer;
+    private final WorldBuilds builds;
+    private final BuildReader buildReader;
+    private final BuildHalls buildHalls;
     private final LoadingCache<StructureStart, Site> sites = CacheBuilder.newBuilder()
             .weakKeys()
             .build(CacheLoader.from(this::planSite));
+    private volatile Executor serverThread;
+    private volatile ServerLevel level;
 
     public HallwayGenerator(Holder<Biome> biome, StructureTemplateManager templates, ServerLevel overworld, int layer) {
         super(new FixedBiomeSource(biome));
@@ -63,10 +76,20 @@ public final class HallwayGenerator extends ChunkGenerator {
         this.pieces = new PieceLibrary(templates);
         this.copier = new StructureCopier(overworld);
         this.terrain = new OverworldTerrain(overworld);
+        this.layer = layer;
+        this.builds = WorldBuilds.of(overworld.getServer());
+        this.buildReader = new BuildReader(builds);
+        this.buildHalls = new BuildHalls(builds, plans, layer);
+    }
+
+    public void startGeneratingFor(ServerLevel level) {
+        WorldGenContext context = ((ChunkMapAccessor) level.getChunkSource().chunkMap).backrooms$worldGenContext();
+        this.serverThread = context.mainThreadExecutor();
+        this.level = level;
     }
 
     HallwayMap mapOf(StructureManager structures, ChunkPos chunk) {
-        return new HallwayMap(plans, structures.startsForStructure(chunk, _ -> true).stream().map(sites::getUnchecked).toList());
+        return new HallwayMap(plans, structures.startsForStructure(chunk, _ -> true).stream().map(sites::getUnchecked).toList(), buildHalls::isHall);
     }
 
     private Site planSite(StructureStart start) {
@@ -97,7 +120,11 @@ public final class HallwayGenerator extends ChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         if (chunk.hasAnyStructureReferences() && level instanceof WorldGenRegion region) {
             Terrain ground = mapOf(structures, chunk.getPos()).withHallGround(terrain);
+            CopiedBuild build = builds.recordOf(layer, chunk.getPos())
+                    .map(record -> CopiedBuild.in(chunk, record, level.registryAccess()))
+                    .orElse(CopiedBuild.NONE);
             super.applyBiomeDecoration(CopyRegion.of(region, ground), chunk, structures);
+            build.restore(chunk);
         }
     }
 
@@ -108,11 +135,17 @@ public final class HallwayGenerator extends ChunkGenerator {
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
-        return CompletableFuture.supplyAsync(() -> {
-            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos())).build();
+        return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copiedBlocks -> {
+            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), buildHalls::hasOpenGap).build(copiedBlocks);
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
             return chunk;
         }, Util.backgroundExecutor().forName("hallways"));
+    }
+
+    private List<StructureBlockInfo> copyBuild(ChunkPos chunk) {
+        List<StructureBlockInfo> blocks = buildReader.readFor(level, chunk);
+        builds.recordCopy(layer, chunk, blocks.stream().map(StructureBlockInfo::pos).toList(), buildHalls.plannedIn(chunk));
+        return blocks;
     }
 
     @Override

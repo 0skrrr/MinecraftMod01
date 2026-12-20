@@ -39,6 +39,20 @@ final class HallBuilder {
         }
     }
 
+    void buildRoom(int cellX, int storey, int cellZ, boolean hasOpenGap) {
+        BlockPos origin = HallwayGrid.originOf(cellX, storey, cellZ);
+        boolean isClosedWest = map.boundary(cellX, storey, cellZ, Direction.WEST) != Boundary.NONE;
+        boolean isClosedNorth = map.boundary(cellX, storey, cellZ, Direction.NORTH) != Boundary.NONE;
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, LAST_IN_CELL, HallwayGrid.STOREY_HEIGHT - 1, LAST_IN_CELL)) {
+            boolean isWall = (pos.getX() == 0 && isClosedWest) || (pos.getZ() == 0 && isClosedNorth);
+            boolean isFloor = pos.getY() == 0;
+            boolean isCeiling = pos.getY() >= HallwayGrid.ROOM_HEIGHT && (isWall || !hasOpenGap);
+            if (isFloor || isCeiling) {
+                blocks.set(origin.offset(pos), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            }
+        }
+    }
+
     void openGapBelow(Site site, int cellX, int storey, int cellZ) {
         BlockPos origin = HallwayGrid.originOf(cellX, storey, cellZ);
         for (BlockPos column : columns()) {

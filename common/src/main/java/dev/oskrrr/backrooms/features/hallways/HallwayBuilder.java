@@ -1,10 +1,14 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import dev.oskrrr.backrooms.features.copies.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+
+import java.util.List;
 
 final class HallwayBuilder {
     private static final int CELLS_PER_CHUNK = SectionPos.SECTION_SIZE / HallwayGrid.CELL_SIZE;
@@ -15,16 +19,18 @@ final class HallwayBuilder {
     private final HallwayMap map;
     private final ChunkBlocks blocks;
     private final HallBuilder halls;
+    private final CellTest openGaps;
 
-    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map) {
+    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, CellTest openGaps) {
         this.chunk = chunk;
         this.pieces = pieces;
         this.map = map;
         this.blocks = new ChunkBlocks(chunk);
         this.halls = new HallBuilder(blocks, map);
+        this.openGaps = openGaps;
     }
 
-    void build() {
+    void build(List<StructureBlockInfo> copiedBlocks) {
         fillSlab(chunk.getMinY(), HallwayGrid.floorY(0) - 1, chunk.getMinY());
         fillSlab(HallwayGrid.floorY(HallwayGrid.STOREYS), chunk.getMaxY(), chunk.getMaxY());
         for (int x = 0; x < CELLS_PER_CHUNK; x++) {
@@ -36,6 +42,7 @@ final class HallwayBuilder {
                 }
             }
         }
+        blocks.place(copiedBlocks, BlockPos.ZERO);
         blocks.putIntoChunk();
     }
 
@@ -63,12 +70,16 @@ final class HallwayBuilder {
     }
 
     private void buildHall(int cellX, int storey, int cellZ) {
-        map.hallAt(cellX, storey, cellZ).ifPresent(site -> {
-            halls.build(site, cellX, storey, cellZ);
-            if (storey > 0 && !site.isHall(cellX, storey - 1, cellZ)) {
-                halls.openGapBelow(site, cellX, storey, cellZ);
-            }
-        });
+        map.hallAt(cellX, storey, cellZ).ifPresentOrElse(
+                site -> buildSiteHall(site, cellX, storey, cellZ),
+                () -> halls.buildRoom(cellX, storey, cellZ, openGaps.matches(cellX, storey, cellZ)));
+    }
+
+    private void buildSiteHall(Site site, int cellX, int storey, int cellZ) {
+        halls.build(site, cellX, storey, cellZ);
+        if (storey > 0 && !site.isHall(cellX, storey - 1, cellZ)) {
+            halls.openGapBelow(site, cellX, storey, cellZ);
+        }
     }
 
     private void buildHallway(int cellX, int storey, int cellZ, BlockPos origin) {

@@ -14,10 +14,12 @@ import java.util.Optional;
 public final class HallwayMap {
     private final HallwayPlans plans;
     private final List<Site> sites;
+    private final CellTest buildHalls;
 
-    HallwayMap(HallwayPlans plans, List<Site> sites) {
+    HallwayMap(HallwayPlans plans, List<Site> sites, CellTest buildHalls) {
         this.plans = plans;
         this.sites = sites;
+        this.buildHalls = buildHalls;
     }
 
     public static HallwayMap around(ServerLevel layer, Vec3 position) {
@@ -30,13 +32,17 @@ public final class HallwayMap {
     }
 
     public CellUse useOf(int cellX, int storey, int cellZ) {
-        if (sites.isEmpty()) {
-            return CellUse.HALLWAY;
-        }
         if (hallAt(cellX, storey, cellZ).isPresent()) {
             return CellUse.HALL;
         }
-        return isSealed(cellX, storey, cellZ) || isInBrokenRoom(cellX, storey, cellZ) ? CellUse.SOLID : CellUse.HALLWAY;
+        if (isSealed(cellX, storey, cellZ)) {
+            return CellUse.SOLID;
+        }
+        if (buildHalls.matches(cellX, storey, cellZ)) {
+            return CellUse.HALL;
+        }
+        boolean isInBrokenRoom = !sites.isEmpty() && plans.isRoomTouched(cellX, storey, cellZ, this::isTaken);
+        return isInBrokenRoom ? CellUse.SOLID : CellUse.HALLWAY;
     }
 
     public Optional<Site> hallAt(int cellX, int storey, int cellZ) {
@@ -75,18 +81,6 @@ public final class HallwayMap {
 
     static CellPos withinRegion(int cellX, int cellZ) {
         return new CellPos(HallwayGrid.withinRegion(cellX), HallwayGrid.withinRegion(cellZ));
-    }
-
-    private boolean isInBrokenRoom(int cellX, int storey, int cellZ) {
-        CellPos cell = withinRegion(cellX, cellZ);
-        Room room = planAt(cellX, storey, cellZ).roomAt(cell);
-        if (room == null) {
-            return false;
-        }
-        int bottom = storey - room.storeyInPiece();
-        int top = room.isOpenAbove() ? storey + 1 : storey;
-        return room.footprint().cells().stream().map(part -> part.minus(cell)).anyMatch(offset ->
-                isTaken(cellX + offset.x(), bottom, cellZ + offset.z()) || isTaken(cellX + offset.x(), top, cellZ + offset.z()));
     }
 
     private boolean isTaken(int cellX, int storey, int cellZ) {

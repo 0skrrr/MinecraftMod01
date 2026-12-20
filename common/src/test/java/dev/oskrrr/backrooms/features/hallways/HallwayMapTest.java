@@ -34,7 +34,7 @@ class HallwayMapTest {
                 new BoundingBox(60, GROUND, 60, 110, GROUND + 4, 66)), TestStructures.flat(GROUND));
         Site stronghold = new Site(TestStructures.start(TerrainAdjustment.BURY,
                 new BoundingBox(-120, -20, -60, -70, -5, -20)), TestStructures.flat(GROUND));
-        return new HallwayMap(new HallwayPlans(SEED, 3), List.of(village, stronghold));
+        return new HallwayMap(new HallwayPlans(SEED, 3), List.of(village, stronghold), (_, _, _) -> false);
     }
 
     private static void forEachCell(Consumer<int[]> check) {
