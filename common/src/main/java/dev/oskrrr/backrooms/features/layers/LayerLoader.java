@@ -66,23 +66,25 @@ final class LayerLoader {
         long seed = server.getWorldGenSettings().options().seed();
         boolean isDebugWorld = false;
         boolean advancesWorldTime = false;
-        return new ServerLevel(
+        HallwayGenerator generator = hallwayGenerator(server, layer);
+        ServerLevel level = new ServerLevel(
                 server,
                 internals.backrooms$executor(),
                 internals.backrooms$storageSource(),
                 new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
                 LayerKeys.of(layer),
-                hallwayStem(server, layer),
+                new LevelStem(server.registryAccess().getOrThrow(LAYER_TYPE), generator),
                 isDebugWorld,
                 BiomeManager.obfuscateSeed(seed),
                 List.of(),
                 advancesWorldTime
         );
+        generator.startGeneratingFor(level);
+        return level;
     }
 
-    private static LevelStem hallwayStem(MinecraftServer server, int layer) {
-        Holder<DimensionType> type = server.registryAccess().getOrThrow(LAYER_TYPE);
+    private static HallwayGenerator hallwayGenerator(MinecraftServer server, int layer) {
         Holder<Biome> biome = server.registryAccess().getOrThrow(LAYER_BIOME);
-        return new LevelStem(type, new HallwayGenerator(biome, server.getStructureManager(), server.overworld(), layer));
+        return new HallwayGenerator(biome, server.getStructureManager(), server.overworld(), layer);
     }
 }

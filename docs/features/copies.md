@@ -1,6 +1,6 @@
 # Copied structures
 
-Every [layer](layers.md) contains the Overworld's structures at the same coordinates: villages, outposts, monuments, temples, strongholds, ancient cities and the rest. This is the first half of points of interest. Copying what players build comes later.
+Every [layer](layers.md) contains the Overworld's structures at the same coordinates: villages, outposts, monuments, temples, strongholds, ancient cities and the rest. This is the first half of points of interest. The second half is [player builds](player-builds.md).
 
 Nothing is read from the Overworld's saved chunks. A layer asks the Overworld's own world generator where its structures are and what they look like, so a village turns up in a layer even if nobody has been near it in the Overworld. Why it is done this way is in [decision 0004](../decisions/0004-structures-from-the-overworld-generator.md).
 

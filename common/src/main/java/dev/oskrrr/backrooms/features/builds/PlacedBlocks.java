@@ -1,6 +1,10 @@
 package dev.oskrrr.backrooms.features.builds;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.IntStream;
 
 public final class PlacedBlocks {
@@ -9,7 +13,8 @@ public final class PlacedBlocks {
     private static final int Z_SHIFT = 4;
     private static final int Y_SHIFT = 8;
 
-    private int[] packedPositions = new int[0];
+    private volatile int[] packedPositions = new int[0];
+    private volatile OccupiedSpots spots = OccupiedSpots.of(packedPositions);
 
     public boolean isPlaced(int x, int y, int z) {
         return Arrays.binarySearch(packedPositions, pack(x, y, z)) >= 0;
@@ -44,6 +49,22 @@ public final class PlacedBlocks {
         return packedPositions.length;
     }
 
+    List<BlockPos> positionsIn(ChunkPos chunk) {
+        return Arrays.stream(packedPositions)
+                .mapToObj(packed -> chunk.getBlockAt(localX(packed), y(packed), localZ(packed)))
+                .toList();
+    }
+
+    OccupiedSpots spots() {
+        int[] positions = packedPositions;
+        OccupiedSpots known = spots;
+        if (known.source() != positions) {
+            known = OccupiedSpots.of(positions);
+            spots = known;
+        }
+        return known;
+    }
+
     public int[] save() {
         return IntStream.concat(IntStream.of(FORMAT_VERSION), Arrays.stream(packedPositions)).toArray();
     }
@@ -57,6 +78,18 @@ public final class PlacedBlocks {
         Arrays.sort(positions);
         blocks.packedPositions = Arrays.stream(positions).distinct().toArray();
         return blocks;
+    }
+
+    static int localX(int packed) {
+        return packed & LOCAL_MASK;
+    }
+
+    static int y(int packed) {
+        return packed >> Y_SHIFT;
+    }
+
+    static int localZ(int packed) {
+        return (packed >> Z_SHIFT) & LOCAL_MASK;
     }
 
     private static int pack(int x, int y, int z) {

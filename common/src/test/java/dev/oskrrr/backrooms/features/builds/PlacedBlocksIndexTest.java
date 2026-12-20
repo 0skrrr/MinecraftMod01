@@ -33,13 +33,6 @@ class PlacedBlocksIndexTest {
     }
 
     @Test
-    void dropsChunksWithoutPlacedBlocks() {
-        index.markPlaced(CHUNK_EDGE);
-        index.markRemoved(CHUNK_EDGE);
-        assertTrue(index.isEmpty());
-    }
-
-    @Test
     void movesBlocksAcrossChunkBorders() {
         index.markPlaced(CHUNK_EDGE);
         index.move(List.of(CHUNK_EDGE), Direction.EAST);

@@ -2,51 +2,50 @@ package dev.oskrrr.backrooms.features.builds;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.List;
-import java.util.stream.IntStream;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
-public final class PlacedBlocksIndex {
+final class PlacedBlocksIndex {
     static final Codec<PlacedBlocksIndex> CODEC = SavedChunk.CODEC.listOf()
             .xmap(PlacedBlocksIndex::new, PlacedBlocksIndex::savedChunks);
 
-    private final Long2ObjectMap<PlacedBlocks> byChunk = new Long2ObjectOpenHashMap<>();
+    private final Map<Long, ChunkRecord> byChunk = new ConcurrentHashMap<>();
 
     PlacedBlocksIndex() {
     }
 
     private PlacedBlocksIndex(List<SavedChunk> chunks) {
-        chunks.forEach(chunk -> byChunk.put(chunk.position(), chunk.blocks()));
+        chunks.forEach(chunk -> byChunk.put(chunk.position(), chunk.record()));
     }
 
-    public boolean isPlaced(BlockPos pos) {
-        PlacedBlocks blocks = byChunk.get(ChunkPos.pack(pos));
-        return blocks != null && blocks.isPlaced(pos.getX(), pos.getY(), pos.getZ());
+    Optional<ChunkRecord> recordOf(long chunk) {
+        return Optional.ofNullable(byChunk.get(chunk));
     }
 
-    public boolean isEmpty() {
-        return byChunk.isEmpty();
+    void putRecord(long chunk, ChunkRecord record) {
+        byChunk.put(chunk, record);
+    }
+
+    boolean isPlaced(BlockPos pos) {
+        ChunkRecord record = byChunk.get(ChunkPos.pack(pos));
+        return record != null && record.placed().isPlaced(pos.getX(), pos.getY(), pos.getZ());
     }
 
     void markPlaced(BlockPos pos) {
-        byChunk.computeIfAbsent(ChunkPos.pack(pos), _ -> new PlacedBlocks())
-                .markPlaced(pos.getX(), pos.getY(), pos.getZ());
+        byChunk.computeIfAbsent(ChunkPos.pack(pos), _ -> ChunkRecord.empty())
+                .placed().markPlaced(pos.getX(), pos.getY(), pos.getZ());
     }
 
     void markRemoved(BlockPos pos) {
-        long chunk = ChunkPos.pack(pos);
-        PlacedBlocks blocks = byChunk.get(chunk);
-        if (blocks == null) {
-            return;
-        }
-        blocks.markRemoved(pos.getX(), pos.getY(), pos.getZ());
-        if (blocks.size() == 0) {
-            byChunk.remove(chunk);
+        ChunkRecord record = byChunk.get(ChunkPos.pack(pos));
+        if (record != null) {
+            record.placed().markRemoved(pos.getX(), pos.getY(), pos.getZ());
         }
     }
 
@@ -56,18 +55,15 @@ public final class PlacedBlocksIndex {
     }
 
     private List<SavedChunk> savedChunks() {
-        return byChunk.long2ObjectEntrySet().stream()
-                .map(entry -> new SavedChunk(entry.getLongKey(), entry.getValue()))
+        return byChunk.entrySet().stream()
+                .map(entry -> new SavedChunk(entry.getKey(), entry.getValue()))
                 .toList();
     }
 
-    private record SavedChunk(long position, PlacedBlocks blocks) {
-        private static final Codec<PlacedBlocks> BLOCKS_CODEC = Codec.INT_STREAM
-                .xmap(saved -> PlacedBlocks.load(saved.toArray()), blocks -> IntStream.of(blocks.save()));
-
+    private record SavedChunk(long position, ChunkRecord record) {
         private static final Codec<SavedChunk> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.LONG.fieldOf("chunk").forGetter(SavedChunk::position),
-                BLOCKS_CODEC.fieldOf("placed").forGetter(SavedChunk::blocks)
+                ChunkRecord.CODEC.fieldOf("record").forGetter(SavedChunk::record)
         ).apply(instance, SavedChunk::new));
     }
 }

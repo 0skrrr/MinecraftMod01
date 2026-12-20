@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.builds;
 
+import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,22 +15,23 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public final class PlacementTracker {
     private PlacementTracker() {
     }
 
     public static boolean isPlaced(Level level, BlockPos pos) {
-        return level instanceof ServerLevel serverLevel
-                && PlacedBlocksData.in(serverLevel).filter(index -> index.isPlaced(pos)).isPresent();
+        return level instanceof ServerLevel serverLevel && isTracked(level)
+                && WorldBuilds.of(serverLevel.getServer()).isPlaced(Layers.numberOf(serverLevel), pos);
     }
 
     public static void onPlaced(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!(level instanceof ServerLevel serverLevel) || leavesNothingPlaced(state)) {
+        if (leavesNothingPlaced(state)) {
             return;
         }
-        PlacedBlocksData.change(serverLevel, index -> {
+        change(level, index -> {
             index.markPlaced(pos);
             otherHalf(pos, state).ifPresent(index::markPlaced);
         });
@@ -37,14 +39,24 @@ public final class PlacementTracker {
 
     public static void onChanged(Level level, BlockPos pos, BlockState newState) {
         if (leavesNothingPlaced(newState) && isPlaced(level, pos)) {
-            PlacedBlocksData.change((ServerLevel) level, index -> index.markRemoved(pos));
+            change(level, index -> index.markRemoved(pos));
         }
     }
 
     public static void onPushed(Level level, List<BlockPos> placed, Direction direction) {
-        if (level instanceof ServerLevel serverLevel && !placed.isEmpty()) {
-            PlacedBlocksData.change(serverLevel, index -> index.move(placed, direction));
+        if (!placed.isEmpty()) {
+            change(level, index -> index.move(placed, direction));
         }
+    }
+
+    private static void change(Level level, Consumer<PlacedBlocksIndex> change) {
+        if (level instanceof ServerLevel serverLevel && isTracked(level)) {
+            WorldBuilds.of(serverLevel.getServer()).change(Layers.numberOf(serverLevel), change);
+        }
+    }
+
+    private static boolean isTracked(Level level) {
+        return level.dimension() == Level.OVERWORLD || Layers.isLayer(level.dimension());
     }
 
     static boolean leavesNothingPlaced(BlockState state) {
