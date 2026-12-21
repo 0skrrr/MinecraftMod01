@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,12 +22,12 @@ final class HallwayBuilder {
     private final HallBuilder halls;
     private final CellTest openGaps;
 
-    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, CellTest openGaps) {
+    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, OverworldGround ground, CellTest openGaps) {
         this.chunk = chunk;
         this.pieces = pieces;
         this.map = map;
         this.blocks = new ChunkBlocks(chunk);
-        this.halls = new HallBuilder(blocks, map);
+        this.halls = new HallBuilder(blocks, map, ground);
         this.openGaps = openGaps;
     }
 
