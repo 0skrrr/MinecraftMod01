@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.features.builds.BuildReader;
+import dev.oskrrr.backrooms.features.builds.CopiedBlockTicks;
 import dev.oskrrr.backrooms.features.builds.CopiedBuild;
 import dev.oskrrr.backrooms.features.builds.WorldBuilds;
 import dev.oskrrr.backrooms.features.copies.CopyRegion;
@@ -137,6 +138,7 @@ public final class HallwayGenerator extends ChunkGenerator {
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copiedBlocks -> {
             new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), buildHalls::hasOpenGap).build(copiedBlocks);
+            CopiedBlockTicks.schedule(chunk, copiedBlocks);
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
             return chunk;
         }, Util.backgroundExecutor().forName("hallways"));
