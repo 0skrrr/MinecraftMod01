@@ -14,12 +14,13 @@ A rift is a thin dark seam between two blocks. Touching it moves a player one-wa
 - Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
+- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into a wall rift, or sink into a floor rift.
 
 ## Natural spawning
 
 The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
 
-1. The spot is air, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
+1. The spot is air or water, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
 2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
 3. There is no other rift within 8 chunks.
 4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
@@ -32,7 +33,7 @@ Rifts spawn in the Overworld and in layers, not in the Nether or the End.
 
 ## Placing one by hand
 
-Operators only. `position` is the open block in front of the surface, and the rift starts at that block's north-west corner.
+Operators only. `position` is the open block in front of the surface, air or water, and the rift starts at that block's north-west corner.
 
 ```
 /backrooms rift place floor <position> <x|z> <length> [layer]
