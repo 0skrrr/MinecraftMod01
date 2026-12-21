@@ -116,7 +116,8 @@ Rifts are the way into the layers.
 
 **Decided**
 
-- A rift is a thin line along the edge where two blocks meet, around 4 pixels wide. An earlier note said 10 pixels, so the width still needs tuning.
+- A rift is a thin line along the edge where two blocks meet, exactly 2 pixels wide, with no border.
+- You can see through it into the Backrooms. For now this is a painted depth view: a dark hallway wall that seems to sit a few blocks behind the seam and shifts as you move.
 - It can be horizontal or vertical, and from 1 to about 10 blocks long.
 - You jump into a horizontal rift and walk into a vertical one.
 - You arrive at the same coordinates in the Backrooms.
@@ -127,7 +128,8 @@ Rifts are the way into the layers.
 
 **Proposed**
 
-- **Look:** almost invisible. A dark seam that is a little too deep, with a faint hum when you are close.
+- **A faint hum** when you are close.
+- **A real view through the rift.** Instead of the painted wall, the server sends the blocks behind the rift in its target layer, and the client draws them through the slit. Every rift would then show its own place. It costs network, memory and drawing time, so it has to fit the performance targets.
 - **Where they appear:** in places that are already enclosed, such as mines, basements and corridors, and never while someone is looking.
 - **Safe arrival:** if the matching position is inside solid blocks, the mod moves you to the nearest open hallway.
 - **Speed and falling carry over,** so jumping into a floor rift means you are still falling on the other side.
@@ -282,7 +284,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 
 - **The mutation engine.** It is the heart of the mod and the biggest job. Vanilla behaviour has to be mapped onto building blocks by hand, so it will grow over many versions instead of covering everything at once.
 - **Endless layers.** Minecraft normally defines its dimensions before the world loads. The mod has to create a dimension for a layer at the moment someone first enters it. Fabric libraries already do this, and NeoForge needs the same.
-- **Seamless travel.** Minecraft reloads the client's world when a player changes dimension. Seeing through a rift into another layer would mean rendering two worlds at once, which conflicts with the performance goal. Proposed answer: rifts are opaque, and a very short cut to black hides the switch.
+- **Seamless travel.** Minecraft reloads the client's world when a player changes dimension. Seeing through a rift into another layer would mean rendering two worlds at once, which conflicts with the performance goal. Current answer: the rift shows a painted view instead of the other world, and a very short cut to black hides the switch. A real view is listed under [Rifts](#rifts) as proposed.
 - **Mixing layers.** Because things keep their home layer's rules, one room can hold blocks from many layers. Minecraft expects each block type to look and behave the same everywhere, so every place that looks up a block's behaviour or texture has to ask for its version first. That lookup has to be extremely fast.
 
 ## Build order

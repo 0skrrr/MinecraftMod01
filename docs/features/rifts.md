@@ -1,6 +1,6 @@
 # Rifts
 
-A rift is a thin dark seam between two blocks. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
+A rift is a seam 2 pixels wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
 
 ## How it behaves
 
@@ -63,6 +63,15 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 - **Rotation is sent as "unchanged" instead of a number.** Otherwise mouse movement during the network delay would snap back.
 - **The client only receives `RiftSeam`.** The target layer is never sent, so nobody can read it from the network.
 - **Saved data uses the `SAVED_DATA_COMMAND_STORAGE` data fixer type.** Saved data needs a vanilla type, and this one leaves unknown content alone.
+
+### The view through the seam
+
+The seam doesn't show the real target layer. The client doesn't have that world, and drawing it would mean rendering two worlds at once. Instead `RiftRenderer` draws the seam with the dark oak plank texture of the mansion hallways, dimmed, and `RiftView` picks each corner's texture spot as if the planks were a wall 3 blocks behind the surface. Seen straight on, the wall sits right behind the slit. Seen from the side, it shifts the other way, so the slit reads as an opening rather than a painted line.
+
+- The texture comes from the player's own game at runtime, so no Mojang file is in the jar.
+- The seam is cut into pieces of 1/8 block, because the texture's position is only exact at the corners.
+- At a grazing angle the wall would move infinitely far away, so the stretch is capped.
+- A real view, with the target layer's own blocks, is proposed in the [mod description](../mod-description.md#rifts).
 
 ### The cut to black
 
