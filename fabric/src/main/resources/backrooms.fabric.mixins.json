@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "dev.oskrrr.backrooms.fabric.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [
+    "dna.AbstractBoatMixin",
+    "dna.BlockLightEngineMixin",
+    "dna.ChunkLightUpdateMixin",
+    "dna.ExperienceOrbMixin",
+    "dna.ItemEntityMixin",
+    "dna.LeashableMixin",
+    "dna.LightEngineAccessor",
+    "dna.LivingEntityMixin"
+  ],
+  "client": [
+    "dna.client.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

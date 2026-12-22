@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.shared.services.util.BlockWithItemRegistryHandle;
 import dev.oskrrr.backrooms.shared.services.util.RegistryHandle;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -46,6 +47,8 @@ public interface IRegistryHelper {
     RegistryHandle<CreativeModeTab> registerCreativeTab(String name, Supplier<ItemStack> icon, Consumer<CreativeTabOutput> entries);
 
     <T extends ConsumeEffect> RegistryHandle<ConsumeEffect.Type<T>> registerConsumeEffectType(String name, MapCodec<T> codec, StreamCodec<RegistryFriendlyByteBuf, T> streamCodec);
+
+    <T> RegistryHandle<DataComponentType<T>> registerDataComponentType(String name, Supplier<DataComponentType<T>> type);
 
     static ResourceKey<Block> blockKey(String name) {
         return ResourceKey.create(Registries.BLOCK, Constants.id(name));

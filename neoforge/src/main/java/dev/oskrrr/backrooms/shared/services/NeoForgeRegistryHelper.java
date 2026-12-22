@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.shared.services.types.IRegistryHelper;
 import dev.oskrrr.backrooms.shared.services.util.RegistryHandle;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,8 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Constants.MOD_ID);
     private static final DeferredRegister<ConsumeEffect.Type<?>> CONSUME_EFFECT_TYPES =
             DeferredRegister.create(Registries.CONSUME_EFFECT_TYPE, Constants.MOD_ID);
+    private static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, Constants.MOD_ID);
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
@@ -45,6 +48,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         ENTITIES.register(eventBus);
         CREATIVE_MODE_TABS.register(eventBus);
         CONSUME_EFFECT_TYPES.register(eventBus);
+        DATA_COMPONENT_TYPES.register(eventBus);
     }
 
     @Override
@@ -140,6 +144,23 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
             @Override
             public ConsumeEffect.Type<T> get() {
                 return deferredConsumeEffectType.get();
+            }
+        };
+    }
+
+    @Override
+    public <T> RegistryHandle<DataComponentType<T>> registerDataComponentType(String name, Supplier<DataComponentType<T>> type) {
+        Identifier id = Constants.id(name);
+        DeferredHolder<DataComponentType<?>, DataComponentType<T>> deferredType = DATA_COMPONENT_TYPES.register(name, type);
+        return new RegistryHandle<>() {
+            @Override
+            public Identifier id() {
+                return id;
+            }
+
+            @Override
+            public DataComponentType<T> get() {
+                return deferredType.get();
             }
         };
     }

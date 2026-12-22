@@ -9,6 +9,13 @@
     "builds.LevelChunkMixin",
     "builds.PistonBaseBlockMixin",
     "copies.WorldGenRegionAccessor",
+    "dna.BiomeManagerAccessor",
+    "dna.BlockStateBaseMixin",
+    "dna.ChunkAccessMixin",
+    "dna.EntityMixin",
+    "dna.ExplosionDamageCalculatorMixin",
+    "dna.LevelMixin",
+    "dna.LootTableMixin",
     "hallways.StructureTemplateAccessor",
     "layers.MappedRegistryMixin",
     "layers.MinecraftServerAccessor",
@@ -18,6 +25,7 @@
     "rifts.ServerGamePacketListenerImplMixin"
   ],
   "client": [
+    "dna.client.RenderSectionRegionMixin",
     "rifts.client.LevelLoadingScreenMixin"
   ],
   "injectors": {
