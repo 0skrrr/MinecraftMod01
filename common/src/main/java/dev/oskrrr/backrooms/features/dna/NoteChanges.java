@@ -22,6 +22,13 @@ final class NoteChanges {
         return change == null || change.after() != null ? null : change.before();
     }
 
+    void replaced(BlockPos pos) {
+        Map<Integer, Change> changes = byChunk.get(ChunkPos.pack(pos));
+        if (changes != null) {
+            changes.computeIfPresent(PlacedBlocks.pack(pos), (_, change) -> new Change(null, change.after()));
+        }
+    }
+
     List<ChunkNotesPayload> take() {
         List<ChunkNotesPayload> payloads = byChunk.entrySet().stream()
                 .map(entry -> payload(ChunkPos.unpack(entry.getKey()), entry.getValue()))

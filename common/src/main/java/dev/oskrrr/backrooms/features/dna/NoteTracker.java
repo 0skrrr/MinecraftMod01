@@ -61,7 +61,9 @@ public final class NoteTracker {
     }
 
     private static void note(Level level, BlockPos pos, Version version) {
-        change(level, pos, version.equals(LevelDna.of(level).ordinary()) ? null : version);
+        LevelDna dna = LevelDna.of(level);
+        change(level, pos, version.equals(dna.ordinary()) ? null : version);
+        dna.changes().replaced(pos);
     }
 
     private static void change(Level level, BlockPos pos, @Nullable Version after) {

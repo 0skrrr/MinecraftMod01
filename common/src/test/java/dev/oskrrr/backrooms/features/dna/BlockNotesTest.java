@@ -90,6 +90,16 @@ class BlockNotesTest {
     }
 
     @Test
+    void blockThatReplacesABroughtOneDropsNothingOfIt() {
+        NoteChanges changes = new NoteChanges();
+        changes.record(CHUNK_EDGE, THIRD, null);
+        changes.replaced(CHUNK_EDGE);
+        changes.replaced(CHUNK_EDGE.east(16));
+        assertNull(changes.forgottenAt(CHUNK_EDGE));
+        assertEquals(1, changes.take().getFirst().forgotten().size());
+    }
+
+    @Test
     void replacedChunkForgetsOldNotes() {
         notes.put(CHUNK_EDGE, THIRD);
         notes.replaceChunk(CHUNK.pack(), Map.of());

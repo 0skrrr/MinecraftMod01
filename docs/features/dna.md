@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This is the first slice of the mutation engine and covers numbers only. The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. The mutation engine covers numbers only for now. The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
@@ -53,6 +53,37 @@ Copies go through every layer between the source and the copy, even if nobody vi
 
 The new numbers are written as vanilla components. A number that no longer matches the item's old version was set by something else, such as a data pack, and is left alone. Wear is kept in proportion when durability changes.
 
+## Placed blocks
+
+A placed block keeps the version of the item it was placed from, in every dimension. An item without a version places a vanilla block, also inside a layer. All six block genes follow the block's own version, and breaking it gives back an item of that version.
+
+| What happens to the block | What happens to its version |
+|---|---|
+| Pushed or pulled by a piston | Moves along |
+| Sand, gravel or an anvil falls | Travels with it, also through a save or into another layer, and onto the item if it breaks |
+| Changes into another block, such as dirt into grass | Kept |
+| Becomes air, a fluid or fire | Forgotten |
+| Another block is placed into it, such as a second slab | The last placed one wins, because a block has one version |
+| Copied by a deeper layer | Mutated further: a `1-31` block in layer 32 is `1-31,33` in layer 33, and a vanilla block in layer 5 is `6` in layer 6 |
+
+### Notes
+
+Only exceptions are stored. A block without a note is the ordinary version of the place it stands in, which is vanilla outside the layers.
+
+The notes of all dimensions are in one saved file, `block_versions`. Per chunk it lists each version with the packed positions of its blocks, about 4 bytes per block. An Overworld block in a layer is noted as `vanilla`. The file is separate from [`placed_blocks`](player-builds.md) because notes also exist in the Nether and the End and for blocks a dispenser places, and because the format of `placed_blocks` then stays as it is. Like that file, it is rewritten as a whole at a save after a change, and it has to be readable while a layer is unloaded.
+
+### Clients
+
+Clients predict digging, movement and light, so they need the notes too. A chunk's notes are sent just before the chunk. Changes are collected during a tick and sent just before the tick's block changes. A client also notes blocks it places or removes itself, without waiting for the server.
+
+### Light and drops
+
+The light engine runs on another thread, so notes are kept in concurrent maps. Every change of a note makes the engine check that spot again. That way the order of block change and note change doesn't matter.
+
+A player's broken block is removed before its drops are rolled. The version of a removed block therefore stays known until the changes of that tick are sent.
+
+While drops are rolled, a vanilla block's item briefly carries an empty version, so that it isn't mistaken for loot of the layer. It is taken off before the item appears.
+
 ## How it is built
 
 | Part | Job |
@@ -62,11 +93,15 @@ The new numbers are written as vanilla components. A number that no longer match
 | `MutationEngine` | Prunes and fills, and remembers the last 32 versions |
 | `Version` | The list of layers that mutated a thing |
 | `LevelDna` | The entry point. Each `Level` holds one, computed when first needed |
-| `LayerBlocks` | The changed facts of one layer's blocks |
+| `LayerBlocks` | The changed facts of one version's blocks |
 | `LayerItems` | Gives items their version and numbers |
 | `CopiedItems` | Finds the items in a copied block entity |
+| `BlockNotes`, `WorldNotes` | The noted versions of one dimension, and the saved file with all of them |
+| `NoteTracker` | Notes, moves and forgets versions when blocks change |
+| `NoteChanges`, `NoteSync`, `ClientNotes` | Bring the notes to clients |
+| `CopiedNotes` | Notes the versions of blocks copied into a layer |
 
-`LevelDna.of` works on anything that knows its level: a `Level`, a chunk, or the client's `RenderSectionRegion`. Everything else counts as vanilla. Outside the layers a lookup is one field read and one lookup in an empty map.
+`LevelDna.of` works on anything that knows its level: a `Level`, a chunk, or the client's `RenderSectionRegion`. Everything else counts as vanilla. A lookup first checks for a note at the position. Where a dimension has no notes, that is a check for an empty map.
 
 ### Differences between the loaders
 
@@ -76,8 +111,10 @@ NeoForge asks a block state for its friction and light together with the positio
 
 ## Known limits
 
-- A placed block follows the layer it stands in, wherever it came from. Notes for brought-in blocks are the next slice.
-- Crafting ignores versions, so results are vanilla items. Recipes and hybrids come later.
+- Fluids from buckets, fire, the head of an extended piston and blocks carried by endermen have no note and follow the layer they are in.
+- Blocks placed before this feature have no note and also follow the layer they are in.
+- An unusual version has to run through all its layers the first time it is seen. That is fast in normal play but takes most of a second at layer 10,000.
+- Crafting ignores versions, so results are vanilla items, and blocks crafted in a layer are vanilla blocks when placed. Recipes and hybrids come later.
 - Gear that mobs spawn with, and items from creative mode or commands, have no version.
 - Chunks and copied chests from before this feature keep their saved light and items.
 - The 1% can't be changed yet, because the mod has no settings. The server will have to send it to clients when it can.
