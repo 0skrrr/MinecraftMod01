@@ -4,6 +4,8 @@ import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -28,7 +30,7 @@ public final class PlacementTracker {
 
     public static void onPlaced(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (leavesNothingPlaced(state)) {
+        if (!canStayPlaced(state)) {
             return;
         }
         change(level, index -> {
@@ -37,8 +39,16 @@ public final class PlacementTracker {
         });
     }
 
-    public static void onChanged(Level level, BlockPos pos, BlockState newState) {
-        if (leavesNothingPlaced(newState) && isPlaced(level, pos)) {
+    public static void onFireLit(UseOnContext context, BlockPos pos, boolean isLit) {
+        boolean isFire = context.getLevel().getBlockState(pos).getBlock() instanceof BaseFireBlock;
+        if (isLit && isFire && context.getPlayer() != null) {
+            onPlaced(context.getLevel(), pos);
+        }
+    }
+
+    public static void onChanged(Level level, BlockGetter chunk, BlockPos pos, BlockState newState) {
+        boolean mayRemove = !canStayPlaced(newState) || isFluidOrFire(newState);
+        if (mayRemove && removesPlacedBlock(chunk.getBlockState(pos), newState) && isPlaced(level, pos)) {
             change(level, index -> index.markRemoved(pos));
         }
     }
@@ -59,8 +69,23 @@ public final class PlacementTracker {
         return level.dimension() == Level.OVERWORLD || Layers.isLayer(level.dimension());
     }
 
-    public static boolean leavesNothingPlaced(BlockState state) {
-        return state.isAir() || state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof BaseFireBlock;
+    static boolean canStayPlaced(BlockState state) {
+        return !state.isAir() && !isFlowingFluid(state);
+    }
+
+    static boolean removesPlacedBlock(BlockState oldState, BlockState newState) {
+        if (!canStayPlaced(newState)) {
+            return true;
+        }
+        return isFluidOrFire(newState) && !oldState.is(newState.getBlock());
+    }
+
+    private static boolean isFlowingFluid(BlockState state) {
+        return state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource();
+    }
+
+    public static boolean isFluidOrFire(BlockState state) {
+        return state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof BaseFireBlock;
     }
 
     public static Optional<BlockPos> otherHalf(BlockPos pos, BlockState state) {

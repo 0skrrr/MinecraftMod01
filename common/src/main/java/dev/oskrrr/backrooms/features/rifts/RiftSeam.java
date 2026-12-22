@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 public record RiftSeam(BlockPos origin, Direction face, Direction.Axis along, int length) {
     public static final int MIN_LENGTH = 1;
     public static final int MAX_LENGTH = 10;
-    public static final double WIDTH = 4.0 / 16.0;
+    public static final double WIDTH = 2.0 / 16.0;
 
     private static final double WALL_REACH = 0.05;
     private static final double FLOOR_TOLERANCE = 1.0E-4;
