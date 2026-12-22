@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.features.hallways;
 
-import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,12 +15,10 @@ final class HallBuilder {
 
     private final ChunkBlocks blocks;
     private final HallwayMap map;
-    private final OverworldGround ground;
 
-    HallBuilder(ChunkBlocks blocks, HallwayMap map, OverworldGround ground) {
+    HallBuilder(ChunkBlocks blocks, HallwayMap map) {
         this.blocks = blocks;
         this.map = map;
-        this.ground = ground;
     }
 
     void build(Site site, int cellX, int storey, int cellZ) {
@@ -116,8 +113,8 @@ final class HallBuilder {
         };
     }
 
-    private BlockState ground(BlockPos pos, int groundY) {
-        return ground.coverAt(pos.getX(), groundY, pos.getZ()).stateAt(pos.getY(), groundY);
+    private static BlockState ground(BlockPos pos, int groundY) {
+        return (pos.getY() == groundY ? Blocks.COARSE_DIRT : Blocks.DIRT).defaultBlockState();
     }
 
     private static Iterable<BlockPos> columns() {

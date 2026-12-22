@@ -28,7 +28,7 @@ class RiftSeamTest {
 
     @Test
     void floorStripIsFourPixelsWideAndCentredOnTheSeam() {
-        assertEquals(new AABB(0, 64, -0.0625, 3, 64, 0.0625), FLOOR.strip());
+        assertEquals(new AABB(0, 64, -0.125, 3, 64, 0.125), FLOOR.strip());
     }
 
     @Test

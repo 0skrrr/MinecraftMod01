@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -65,7 +64,7 @@ public final class BuildReader {
                         .filter(pos -> pos.getY() > layer.getMinY() && pos.getY() < layer.getMaxY())
                         .map(pos -> new StructureBlockInfo(pos, withoutPistonHead(blocks.stateAt(pos)),
                                 CopiedItems.mutateIn(blocks.blockEntityAt(pos), layer, source.layer())))
-                        .filter(block -> isCopied(block, source.placed()))
+                        .filter(block -> isCopied(block.state()))
                         .toList())
                 .orElse(List.of());
     }
@@ -115,16 +114,7 @@ public final class BuildReader {
         return isPiston ? state.setValue(BlockStateProperties.EXTENDED, false) : state;
     }
 
-    static boolean isCopied(StructureBlockInfo block, PlacedBlocks placed) {
-        BlockState state = block.state();
-        if (!PlacementTracker.canStayPlaced(state) || state.is(Blocks.MOVING_PISTON)) {
-            return false;
-        }
-        return !(state.getBlock() instanceof BaseFireBlock) || standsOnPlacedBlock(block.pos(), placed);
-    }
-
-    private static boolean standsOnPlacedBlock(BlockPos pos, PlacedBlocks placed) {
-        BlockPos below = pos.below();
-        return placed.isPlaced(below.getX(), below.getY(), below.getZ());
+    private static boolean isCopied(BlockState state) {
+        return !PlacementTracker.leavesNothingPlaced(state) && !state.is(Blocks.MOVING_PISTON);
     }
 }

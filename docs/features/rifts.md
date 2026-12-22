@@ -1,6 +1,6 @@
 # Rifts
 
-A rift is a seam 2 pixels wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
+A rift is a thin dark seam between two blocks. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
 
 ## How it behaves
 
@@ -14,13 +14,12 @@ A rift is a seam 2 pixels wide between two blocks, with no border, that you can 
 - Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
-- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into a wall rift, or sink into a floor rift.
 
 ## Natural spawning
 
 The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
 
-1. The spot is air or water, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
+1. The spot is air, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
 2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
 3. There is no other rift within 8 chunks.
 4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
@@ -33,7 +32,7 @@ Rifts spawn in the Overworld and in layers, not in the Nether or the End.
 
 ## Placing one by hand
 
-Operators only. `position` is the open block in front of the surface, air or water, and the rift starts at that block's north-west corner.
+Operators only. `position` is the open block in front of the surface, and the rift starts at that block's north-west corner.
 
 ```
 /backrooms rift place floor <position> <x|z> <length> [layer]
@@ -63,15 +62,6 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 - **Rotation is sent as "unchanged" instead of a number.** Otherwise mouse movement during the network delay would snap back.
 - **The client only receives `RiftSeam`.** The target layer is never sent, so nobody can read it from the network.
 - **Saved data uses the `SAVED_DATA_COMMAND_STORAGE` data fixer type.** Saved data needs a vanilla type, and this one leaves unknown content alone.
-
-### The view through the seam
-
-The seam doesn't show the real target layer. The client doesn't have that world, and drawing it would mean rendering two worlds at once. Instead `RiftRenderer` draws the seam with the dark oak plank texture of the mansion hallways, dimmed, and `RiftView` picks each corner's texture spot as if the planks were a wall 3 blocks behind the surface. Seen straight on, the wall sits right behind the slit. Seen from the side, it shifts the other way, so the slit reads as an opening rather than a painted line.
-
-- The texture comes from the player's own game at runtime, so no Mojang file is in the jar.
-- The seam is cut into pieces of 1/8 block, because the texture's position is only exact at the corners.
-- At a grazing angle the wall would move infinitely far away, so the stretch is capped.
-- A real view, with the target layer's own blocks, is proposed in the [mod description](../mod-description.md#rifts).
 
 ### The cut to black
 

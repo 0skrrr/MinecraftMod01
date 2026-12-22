@@ -34,7 +34,7 @@ public final class RiftSiteFinder {
     }
 
     private static boolean isEnclosed(ServerLevel level, BlockPos pos) {
-        return Rifts.isOpen(level.getBlockState(pos)) && !level.canSeeSky(pos) && new Enclosure(
+        return level.getBlockState(pos).isAir() && !level.canSeeSky(pos) && new Enclosure(
                 openBlocksTowards(level, pos, Direction.UP),
                 openBlocksTowards(level, pos, Direction.NORTH),
                 openBlocksTowards(level, pos, Direction.SOUTH),

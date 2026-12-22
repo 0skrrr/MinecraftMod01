@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +20,7 @@ public final class NoteTracker {
 
     public static void onPlaced(Level level, BlockPos pos, Version version) {
         BlockState state = level.getBlockState(pos);
-        if (leavesNoNote(state)) {
+        if (PlacementTracker.leavesNothingPlaced(state)) {
             return;
         }
         note(level, pos, version);
@@ -29,7 +28,7 @@ public final class NoteTracker {
     }
 
     public static void onChanged(Level level, BlockPos pos, BlockState newState) {
-        if (leavesNoNote(newState)) {
+        if (PlacementTracker.leavesNothingPlaced(newState)) {
             change(level, pos, null);
         }
     }
@@ -61,10 +60,6 @@ public final class NoteTracker {
         noted.forEach((spot, version) -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), version));
     }
 
-    static boolean leavesNoNote(BlockState state) {
-        return state.isAir() || PlacementTracker.isFluidOrFire(state);
-    }
-
     private static void note(Level level, BlockPos pos, Version version) {
         LevelDna dna = LevelDna.of(level);
         change(level, pos, version.equals(dna.ordinary()) ? null : version);
@@ -81,9 +76,6 @@ public final class NoteTracker {
         if (level instanceof ServerLevel serverLevel) {
             dna.changes().record(pos, before, after);
             WorldNotes.of(serverLevel.getServer()).setDirty();
-        } else {
-            BlockState state = level.getBlockState(pos);
-            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
         level.getChunkSource().getLightEngine().checkBlock(pos);
     }

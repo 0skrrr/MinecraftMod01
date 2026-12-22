@@ -20,6 +20,6 @@ public class LevelChunkMixin {
 
     @Inject(method = "setBlockState", at = @At("HEAD"))
     private void backrooms$forgetRemovedBlock(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> callback) {
-        PlacementTracker.onChanged(level, (LevelChunk) (Object) this, pos, state);
+        PlacementTracker.onChanged(level, pos, state);
     }
 }

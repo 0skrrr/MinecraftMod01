@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. The mutation engine covers numbers only for now. The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
@@ -46,7 +46,6 @@ An item's version is stored in the `backrooms:version` component as text, such a
 |---|---|
 | Loot rolled in layer 3: block drops, chests, mob drops, fishing | `1-3` |
 | Carried in from somewhere else | Unchanged |
-| Crafted, smelted or cut from `1-3` ingredients | `1-3`, see [DNA for recipes](dna-recipes.md) |
 | A chest in the Overworld, copied by layer 3 | `1-3` |
 | A `1-31` item in a layer 32 chest, copied by layer 33 | `1-31,33` |
 
@@ -115,6 +114,7 @@ NeoForge asks a block state for its friction and light together with the positio
 - Fluids from buckets, fire, the head of an extended piston and blocks carried by endermen have no note and follow the layer they are in.
 - Blocks placed before this feature have no note and also follow the layer they are in.
 - An unusual version has to run through all its layers the first time it is seen. That is fast in normal play but takes most of a second at layer 10,000.
+- Crafting ignores versions, so results are vanilla items, and blocks crafted in a layer are vanilla blocks when placed. Recipes and hybrids come later.
 - Gear that mobs spawn with, and items from creative mode or commands, have no version.
 - Chunks and copied chests from before this feature keep their saved light and items.
 - The 1% can't be changed yet, because the mod has no settings. The server will have to send it to clients when it can.

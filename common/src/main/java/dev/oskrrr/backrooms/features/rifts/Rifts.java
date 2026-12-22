@@ -2,7 +2,6 @@ package dev.oskrrr.backrooms.features.rifts;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class Rifts {
@@ -15,12 +14,8 @@ public final class Rifts {
     }
 
     public static boolean canOpen(ServerLevel level, RiftSeam seam) {
-        return seam.openBlocks().stream().allMatch(pos -> level.isInWorldBounds(pos) && isOpen(level.getBlockState(pos)))
+        return seam.openBlocks().stream().allMatch(pos -> level.isInWorldBounds(pos) && level.getBlockState(pos).isAir())
                 && seam.supportingBlocks().stream().allMatch(pos -> isSupport(level, seam, pos));
-    }
-
-    static boolean isOpen(BlockState state) {
-        return state.isAir() || state.is(Blocks.WATER);
     }
 
     private static boolean isSupport(ServerLevel level, RiftSeam seam, BlockPos pos) {

@@ -7,10 +7,9 @@ Every block a player places is remembered, and the [layer](layers.md) below copi
 - **Placed by hand.** Any block a player places from an item, in the Overworld or in a layer. Doors, tall plants and beds count as both of their halves. Blocks placed by a dispenser don't count.
 - **Moved blocks stay placed.** Pistons carry the mark along with the block. Sand, gravel and other falling blocks carry it while they fall, even if the world is saved and closed in mid-air.
 - **Changed blocks stay placed.** Dirt that turns to grass, a stripped log or rusting copper is still the player's block.
-- **Fluids and fire count too.** Water and lava a player empties from a bucket, and fire lit with flint and steel or a fire charge. Water poured into a block such as a slab only waterlogs it, so it counts only if the block itself was placed.
-- **Removed blocks are forgotten.** The mark goes when the block becomes air or a flowing fluid, or when it turns into a fluid or fire it wasn't before, such as a plank that catches fire. A placed fire that burns on, or lava that becomes obsidian, keeps its mark.
+- **Removed blocks are forgotten.** The mark goes when the block becomes air, a fluid or fire, whatever the cause.
 
-Not tracked yet: the head of an extended piston, so extended pistons are copied as retracted ones. Fluids and fire from dispensers don't count, like blocks from dispensers. Blocks placed before the mod had tracking are unknown to it.
+Not tracked yet: water and lava from buckets, fire from flint and steel, and the head of an extended piston. Extended pistons are therefore copied as retracted ones. Blocks placed before the mod had tracking are unknown to it.
 
 ## How a build is copied
 
@@ -18,8 +17,6 @@ Not tracked yet: the head of an extended piston, so extended pistons are copied 
 - **From the nearest visited layer above.** Layer 9 copies from layer 2 if layers 3 to 8 were never visited at that place. If nobody has been in any layer there, it copies from the Overworld. A layer that was visited before the build existed counts as visited, so nothing from higher up passes through it.
 - **Copies count as placed**, so they carry on into the next layer down.
 - **Contents come along.** Chests keep their items, signs their text. The items get the version of the layer that copies them, see [DNA](dna.md). Mobs and other entities are left out.
-- **Fluids flow and fire burns.** A copied water or lava source, waterlogged blocks included, starts flowing as soon as the layer chunk is loaded, and copied fire starts burning.
-- **Fire is only copied on a placed block.** A fire lit on natural ground would stand on the layer's wooden hallway floor and could burn down a large part of the layer. A fire on a placed block, such as a netherrack fireplace, is copied together with what it stands on.
 - **The lowest and highest block of the world are skipped**, because they are the layer's bedrock.
 
 If the chunk above can't be read, the error is logged and the layer is generated without the build.
@@ -49,8 +46,6 @@ Each chunk's record starts with a format version. A version the mod doesn't know
 Records are changed only on the server thread, but world generation reads them from others. That is why the maps are concurrent and a chunk's positions are replaced as a whole array.
 
 The chunk above is read on the server thread, through the executor of the layer's own chunk source. The server's general task queue would deadlock: while the server waits for a layer chunk, it runs only that chunk source's tasks. Reading there also means a layer can't be loaded or unloaded while its region file is open for reading.
-
-Copied fluids and fire get a scheduled tick in the new chunk, the same way world generation starts a spring. Blocks are written straight into the chunk's sections, so nothing else would wake them up.
 
 Structures are placed after the hallways and would overwrite a build inside them. The generator therefore remembers the build's blocks before structures are placed and puts them back afterwards.
 
