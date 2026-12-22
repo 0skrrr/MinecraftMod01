@@ -1,0 +1,84 @@
+# DNA for creatures
+
+Every layer changes the bodies, voices and drops of its mobs, and every entity remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+
+A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
+
+## Genes
+
+| Gene | Changes | Limits | Filled by |
+|---|---|---|---|
+| Size | Model and hitbox | Half to double | Inventing |
+| Speed | Walking and flying speed | Half to double | Inventing |
+| Health | Maximum health | 1 to 100 | Borrowing |
+| Strength | Damage of its attack | 1 to 20 | Borrowing |
+| Sight | How far it notices and follows | 8 to 64 blocks | Borrowing |
+| Steadiness | How hard it is to push | 0 to 1 | Borrowing |
+| Voice | Which creature it sounds like | Any creature with a full voice, or silence | Library |
+| Pitch | How high its voice is | Half to double | Inventing |
+| Drops | What it leaves when it dies | Any creature's loot table, or nothing | Library |
+
+Each gene is removed with a 1% chance per layer.
+
+- **Borrowing** takes the value of another creature, like [other numbers](dna.md#how-a-layer-mutates). A value outside the limits never changes and is never borrowed, so wardens and withers keep their health and nobody gets it from them.
+- **Inventing** picks a value within the limits. Every creature starts with the same size, so there is nothing to borrow.
+- **Library** means that half of the lost voices and drops become nothing at all, as with [actions](dna-behaviour.md#genes).
+
+A few things follow from this:
+
+- **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
+- **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
+- **A loot table keeps its own conditions,** so some borrowed tables give nothing. A table that a data pack or command gave to one creature is left alone.
+- **Shearing, laying eggs and trading** don't change yet.
+
+## Versions
+
+Every entity carries its version, also when it is the ordinary one of the place it is in. It is saved with the entity as `backrooms:version`, such as `1-31,33` or `vanilla`.
+
+| Where an entity comes from | Version |
+|---|---|
+| Spawned, summoned or generated | The ordinary version of the place |
+| Young, small slimes, projectiles and anything else a creature makes by itself | The creature's |
+| A creature that turns into another, such as a villager into a zombie villager | Kept |
+| A thrown egg, a bucket with a creature in it, an armor stand, boat, minecart, painting or item frame | The item's |
+| A spawn egg | The item's, or the ordinary version of the place if the egg has none |
+| Goes through a rift, passage or portal, or is saved and loaded | Kept |
+| A bee in a hive, a parrot on a shoulder | Kept |
+| From before this feature | The ordinary version of the place where it is first loaded |
+
+Whatever a creature drops, lays, gives or gets sheared for has its version too. So does fire it lights, such as with a blaze's fireball.
+
+To see a creature of any layer anywhere, summon it with its version:
+
+```
+/summon minecraft:cow ~ ~ ~ {"backrooms:version":"1-300"}
+```
+
+## How it is built
+
+| Part | Job |
+|---|---|
+| `VersionedEntity`, `EntityVersions` | Every entity's version: at birth, from an item, when saved and loaded |
+| `CreatureGenes`, `BodyGene` | The genes, their limits, and how each changes the game's attributes |
+| `Voice`, `Cry`, `Utterance` | A creature's three sounds, which of them a sound is, and one sound with its pitch |
+| `CreatureRules`, `LayerCreatures` | What changed for one creature, and for all creatures of one version |
+| `CreatureBehaviours` | Called by the mixins for bodies, sounds and drops |
+| `LootVersions` | Finds the version of whatever is dropping loot |
+
+**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so a client never needs to know a creature's version. The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
+
+**The version that is active on the thread** also decides the version of new entities. While a creature from elsewhere ticks, its version is active, as with [fire and fluids](dna-fire-and-fluids.md#how-it-is-built). A creature that is at home needs no active version.
+
+**Voices are found by name.** Minecraft calls sounds `entity.<creature>.<sound>`, so creatures from other mods that follow this take part as well.
+
+A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns longer for one from elsewhere. The creatures of layer 300 take about 30 ms to compute, once.
+
+## Known limits
+
+- What a creature wants, how it finds its way, trades, model parts and textures don't change yet.
+- Mobs in copied structures and builds aren't copied yet.
+- Layers have no natural mobs. They come from outside, from spawn eggs or from commands.
+- Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.
+- Reinforcements that a zombie calls while a player hits it have the ordinary version of the place.
+- A boat, minecart, armor stand, painting or item frame gives back an item without a version. The same goes for a wither's nether star.
+- A creature that grew can get stuck where it used to fit.

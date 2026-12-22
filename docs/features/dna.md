@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), and how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), and mobs in [DNA for creatures](dna-creatures.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
@@ -44,7 +44,8 @@ An item's version is stored in the `backrooms:version` component as text, such a
 
 | Where an item comes from | Version |
 |---|---|
-| Loot rolled in layer 3: block drops, chests, mob drops, fishing | `1-3` |
+| Loot rolled in layer 3: block drops, chests, fishing | `1-3` |
+| Dropped or given by a creature | [The creature's](dna-creatures.md#versions) |
 | Carried in from somewhere else | Unchanged |
 | Crafted, smelted or cut from `1-3` ingredients | `1-3`, see [DNA for recipes](dna-recipes.md) |
 | A chest in the Overworld, copied by layer 3 | `1-3` |
@@ -98,6 +99,7 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 | `LayerBlocks` | The changed facts of one version's blocks |
 | `LayerElements` | The changed fire and fluids of one version |
 | `LayerItems` | Gives items their version and numbers |
+| `LayerCreatures`, `EntityVersions` | The changed creatures of one version, and the version of every entity |
 | `CopiedItems` | Finds the items in a copied block entity |
 | `BlockNotes`, `WorldNotes` | The noted versions of one dimension, and the saved file with all of them |
 | `NoteTracker` | Notes, moves and forgets versions when blocks change |
