@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NoteTrackerTest {
+    private static final boolean ON_SERVER = false;
+    private static final boolean ON_CLIENT = true;
+
     @BeforeAll
     static void startMinecraft() {
         SharedConstants.tryDetectVersion();
@@ -21,7 +24,7 @@ class NoteTrackerTest {
     }
 
     private static boolean keepsNote(Block before, Block after) {
-        return NoteTracker.keepsNote(before.defaultBlockState(), after.defaultBlockState());
+        return NoteTracker.keepsNote(ON_SERVER, before.defaultBlockState(), after.defaultBlockState());
     }
 
     private static BlockState flowingWater() {
@@ -43,7 +46,7 @@ class NoteTrackerTest {
 
     @Test
     void fireAndFluidsKeepTheirNoteWhileTheyStayTheSame() {
-        assertTrue(NoteTracker.keepsNote(flowingWater(), Blocks.WATER.defaultBlockState()));
+        assertTrue(NoteTracker.keepsNote(ON_SERVER, flowingWater(), Blocks.WATER.defaultBlockState()));
         assertTrue(keepsNote(Blocks.WATER, Blocks.BUBBLE_COLUMN));
         assertTrue(keepsNote(Blocks.FIRE, Blocks.SOUL_FIRE));
         assertTrue(keepsNote(Blocks.LAVA, Blocks.LAVA));
@@ -61,7 +64,7 @@ class NoteTrackerTest {
         assertFalse(keepsNote(Blocks.WATER, Blocks.LAVA));
         assertFalse(keepsNote(Blocks.SHORT_GRASS, Blocks.FIRE));
         BlockState waterloggedSlab = Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
-        assertFalse(NoteTracker.keepsNote(waterloggedSlab, Blocks.WATER.defaultBlockState()));
+        assertFalse(NoteTracker.keepsNote(ON_SERVER, waterloggedSlab, Blocks.WATER.defaultBlockState()));
     }
 
     @Test
@@ -71,5 +74,14 @@ class NoteTrackerTest {
         assertTrue(NoteTracker.isNewlyPlaced(flowingWater(), water));
         assertFalse(NoteTracker.isNewlyPlaced(water, flowingWater()));
         assertFalse(NoteTracker.isNewlyPlaced(Blocks.FIRE.defaultBlockState(), Blocks.FIRE.defaultBlockState()));
+    }
+
+    @Test
+    void clientsKeepTheNoteThatArrivedBeforeTheBlock() {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        BlockState lava = Blocks.LAVA.defaultBlockState();
+        assertTrue(NoteTracker.keepsNote(ON_CLIENT, air, lava));
+        assertFalse(NoteTracker.keepsNote(ON_SERVER, air, lava));
+        assertFalse(NoteTracker.keepsNote(ON_CLIENT, lava, air));
     }
 }

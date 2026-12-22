@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), and what blocks do in [DNA for behaviour](dna-behaviour.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), and how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
@@ -63,7 +63,8 @@ A placed block keeps the version of the item it was placed from, in every dimens
 | Pushed or pulled by a piston | Moves along |
 | Sand, gravel or an anvil falls | Travels with it, also through a save or into another layer, and onto the item if it breaks |
 | Changes into another block, such as dirt into grass | Kept |
-| Becomes air, a fluid or fire | Forgotten |
+| Becomes air | Forgotten |
+| Is replaced by a fluid or fire | Forgotten. The [fluid or fire](dna-fire-and-fluids.md#versions) has its own version |
 | Another block is placed into it, such as a second slab | The last placed one wins, because a block has one version |
 | Copied by a deeper layer | Mutated further: a `1-31` block in layer 32 is `1-31,33` in layer 33, and a vanilla block in layer 5 is `6` in layer 6 |
 
@@ -95,6 +96,7 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 | `Version` | The list of layers that mutated a thing |
 | `LevelDna` | The entry point. Each `Level` holds one, computed when first needed |
 | `LayerBlocks` | The changed facts of one version's blocks |
+| `LayerElements` | The changed fire and fluids of one version |
 | `LayerItems` | Gives items their version and numbers |
 | `CopiedItems` | Finds the items in a copied block entity |
 | `BlockNotes`, `WorldNotes` | The noted versions of one dimension, and the saved file with all of them |
@@ -112,7 +114,7 @@ NeoForge asks a block state for its friction and light together with the positio
 
 ## Known limits
 
-- Fluids from buckets, fire, the head of an extended piston and blocks carried by endermen have no note and follow the layer they are in.
+- The head of an extended piston and blocks carried by endermen have no note and follow the layer they are in.
 - Blocks placed before this feature have no note and also follow the layer they are in.
 - An unusual version has to run through all its layers the first time it is seen. That is fast in normal play but takes most of a second at layer 10,000.
 - Gear that mobs spawn with, and items from creative mode or commands, have no version.

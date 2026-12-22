@@ -4,6 +4,7 @@ import dev.oskrrr.backrooms.features.behaviours.Behaviour;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,6 +56,10 @@ public final class FluidBehaviours {
         reaction.piece().ifPresent(product -> level.setBlockAndUpdate(pos, product.defaultBlockState()));
         NoteTracker.onPlaced(level, pos, elements.version());
         return true;
+    }
+
+    public static boolean ignoresWater(BlockGetter level, BlockPos pos, FluidState fluid) {
+        return LevelDna.of(level).elementsAt(pos, level.getBlockState(pos)).fluid(fluid.getType()).reaction(fluid.isSource()).isNothing();
     }
 
     public static boolean fallOntoWater(Level level, BlockPos pos, BlockState vanilla, Predicate<BlockState> place) {

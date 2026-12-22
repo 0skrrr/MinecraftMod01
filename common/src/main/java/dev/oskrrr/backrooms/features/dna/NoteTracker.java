@@ -41,7 +41,7 @@ public final class NoteTracker {
             }
             return;
         }
-        if (LevelDna.of(level).notes().at(pos) != null && !keepsNote(chunk.getBlockState(pos), newState)) {
+        if (LevelDna.of(level).notes().at(pos) != null && !keepsNote(level.isClientSide(), chunk.getBlockState(pos), newState)) {
             change(level, pos, null);
         }
     }
@@ -73,8 +73,8 @@ public final class NoteTracker {
         noted.forEach((spot, version) -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), version));
     }
 
-    static boolean keepsNote(BlockState oldState, BlockState newState) {
-        boolean isElementInvolved = LayerElements.isElement(oldState.getBlock()) || LayerElements.isElement(newState.getBlock());
+    static boolean keepsNote(boolean isClient, BlockState oldState, BlockState newState) {
+        boolean isElementInvolved = !isClient && (LayerElements.isElement(oldState.getBlock()) || LayerElements.isElement(newState.getBlock()));
         return isElementInvolved ? isSameElement(oldState, newState) : !newState.isAir();
     }
 
