@@ -77,6 +77,9 @@ final class MutationEngine<T> {
         DnaRandom random = new DnaRandom(DnaRandom.combine(species.slotHash(slot), layerSeed));
         double totalWeight = 0.0;
         double chosen = species.genes().get(gene).invent(random.nextUnit());
+        if (!species.genes().get(gene).isBorrowed()) {
+            return chosen;
+        }
         for (int look = 0; look < LOOKS_PER_GAP; look++) {
             int other = carriers[random.nextIndex(carriers.length)];
             int otherSlot = species.slot(other, gene);

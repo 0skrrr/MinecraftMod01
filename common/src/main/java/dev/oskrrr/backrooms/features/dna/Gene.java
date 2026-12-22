@@ -5,6 +5,11 @@ import java.util.function.ToDoubleFunction;
 public record Gene<T>(String name, double min, double max, Scale scale, ToDoubleFunction<T> vanilla) {
     public static final double ABSENT = Double.NaN;
 
+    static final int AS_USUAL = 0;
+    static final int NOTHING = 1;
+
+    private static final double CHANCE_OF_NOTHING = 0.5;
+
     static <T> Gene<T> whole(String name, int min, int max, ToDoubleFunction<T> vanilla) {
         return new Gene<>(name, min, max, Scale.WHOLE, vanilla);
     }
@@ -17,18 +22,37 @@ public record Gene<T>(String name, double min, double max, Scale scale, ToDouble
         return new Gene<>(name, 0, options - 1, Scale.CHOICE, vanilla);
     }
 
+    static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla) {
+        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, vanilla);
+    }
+
+    boolean isBorrowed() {
+        return scale != Scale.LIBRARY;
+    }
+
     double readVanilla(T thing) {
         double value = vanilla.applyAsDouble(thing);
         return value >= min && value <= max ? value : ABSENT;
     }
 
     double invent(double random) {
+        if (scale == Scale.LIBRARY) {
+            return inventFromLibrary(random);
+        }
         double value = min + random * (max - min);
         return scale == Scale.DECIMAL ? value : Math.rint(value);
     }
 
+    private double inventFromLibrary(double random) {
+        if (random < CHANCE_OF_NOTHING) {
+            return NOTHING;
+        }
+        double piece = (random - CHANCE_OF_NOTHING) / (1.0 - CHANCE_OF_NOTHING) * (max - NOTHING);
+        return NOTHING + 1 + Math.floor(piece);
+    }
+
     double distance(double first, double second) {
-        if (scale == Scale.CHOICE) {
+        if (scale == Scale.CHOICE || scale == Scale.LIBRARY) {
             return first == second ? 0.0 : 1.0;
         }
         return Math.abs(position(first) - position(second));
@@ -41,6 +65,7 @@ public record Gene<T>(String name, double min, double max, Scale scale, ToDouble
     enum Scale {
         WHOLE,
         DECIMAL,
-        CHOICE
+        CHOICE,
+        LIBRARY
     }
 }

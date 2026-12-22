@@ -35,7 +35,7 @@ final class BlockGenes {
         return block.getStateDefinition().getPossibleStates().stream().mapToInt(BlockState::getLightEmission).max().orElse(0);
     }
 
-    private static float hardness(Block block) {
+    static float hardness(Block block) {
         return block.defaultBlockState().getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 

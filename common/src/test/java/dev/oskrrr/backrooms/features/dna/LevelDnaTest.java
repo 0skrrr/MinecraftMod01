@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -60,6 +61,18 @@ class LevelDnaTest {
         deepLayer.notes().put(BROUGHT, Version.VANILLA);
         assertEquals(VANILLA, deepLayer.blocksAt(BROUGHT).hardness(state, VANILLA));
         assertNotEquals(VANILLA, deepLayer.blocksAt(HERE).hardness(state, VANILLA));
+    }
+
+    @Test
+    void broughtBlockKeepsItsBehaviour() {
+        Block block = BehaviourGenes.species().things().stream()
+                .filter(candidate -> deepLayer.behavioursAt(HERE).changed(Trigger.STEP, candidate).isPresent())
+                .findFirst().orElseThrow();
+        overworld.notes().put(BROUGHT, Version.ordinary(DEEP));
+        deepLayer.notes().put(BROUGHT, Version.VANILLA);
+        assertEquals(deepLayer.behavioursAt(HERE).changed(Trigger.STEP, block), overworld.behavioursAt(BROUGHT).changed(Trigger.STEP, block));
+        assertTrue(overworld.behavioursAt(HERE).changed(Trigger.STEP, block).isEmpty());
+        assertTrue(deepLayer.behavioursAt(BROUGHT).changed(Trigger.STEP, block).isEmpty());
     }
 
     @Test

@@ -30,10 +30,15 @@ public final class LevelDna {
     private final Version ordinary;
     private final Supplier<MutationEngine<Block>> blockEngine;
     private final Supplier<LayerBlocks> ordinaryBlocks;
+    private final Supplier<MutationEngine<Block>> behaviourEngine;
+    private final Supplier<LayerBehaviours> ordinaryBehaviours;
     private final Supplier<LayerItems> items;
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_BLOCK_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
+    private final LoadingCache<Version, LayerBehaviours> broughtBehaviours = CacheBuilder.newBuilder()
+            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .build(CacheLoader.from(this::behavioursOf));
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
 
@@ -43,6 +48,8 @@ public final class LevelDna {
         this.ordinary = Version.ordinary(layer);
         this.blockEngine = Suppliers.memoize(() -> engine(BlockGenes.species(), seed));
         this.ordinaryBlocks = Suppliers.memoize(() -> blocksOf(ordinary));
+        this.behaviourEngine = Suppliers.memoize(() -> engine(BehaviourGenes.species(), seed));
+        this.ordinaryBehaviours = Suppliers.memoize(() -> behavioursOf(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
     }
 
@@ -61,6 +68,11 @@ public final class LevelDna {
     public LayerBlocks blocksAt(BlockPos pos) {
         Version note = notes.at(pos);
         return note == null ? ordinaryBlocks.get() : broughtBlocks.getUnchecked(note);
+    }
+
+    LayerBehaviours behavioursAt(BlockPos pos) {
+        Version note = notes.at(pos);
+        return note == null ? ordinaryBehaviours.get() : broughtBehaviours.getUnchecked(note);
     }
 
     public Version versionAt(BlockPos pos) {
@@ -112,6 +124,12 @@ public final class LevelDna {
         return version.equals(Version.VANILLA)
                 ? LayerBlocks.VANILLA
                 : LayerBlocks.of(BlockGenes.species(), blockEngine.get().dnaOf(version));
+    }
+
+    private LayerBehaviours behavioursOf(Version version) {
+        return version.equals(Version.VANILLA)
+                ? LayerBehaviours.VANILLA
+                : LayerBehaviours.of(BehaviourGenes.species(), behaviourEngine.get().dnaOf(version));
     }
 
     private static <T> MutationEngine<T> engine(Species<T> species, long seed) {
