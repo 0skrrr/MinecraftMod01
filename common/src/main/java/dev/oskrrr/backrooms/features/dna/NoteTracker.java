@@ -21,7 +21,7 @@ public final class NoteTracker {
 
     public static void onPlaced(Level level, BlockPos pos, Version version) {
         BlockState state = level.getBlockState(pos);
-        if (PlacementTracker.leavesNothingPlaced(state)) {
+        if (leavesNoNote(state)) {
             return;
         }
         note(level, pos, version);
@@ -29,7 +29,7 @@ public final class NoteTracker {
     }
 
     public static void onChanged(Level level, BlockPos pos, BlockState newState) {
-        if (PlacementTracker.leavesNothingPlaced(newState)) {
+        if (leavesNoNote(newState)) {
             change(level, pos, null);
         }
     }
@@ -59,6 +59,10 @@ public final class NoteTracker {
         }
         payload.forgotten().forEach(spot -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), null));
         noted.forEach((spot, version) -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), version));
+    }
+
+    static boolean leavesNoNote(BlockState state) {
+        return state.isAir() || PlacementTracker.isFluidOrFire(state);
     }
 
     private static void note(Level level, BlockPos pos, Version version) {

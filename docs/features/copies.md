@@ -8,7 +8,7 @@ Nothing is read from the Overworld's saved chunks. A layer asks the Overworld's 
 
 | Kind of structure | Examples | What it looks like in a layer |
 |---|---|---|
-| Standing in the open | Villages, outposts, temples, igloos, shipwrecks, monuments, mansions, ruined portals | A large dark hall around the structure. Its floor follows the shape of the Overworld's land, made of coarse dirt |
+| Standing in the open | Villages, outposts, temples, igloos, shipwrecks, monuments, mansions, ruined portals | A large dark hall around the structure. Its floor follows the shape and the ground of the Overworld's land, see [Ground](#ground) |
 | Underground but open | Ancient cities | A hall with a flat floor at the city's own level |
 | Sealed in rock | Strongholds, trial chambers, trail ruins | Built into solid planks where hallways would be. Like in the Overworld, you have to dig to find them |
 
@@ -29,6 +29,26 @@ A hall covers every cell within 16 blocks of a structure piece, on every storey 
 - **Rooms the hall cut through** are filled with planks, and so are staircases and drops that touch a hall. They no longer move anyone.
 - **Arriving** through a rift inside a hall puts you on the nearest floor below, so a rift never drops you 30 blocks.
 
+## Ground
+
+The ground in a hall is made of what the Overworld has there. The mod asks the Overworld's biome source which biome lies at the hall's ground, without generating any chunk, and looks the biome up in the biome tags `backrooms:hall_ground/<name>`:
+
+| Tag | Top | Below |
+|---|---|---|
+| `sand` | Sand | Sandstone |
+| `red_sand` | Red sand | Terracotta |
+| `snow` | Snow block | Dirt |
+| `gravel` | Gravel | Stone |
+| `stone` | Stone | Stone |
+| `deepslate` | Deepslate | Deepslate |
+| `moss` | Moss block | Stone |
+| `mycelium` | Mycelium | Dirt |
+| `mud` | Mud | Mud |
+| `podzol` | Podzol | Dirt |
+| Any other biome | Grass block | Dirt |
+
+The first tag in this order that holds the biome wins. A data pack can move biomes between the tags. The biome is read at the height of the ground, so an ancient city's hall gets the deep dark's deepslate, and a monument's hall the ocean floor's gravel or sand. Biomes are remembered for the last 65,536 spots of 4×4×4 blocks, like the land's height.
+
 ## How it is built
 
 | Part | Job |
@@ -38,6 +58,7 @@ A hall covers every cell within 16 blocks of a structure piece, on every storey 
 | `CopyRegion` | The world that structure pieces see while they are placed: it answers height questions with the Overworld's land and refuses entities |
 | `Site`, `SiteHeight`, `PieceGround` | Which cells and storeys a structure takes, and where its ground is |
 | `HallwayMap`, `CellUse` | For every cell and storey: ordinary hallway, part of a hall, or solid |
+| `OverworldGround`, `GroundCover` | Which blocks the Overworld's land is made of at a spot, from its biome |
 | `HallBuilder` | Fills a hall's ground, walls, ceiling and ladders |
 
 ### Why it is built this way
@@ -52,6 +73,6 @@ A hall covers every cell within 16 blocks of a structure piece, on every storey 
 
 ## Known limits
 
-- The ground under a hall is coarse dirt everywhere, also in deserts and snow.
+- The ground is chosen per biome, not by the Overworld's surface rules, so details such as a desert's sandstone layers, terracotta bands in badlands or grass under snow are simplified.
 - Pieces that settle far below their saved position, such as an igloo's basement, can cut into the hallways under the hall.
 - Strongholds and trial chambers have no way in except digging.

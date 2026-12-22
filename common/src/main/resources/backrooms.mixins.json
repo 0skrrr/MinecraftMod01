@@ -4,8 +4,11 @@
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
     "builds.BlockItemMixin",
+    "builds.BucketItemMixin",
     "builds.ChunkMapAccessor",
     "builds.FallingBlockEntityMixin",
+    "builds.FireChargeItemMixin",
+    "builds.FlintAndSteelItemMixin",
     "builds.LevelChunkMixin",
     "builds.PistonBaseBlockMixin",
     "copies.WorldGenRegionAccessor",
