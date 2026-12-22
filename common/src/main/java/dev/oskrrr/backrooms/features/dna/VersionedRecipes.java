@@ -39,7 +39,10 @@ final class VersionedRecipes {
     }
 
     <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
-        return recipes.getRecipesFor(type, input, level).findFirst().map(recipe -> versionOf(recipe, items));
+        return recipes.getRecipesFor(type, input, level)
+                .map(recipe -> versionOf(recipe, items))
+                .filter(recipe -> StoredItems.areKeptBy(recipe.value(), input))
+                .findFirst();
     }
 
     @SuppressWarnings("unchecked")

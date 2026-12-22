@@ -34,7 +34,8 @@ A removed gene is always filled again. So a recipe "vanishes" when its result or
 - **Stonecutter inputs don't change,** because clients list the stonecutter's buttons themselves. The button shows the vanilla result, and the result slot shows the real one.
 - **Recipes that keep the ingredient's data have no amount gene.** Dyeing a shulker box keeps its content, so a higher amount would duplicate it.
 - **Special recipes don't change,** such as repairing, fireworks, armour trims and dyeing leather. Their results still get the version.
-- **If two recipes of a version accept the same ingredients,** the first one by id wins, always.
+- **If two recipes of a version accept the same ingredients,** the first one by id wins, unless it would destroy stored items.
+- **Crafting never destroys stored items.** A shulker box or bundle with something inside only works in recipes that give a shulker box or bundle with the same content. In any other recipe it makes nothing until you empty it. Two full ones never go into one recipe. To change this rule, change `StoredItems`.
 
 ## How it is built
 
@@ -45,6 +46,7 @@ A removed gene is always filled again. So a recipe "vanishes" when its result or
 | `RecipeVersions` | The entry point. One per loaded set of recipes, so `/reload` starts fresh |
 | `VersionedRecipes` | All recipes of one version |
 | `VersionedCrafting`, `VersionedSmithing` | Give results and leftovers the version of the ingredients |
+| `StoredItems` | Skips recipes that would destroy what an ingredient stores |
 | `IngredientVersions` | Finds the version that all ingredients share |
 | `RecipeManagerMixin` | Every station looks up recipes in `RecipeManager`, so this one place covers them all |
 | `StonecutterMenuMixin` | The exception: the stonecutter picks from a list instead |
@@ -62,7 +64,7 @@ A recipe that can't be read as data keeps its vanilla form, and the log says so.
 - The recipe book shows vanilla recipes and may fill the grid with items of different versions, which make nothing.
 - Shift-clicking an item into a furnace only works for vanilla furnace inputs. Placing it by hand or with a hopper works.
 - Experience from a furnace is always the vanilla recipe's.
-- Changed dyeing recipes can turn a full shulker box or bundle into another item, and its content is lost.
+- Containers from other mods that hold items count as full too. They make nothing unless they are in the shulker box or bundle item tag.
 - A bucket left over from fuel, and loot cooked by fire, use vanilla recipes. The loot still gets its version.
 - Recipe types added by other mods ignore versions.
 - NeoForge names some ingredients differently from Fabric. A world moved between loaders could get a few different recipes.
