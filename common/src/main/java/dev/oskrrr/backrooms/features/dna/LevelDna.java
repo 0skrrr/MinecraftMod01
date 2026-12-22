@@ -14,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -32,6 +33,9 @@ public final class LevelDna {
     private final Supplier<LayerBlocks> ordinaryBlocks;
     private final Supplier<MutationEngine<Block>> behaviourEngine;
     private final Supplier<LayerBehaviours> ordinaryBehaviours;
+    private final Supplier<MutationEngine<Block>> fireEngine;
+    private final Supplier<MutationEngine<Fluid>> fluidEngine;
+    private final Supplier<LayerElements> ordinaryElements;
     private final Supplier<LayerItems> items;
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_BLOCK_VERSIONS)
@@ -39,6 +43,9 @@ public final class LevelDna {
     private final LoadingCache<Version, LayerBehaviours> broughtBehaviours = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_BLOCK_VERSIONS)
             .build(CacheLoader.from(this::behavioursOf));
+    private final LoadingCache<Version, LayerElements> broughtElements = CacheBuilder.newBuilder()
+            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .build(CacheLoader.from(this::mutatedElements));
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
 
@@ -50,6 +57,9 @@ public final class LevelDna {
         this.ordinaryBlocks = Suppliers.memoize(() -> blocksOf(ordinary));
         this.behaviourEngine = Suppliers.memoize(() -> engine(BehaviourGenes.species(), seed));
         this.ordinaryBehaviours = Suppliers.memoize(() -> behavioursOf(ordinary));
+        this.fireEngine = Suppliers.memoize(() -> engine(FireGenes.species(), seed));
+        this.fluidEngine = Suppliers.memoize(() -> engine(FluidGenes.species(), seed));
+        this.ordinaryElements = Suppliers.memoize(() -> mutatedElements(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
     }
 
@@ -73,6 +83,18 @@ public final class LevelDna {
     LayerBehaviours behavioursAt(BlockPos pos) {
         Version note = notes.at(pos);
         return note == null ? ordinaryBehaviours.get() : broughtBehaviours.getUnchecked(note);
+    }
+
+    LayerElements elementsAt(BlockPos pos, BlockState state) {
+        return elementsOf(contentVersionAt(pos, state));
+    }
+
+    LayerElements elementsOf(Version version) {
+        return version.equals(ordinary) ? ordinaryElements.get() : broughtElements.getUnchecked(version);
+    }
+
+    public Version contentVersionAt(BlockPos pos, BlockState state) {
+        return LayerElements.isWaterlogged(state) ? ordinary : versionAt(pos);
     }
 
     public Version versionAt(BlockPos pos) {
@@ -130,6 +152,12 @@ public final class LevelDna {
         return version.equals(Version.VANILLA)
                 ? LayerBehaviours.VANILLA
                 : LayerBehaviours.of(BehaviourGenes.species(), behaviourEngine.get().dnaOf(version));
+    }
+
+    private LayerElements mutatedElements(Version version) {
+        return version.equals(Version.VANILLA)
+                ? LayerElements.VANILLA
+                : LayerElements.of(version, fireEngine.get().dnaOf(version), fluidEngine.get().dnaOf(version));
     }
 
     private static <T> MutationEngine<T> engine(Species<T> species, long seed) {

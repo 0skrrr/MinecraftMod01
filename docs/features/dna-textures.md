@@ -21,9 +21,10 @@ Layer N paints on layer N−1's picture. A `1-31,33` block goes through layers 1
 
 | What is drawn | Version |
 |---|---|
-| Placed blocks and the dust they give off | The block's own |
+| Placed blocks, fire and fluids, and the dust blocks give off | Their own |
+| Water inside a waterlogged block | The ordinary version of the layer |
 | Items in the inventory, in hand, on the ground and in frames | The item's own |
-| Fluids, falling blocks and blocks pushed by a piston | The ordinary version of the layer |
+| Falling blocks and blocks pushed by a piston | The ordinary version of the layer |
 
 ## Limited space
 

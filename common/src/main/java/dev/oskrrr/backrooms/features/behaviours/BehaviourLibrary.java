@@ -1,5 +1,9 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -15,6 +19,13 @@ public final class BehaviourLibrary {
             Action.LAUNCH,
             Action.OPEN_CRAFTING_TABLE, Action.OPEN_STONECUTTER, Action.OPEN_LOOM, Action.OPEN_CARTOGRAPHY_TABLE,
             Action.OPEN_GRINDSTONE, Action.OPEN_SMITHING_TABLE, Action.OPEN_ANVIL, Action.OPEN_ENDER_CHEST));
+    private static final List<Action> IN_A_FLUID = WHILE_MOVING.stream()
+            .filter(action -> action != Action.CRUMBLE && action != Action.ECHO)
+            .toList();
+    private static final List<Fuel> FUELS = Arrays.stream(Fuel.values()).toList();
+    private static final List<Block> LEFTOVERS = List.of(
+            Blocks.SAND, Blocks.GRAVEL, Blocks.CLAY, Blocks.MUD, Blocks.SNOW_BLOCK, Blocks.MOSS_BLOCK,
+            Blocks.TUFF, Blocks.CALCITE, Blocks.DRIPSTONE_BLOCK, Blocks.SMOOTH_BASALT, Blocks.PRISMARINE);
 
     private BehaviourLibrary() {
     }
@@ -25,6 +36,22 @@ public final class BehaviourLibrary {
             case LAND -> ON_LANDING;
             case USE -> ON_USE;
         };
+    }
+
+    public static List<Action> actionsInFire() {
+        return WHILE_MOVING;
+    }
+
+    public static List<Action> actionsInFluid() {
+        return IN_A_FLUID;
+    }
+
+    public static List<Fuel> fuels() {
+        return FUELS;
+    }
+
+    public static List<Block> leftovers() {
+        return LEFTOVERS;
     }
 
     private static List<Action> join(List<Action> first, List<Action> second) {

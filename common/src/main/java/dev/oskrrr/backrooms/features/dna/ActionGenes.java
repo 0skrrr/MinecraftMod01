@@ -1,0 +1,44 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.features.behaviours.Action;
+import dev.oskrrr.backrooms.features.behaviours.Behaviour;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+record ActionGenes<T>(List<Action> library, Gene<T> action, Gene<T> strength) {
+    static <T> ActionGenes<T> of(String name, List<Action> library, Function<T, Optional<Behaviour>> vanilla, Function<T, String> id) {
+        String strengthName = name + ".strength";
+        long strengthHash = DnaRandom.hash(strengthName);
+        return new ActionGenes<>(
+                library,
+                Gene.fromLibrary(name + ".action", library.size(), thing -> vanilla.apply(thing)
+                        .map(behaviour -> Gene.NOTHING + 1 + library.indexOf(behaviour.action()))
+                        .orElse(Gene.AS_USUAL)),
+                Gene.decimal(strengthName, 0.0, 1.0, thing -> vanilla.apply(thing)
+                        .filter(behaviour -> behaviour.action().hasSetting())
+                        .map(Behaviour::strength)
+                        .orElseGet(() -> sleepingStrength(id.apply(thing), strengthHash))));
+    }
+
+    Action actionOf(double value) {
+        return Gene.pieceOf(library, value).orElse(Action.NOTHING);
+    }
+
+    Optional<Behaviour> changed(T thing, Dna<T> vanilla, Dna<T> dna) {
+        double value = dna.valueOf(thing, action);
+        if (value == Gene.AS_USUAL) {
+            return Optional.empty();
+        }
+        Action chosen = actionOf(value);
+        double chosenStrength = dna.valueOf(thing, strength);
+        boolean isSameAction = value == vanilla.valueOf(thing, action);
+        boolean isSameStrength = !chosen.hasSetting() || chosenStrength == vanilla.valueOf(thing, strength);
+        return isSameAction && isSameStrength ? Optional.empty() : Optional.of(new Behaviour(chosen, chosenStrength));
+    }
+
+    private static double sleepingStrength(String id, long strengthHash) {
+        return DnaRandom.toUnit(DnaRandom.combine(strengthHash, DnaRandom.hash(id)));
+    }
+}

@@ -1,8 +1,10 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
-public record Gene<T>(String name, double min, double max, Scale scale, ToDoubleFunction<T> vanilla) {
+public record Gene<T>(String name, double min, double max, Scale scale, boolean isBorrowed, ToDoubleFunction<T> vanilla) {
     public static final double ABSENT = Double.NaN;
 
     static final int AS_USUAL = 0;
@@ -11,23 +13,27 @@ public record Gene<T>(String name, double min, double max, Scale scale, ToDouble
     private static final double CHANCE_OF_NOTHING = 0.5;
 
     static <T> Gene<T> whole(String name, int min, int max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.WHOLE, vanilla);
+        return new Gene<>(name, min, max, Scale.WHOLE, true, vanilla);
     }
 
     static <T> Gene<T> decimal(String name, double min, double max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.DECIMAL, vanilla);
+        return new Gene<>(name, min, max, Scale.DECIMAL, true, vanilla);
     }
 
     static <T> Gene<T> choice(String name, int options, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, 0, options - 1, Scale.CHOICE, vanilla);
+        return new Gene<>(name, 0, options - 1, Scale.CHOICE, true, vanilla);
     }
 
     static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, vanilla);
+        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, false, vanilla);
     }
 
-    boolean isBorrowed() {
-        return scale != Scale.LIBRARY;
+    static <P> Optional<P> pieceOf(List<P> library, double value) {
+        return value > NOTHING ? Optional.of(library.get((int) value - NOTHING - 1)) : Optional.empty();
+    }
+
+    Gene<T> neverBorrowed() {
+        return new Gene<>(name, min, max, scale, false, vanilla);
     }
 
     double readVanilla(T thing) {

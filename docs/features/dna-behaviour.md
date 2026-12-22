@@ -2,7 +2,7 @@
 
 Every layer changes what a few blocks do. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0009](../decisions/0009-behaviour-from-a-shared-library.md).
 
-Only blocks have behaviour genes so far. Fire and fluids, entities and world rules follow in later slices of build step 6.
+This page covers blocks. Fire and fluids have [a page of their own](dna-fire-and-fluids.md). Entities and world rules follow in later slices of build step 6.
 
 ## Triggers
 
@@ -57,7 +57,7 @@ So about 1% of blocks change per trigger in layer 1, and half of those only fall
 - **A gene that never mutated runs the game's own code,** so unchanged blocks behave exactly like vanilla.
 - **Sleeping strengths:** a block without an action still has a strength, spread evenly between blocks. It has no effect until the block gets an action.
 - **Losing "land" removes fall damage,** because taking it is what landing does. An action that isn't about falling keeps the normal fall damage.
-- **Never changed:** unbreakable blocks such as portals and command blocks, fire, and fluids.
+- **Never changed:** unbreakable blocks such as portals and command blocks.
 
 A block follows its own version, so a layer 300 block in the Overworld still behaves like in layer 300.
 
@@ -65,12 +65,13 @@ A block follows its own version, so a layer 300 block in the Overworld still beh
 
 | Part | Job |
 |---|---|
-| `features/behaviours` | The library. It knows nothing about DNA, so fire, fluids and entities can use it too |
+| `features/behaviours` | The library. It knows nothing about DNA, so fire and fluids use it too, and entities can |
 | `Action`, `Trigger`, `Behaviour` | One action with its limits, when it runs, and an action with its strength |
 | `BehaviourLibrary` | The actions each trigger can get |
 | `VanillaBehaviours` | What vanilla blocks do, in terms of the library |
 | `BorrowedMenus` | Menus that work at any block. The vanilla ones close unless they stand at their own block |
-| `BehaviourGenes` | The genes, and how to read the vanilla values |
+| `ActionGenes` | The pair of genes for an action and its strength, for blocks, fire and fluids |
+| `BehaviourGenes` | These genes for every trigger of a block |
 | `LayerBehaviours` | The changed behaviours of one version's blocks |
 | `BlockBehaviours` | Called by the mixins. It runs a changed behaviour, or says that the game should run its own |
 | `EntityBehaviourMixin`, `BlockStateBehaviourMixin` | The places where the game steps, lands, touches and uses |
