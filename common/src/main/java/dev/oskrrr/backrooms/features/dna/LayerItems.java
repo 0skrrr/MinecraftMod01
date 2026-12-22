@@ -41,6 +41,21 @@ public final class LayerItems {
         return stack;
     }
 
+    ItemStack crafted(ItemStack result, Version ingredients) {
+        withVersion(result, ingredients).limitSize(result.getMaxStackSize());
+        return result;
+    }
+
+    ItemStack asVanilla(ItemStack stack) {
+        Version version = stack.getOrDefault(versionType, Version.VANILLA);
+        ItemStack vanilla = stack.copy();
+        if (!version.equals(Version.VANILLA)) {
+            change(vanilla, version, Version.VANILLA);
+        }
+        vanilla.remove(versionType);
+        return vanilla;
+    }
+
     public ItemStack copiedFrom(int sourceLayer, ItemStack stack) {
         if (stack.isEmpty()) {
             return stack;
