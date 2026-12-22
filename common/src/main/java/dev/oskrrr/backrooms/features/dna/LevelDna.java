@@ -92,11 +92,11 @@ public final class LevelDna {
         notes = savedNotes;
     }
 
-    long seed() {
+    public long seed() {
         return seed;
     }
 
-    Version ordinary() {
+    public Version ordinary() {
         return ordinary;
     }
 
