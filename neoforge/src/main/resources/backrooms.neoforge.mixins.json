@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.oskrrr.backrooms.neoforge.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [
+    "dna.IBlockStateExtensionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

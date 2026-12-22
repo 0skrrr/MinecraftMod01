@@ -17,7 +17,7 @@ Not tracked yet: the head of an extended piston, so extended pistons are copied 
 - **Copied once.** A chunk of a layer takes its copy when it is first generated. Later changes above don't reach it.
 - **From the nearest visited layer above.** Layer 9 copies from layer 2 if layers 3 to 8 were never visited at that place. If nobody has been in any layer there, it copies from the Overworld. A layer that was visited before the build existed counts as visited, so nothing from higher up passes through it.
 - **Copies count as placed**, so they carry on into the next layer down.
-- **Contents come along.** Chests keep their items, signs their text. Mobs and other entities are left out.
+- **Contents come along.** Chests keep their items, signs their text. The items get the version of the layer that copies them, see [DNA](dna.md). Mobs and other entities are left out.
 - **Fluids flow and fire burns.** A copied water or lava source, waterlogged blocks included, starts flowing as soon as the layer chunk is loaded, and copied fire starts burning.
 - **Fire is only copied on a placed block.** A fire lit on natural ground would stand on the layer's wooden hallway floor and could burn down a large part of the layer. A fire on a placed block, such as a netherrack fireplace, is copied together with what it stands on.
 - **The lowest and highest block of the world are skipped**, because they are the layer's bedrock.

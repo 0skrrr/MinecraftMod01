@@ -84,11 +84,11 @@ public final class PlacementTracker {
         return state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource();
     }
 
-    private static boolean isFluidOrFire(BlockState state) {
+    public static boolean isFluidOrFire(BlockState state) {
         return state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof BaseFireBlock;
     }
 
-    static Optional<BlockPos> otherHalf(BlockPos pos, BlockState state) {
+    public static Optional<BlockPos> otherHalf(BlockPos pos, BlockState state) {
         if (state.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF).filter(DoubleBlockHalf.LOWER::equals).isPresent()) {
             return Optional.of(pos.above());
         }

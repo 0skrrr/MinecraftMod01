@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.builds;
 
 import dev.oskrrr.backrooms.Constants;
+import dev.oskrrr.backrooms.features.dna.CopiedItems;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import dev.oskrrr.backrooms.mixin.builds.ChunkMapAccessor;
@@ -62,7 +63,8 @@ public final class BuildReader {
                 .map(SavedChunkBlocks::new)
                 .map(blocks -> source.placed().positionsIn(chunk).stream()
                         .filter(pos -> pos.getY() > layer.getMinY() && pos.getY() < layer.getMaxY())
-                        .map(pos -> new StructureBlockInfo(pos, withoutPistonHead(blocks.stateAt(pos)), blocks.blockEntityAt(pos)))
+                        .map(pos -> new StructureBlockInfo(pos, withoutPistonHead(blocks.stateAt(pos)),
+                                CopiedItems.mutateIn(blocks.blockEntityAt(pos), layer, source.layer())))
                         .filter(block -> isCopied(block, source.placed()))
                         .toList())
                 .orElse(List.of());

@@ -51,7 +51,7 @@ public final class PlacedBlocks {
 
     List<BlockPos> positionsIn(ChunkPos chunk) {
         return Arrays.stream(packedPositions)
-                .mapToObj(packed -> chunk.getBlockAt(localX(packed), y(packed), localZ(packed)))
+                .mapToObj(packed -> unpack(chunk, packed))
                 .toList();
     }
 
@@ -90,6 +90,14 @@ public final class PlacedBlocks {
 
     static int localZ(int packed) {
         return (packed >> Z_SHIFT) & LOCAL_MASK;
+    }
+
+    public static int pack(BlockPos pos) {
+        return pack(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public static BlockPos unpack(ChunkPos chunk, int packed) {
+        return chunk.getBlockAt(localX(packed), y(packed), localZ(packed));
     }
 
     private static int pack(int x, int y, int z) {

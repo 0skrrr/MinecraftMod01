@@ -1,0 +1,231 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import com.google.gson.JsonElement;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.TagLoader;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RecipeVersionsTest {
+    private static final DataComponentType<Version> VERSION = DataComponentType.<Version>builder().persistent(Version.CODEC).build();
+    private static final long SEED = 5L;
+    private static final double NEVER = 0.0;
+    private static final Version FIFTH = Version.ordinary(5);
+
+    private static List<RecipeHolder<?>> vanilla;
+    private static DynamicOps<JsonElement> ops;
+    private static LayerItems items;
+    private static RecipeVersions calm;
+    private static RecipeVersions mutating;
+
+    @BeforeAll
+    static void loadVanillaRecipes() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        HolderLookup.Provider registries = VanillaRegistries.createLookup();
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(DataComponentInitializers.PendingComponents::apply);
+        MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(ServerPacksSource.createVanillaPackSource()));
+        RegistryAccess access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        TagLoader.loadTagsForExistingRegistries(data, access).forEach(Registry.PendingTags::apply);
+        ops = access.createSerializationContext(JsonOps.INSTANCE);
+        Map<Identifier, Recipe<?>> recipes = new TreeMap<>();
+        SimpleJsonResourceReloadListener.scanDirectory(data, FileToIdConverter.registry(Registries.RECIPE), ops, Recipe.CODEC, recipes);
+        vanilla = new ArrayList<>();
+        recipes.forEach((id, recipe) -> vanilla.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe)));
+        items = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, MutationEngine.DEFAULT_MUTATION_CHANCE), VERSION);
+        calm = recipes(SEED, NEVER);
+        mutating = recipes(SEED, MutationEngine.DEFAULT_MUTATION_CHANCE);
+    }
+
+    private static RecipeVersions recipes(long seed, double mutationChance) {
+        return new RecipeVersions(vanilla, ops, seed, mutationChance, stack -> stack.getOrDefault(VERSION, Version.VANILLA));
+    }
+
+    private static ItemStack versioned(Item item, Version version) {
+        return items.withVersion(new ItemStack(item), version);
+    }
+
+    private static CraftingInput grid(int width, int height, ItemStack... stacks) {
+        return CraftingInput.of(width, height, List.of(stacks));
+    }
+
+    private static Optional<ItemStack> craft(RecipeVersions recipes, CraftingInput input) {
+        return recipes.find(RecipeType.CRAFTING, input, null, items).map(recipe -> recipe.value().assemble(input));
+    }
+
+    private static Map<Identifier, JsonElement> dataIn(RecipeVersions recipes, Version version) {
+        return recipes.in(version).values().stream().collect(Collectors.toMap(
+                recipe -> recipe.id().identifier(), recipe -> Recipe.CODEC.encodeStart(ops, recipe.value()).getOrThrow()));
+    }
+
+    private static long changedRecipes(RecipeVersions recipes, Version version) {
+        Map<Identifier, JsonElement> before = dataIn(recipes, Version.VANILLA);
+        return dataIn(recipes, version).entrySet().stream().filter(entry -> !entry.getValue().equals(before.get(entry.getKey()))).count();
+    }
+
+    @Test
+    void resultGetsTheVersionAndNumbersOfItsIngredients() {
+        ItemStack planks = craft(calm, grid(1, 1, versioned(Items.OAK_LOG, FIFTH))).orElseThrow();
+        assertTrue(planks.is(Items.OAK_PLANKS));
+        assertTrue(ItemStack.isSameItemSameComponents(versioned(Items.OAK_PLANKS, FIFTH), planks));
+        assertEquals(Math.min(4, planks.getMaxStackSize()), planks.getCount());
+    }
+
+    @Test
+    void ingredientsOfDifferentVersionsCraftNothing() {
+        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), versioned(Items.OAK_PLANKS, FIFTH))).isPresent());
+        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), versioned(Items.OAK_PLANKS, Version.ordinary(6)))).isEmpty());
+        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), new ItemStack(Items.OAK_PLANKS))).isEmpty());
+    }
+
+    @Test
+    void leftoversKeepTheVersion() {
+        ItemStack milk = versioned(Items.MILK_BUCKET, FIFTH);
+        ItemStack sugar = versioned(Items.SUGAR, FIFTH);
+        ItemStack wheat = versioned(Items.WHEAT, FIFTH);
+        CraftingInput input = grid(3, 3, milk, milk, milk, sugar, versioned(Items.EGG, FIFTH), sugar, wheat, wheat, wheat);
+        CraftingRecipe cake = calm.find(RecipeType.CRAFTING, input, null, items).orElseThrow().value();
+        assertTrue(ItemStack.matches(versioned(Items.BUCKET, FIFTH), cake.getRemainingItems(input).getFirst()));
+        assertTrue(cake.getRemainingItems(input).getLast().isEmpty());
+    }
+
+    @Test
+    void furnaceResultsGetTheVersion() {
+        SingleRecipeInput input = new SingleRecipeInput(versioned(Items.IRON_ORE, FIFTH));
+        ItemStack ingot = calm.find(RecipeType.SMELTING, input, null, items).orElseThrow().value().assemble(input);
+        assertTrue(ItemStack.matches(versioned(Items.IRON_INGOT, FIFTH), ingot));
+    }
+
+    @Test
+    void stonecutterResultsFollowTheInput() {
+        RecipeHolder<?> slab = vanilla.stream().filter(recipe -> recipe.id().identifier().getPath().equals("stone_slab_from_stone_stonecutting")).findFirst().orElseThrow();
+        assertSame(slab, calm.versionFor(new ItemStack(Items.STONE), slab, items));
+        StonecutterRecipe versioned = (StonecutterRecipe) calm.versionFor(versioned(Items.STONE, FIFTH), slab, items).value();
+        assertEquals(FIFTH, versioned.assemble(new SingleRecipeInput(ItemStack.EMPTY)).get(VERSION));
+    }
+
+    @Test
+    void smithingGivesTheNewItemItsOwnNumbersAndKeepsTheRest() {
+        LayerItems wild = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, 1.0), VERSION);
+        ItemStack sword = wild.withVersion(new ItemStack(Items.DIAMOND_SWORD), FIFTH);
+        sword.set(DataComponents.REPAIR_COST, 7);
+        SmithingRecipeInput input = new SmithingRecipeInput(
+                wild.withVersion(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), FIFTH), sword, wild.withVersion(new ItemStack(Items.NETHERITE_INGOT), FIFTH));
+        ItemStack result = calm.find(RecipeType.SMITHING, input, null, wild).orElseThrow().value().assemble(input);
+        ItemStack expected = wild.withVersion(new ItemStack(Items.NETHERITE_SWORD), FIFTH);
+        assertEquals(expected.getMaxDamage(), result.getMaxDamage());
+        assertEquals(7, result.get(DataComponents.REPAIR_COST));
+        assertEquals(FIFTH, result.get(VERSION));
+    }
+
+    @Test
+    void repairingKeepsTheVersion() {
+        ItemStack worn = versioned(Items.IRON_PICKAXE, FIFTH);
+        worn.setDamageValue(worn.getMaxDamage() - 10);
+        ItemStack repaired = craft(calm, grid(2, 1, worn, worn.copy())).orElseThrow();
+        assertEquals(FIFTH, repaired.get(VERSION));
+        assertTrue(repaired.getDamageValue() < worn.getDamageValue());
+    }
+
+    @Test
+    void everyLayerChangesAFewRecipes() {
+        long first = changedRecipes(mutating, Version.ordinary(1));
+        long tenth = changedRecipes(mutating, Version.ordinary(10));
+        assertTrue(first > 0 && first < vanilla.size() / 20, () -> "layer 1 changed " + first);
+        assertTrue(tenth > first * 3 && tenth < vanilla.size() / 2, () -> "layer 10 changed " + tenth);
+        assertEquals(0, changedRecipes(mutating, Version.VANILLA));
+    }
+
+    @Test
+    void everyRecipeOfADeepLayerStillWorks() {
+        for (RecipeHolder<?> recipe : mutating.in(Version.ordinary(300)).values()) {
+            if (recipe.value() instanceof SingleItemRecipe single) {
+                assertFalse(single.assemble(new SingleRecipeInput(ItemStack.EMPTY)).isEmpty(), () -> recipe.id().toString());
+            } else if (recipe.value() instanceof ShapedRecipe shaped) {
+                assertFalse(shaped.assemble(CraftingInput.EMPTY).isEmpty(), () -> recipe.id().toString());
+            } else if (recipe.value() instanceof ShapelessRecipe shapeless) {
+                assertFalse(shapeless.assemble(CraftingInput.EMPTY).isEmpty(), () -> recipe.id().toString());
+            }
+        }
+    }
+
+    @Test
+    void sameSeedGivesTheSameRecipes() {
+        Version deep = Version.ordinary(100);
+        assertEquals(dataIn(mutating, deep), dataIn(recipes(SEED, MutationEngine.DEFAULT_MUTATION_CHANCE), deep));
+        assertNotEquals(dataIn(mutating, deep), dataIn(recipes(SEED + 1, MutationEngine.DEFAULT_MUTATION_CHANCE), deep));
+    }
+
+    @Test
+    void campfiresAndSmithingTablesOnlyBorrowWhatTheirSlotsAccept() {
+        for (String field : List.of("template", "base", "addition")) {
+            assertEquals(Set.of(), foreignIngredients("smithing", field));
+        }
+        assertEquals(Set.of(), foreignIngredients("campfire_cooking", "ingredient"));
+    }
+
+    private static Set<JsonElement> foreignIngredients(String type, String field) {
+        Set<JsonElement> accepted = ingredients(Version.VANILLA, type, field);
+        return ingredients(Version.ordinary(300), type, field).stream().filter(ingredient -> !accepted.contains(ingredient)).collect(Collectors.toSet());
+    }
+
+    private static Set<JsonElement> ingredients(Version version, String type, String field) {
+        return dataIn(mutating, version).values().stream().map(JsonElement::getAsJsonObject)
+                .filter(data -> data.get("type").getAsString().contains(type) && data.has(field))
+                .map(data -> data.get(field)).collect(Collectors.toSet());
+    }
+
+    @Test
+    void copyingRecipesNeverMultiply() {
+        dataIn(mutating, Version.ordinary(300)).values().stream().map(JsonElement::getAsJsonObject)
+                .filter(data -> Set.of("minecraft:crafting_transmute", "minecraft:smithing_transform").contains(data.get("type").getAsString()))
+                .forEach(data -> assertFalse(data.getAsJsonObject("result").has("count"), data::toString));
+    }
+}

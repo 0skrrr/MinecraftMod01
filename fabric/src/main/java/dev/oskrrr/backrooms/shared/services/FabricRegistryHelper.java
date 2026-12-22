@@ -6,6 +6,7 @@ import dev.oskrrr.backrooms.shared.services.types.IRegistryHelper;
 import dev.oskrrr.backrooms.shared.services.util.RegistryHandle;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -129,6 +130,23 @@ public class FabricRegistryHelper implements IRegistryHelper {
 
             @Override
             public ConsumeEffect.Type<T> get() {
+                return registered;
+            }
+        };
+    }
+
+    @Override
+    public <T> RegistryHandle<DataComponentType<T>> registerDataComponentType(String name, Supplier<DataComponentType<T>> type) {
+        Identifier id = Constants.id(name);
+        DataComponentType<T> registered = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type.get());
+        return new RegistryHandle<>() {
+            @Override
+            public Identifier id() {
+                return id;
+            }
+
+            @Override
+            public DataComponentType<T> get() {
                 return registered;
             }
         };

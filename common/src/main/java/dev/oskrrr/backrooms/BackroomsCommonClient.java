@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms;
 
+import dev.oskrrr.backrooms.features.dna.ChunkNotesPayload;
+import dev.oskrrr.backrooms.features.dna.client.ClientNotes;
 import dev.oskrrr.backrooms.features.rifts.RiftsInChunkPayload;
 import dev.oskrrr.backrooms.features.rifts.client.ClientRifts;
 import dev.oskrrr.backrooms.shared.services.ServicesClient;
@@ -10,5 +12,6 @@ public final class BackroomsCommonClient {
 
     public static void init() {
         ServicesClient.CLIENT_NETWORK.registerPayloadHandler(RiftsInChunkPayload.TYPE, ClientRifts::receive);
+        ServicesClient.CLIENT_NETWORK.registerPayloadHandler(ChunkNotesPayload.TYPE, ClientNotes::receive);
     }
 }
