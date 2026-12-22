@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. The mutation engine covers numbers only for now. The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
