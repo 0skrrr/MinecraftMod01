@@ -26,6 +26,7 @@ public final class LevelDna {
     private static final int REMEMBERED_BLOCK_VERSIONS = 256;
 
     private final int layer;
+    private final long seed;
     private final Version ordinary;
     private final Supplier<MutationEngine<Block>> blockEngine;
     private final Supplier<LayerBlocks> ordinaryBlocks;
@@ -38,6 +39,7 @@ public final class LevelDna {
 
     private LevelDna(int layer, long seed) {
         this.layer = layer;
+        this.seed = seed;
         this.ordinary = Version.ordinary(layer);
         this.blockEngine = Suppliers.memoize(() -> engine(BlockGenes.species(), seed));
         this.ordinaryBlocks = Suppliers.memoize(() -> blocksOf(ordinary));
@@ -90,7 +92,11 @@ public final class LevelDna {
         notes = savedNotes;
     }
 
-    Version ordinary() {
+    public long seed() {
+        return seed;
+    }
+
+    public Version ordinary() {
         return ordinary;
     }
 

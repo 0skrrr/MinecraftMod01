@@ -5,9 +5,11 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.features.builds.BuildReader;
+import dev.oskrrr.backrooms.features.builds.CopiedBlockTicks;
 import dev.oskrrr.backrooms.features.builds.CopiedBuild;
 import dev.oskrrr.backrooms.features.builds.WorldBuilds;
 import dev.oskrrr.backrooms.features.copies.CopyRegion;
+import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.OverworldTerrain;
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.copies.StructureCopier;
@@ -61,6 +63,7 @@ public final class HallwayGenerator extends ChunkGenerator {
     private final PieceLibrary pieces;
     private final StructureCopier copier;
     private final OverworldTerrain terrain;
+    private final OverworldGround ground;
     private final int layer;
     private final WorldBuilds builds;
     private final BuildReader buildReader;
@@ -77,6 +80,7 @@ public final class HallwayGenerator extends ChunkGenerator {
         this.pieces = new PieceLibrary(templates);
         this.copier = new StructureCopier(overworld);
         this.terrain = new OverworldTerrain(overworld);
+        this.ground = new OverworldGround(overworld);
         this.layer = layer;
         this.builds = WorldBuilds.of(overworld.getServer());
         this.buildReader = new BuildReader(builds);
@@ -137,7 +141,8 @@ public final class HallwayGenerator extends ChunkGenerator {
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copiedBlocks -> {
-            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), buildHalls::hasOpenGap).build(copiedBlocks);
+            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), ground, buildHalls::hasOpenGap).build(copiedBlocks);
+            CopiedBlockTicks.schedule(chunk, copiedBlocks);
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
             return chunk;
         }, Util.backgroundExecutor().forName("hallways"));
