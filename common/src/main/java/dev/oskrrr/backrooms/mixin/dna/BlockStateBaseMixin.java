@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.mixin.dna;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +17,7 @@ public abstract class BlockStateBaseMixin {
     protected abstract BlockState asState();
 
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
-    private float backrooms$useMutatedHardness(float vanilla, @Local(argsOnly = true) BlockGetter level) {
-        return LevelDna.of(level).blocks().hardness(asState(), vanilla);
+    private float backrooms$useMutatedHardness(float vanilla, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos) {
+        return LevelDna.of(level).blocksAt(pos).hardness(asState(), vanilla);
     }
 }

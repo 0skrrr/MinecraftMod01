@@ -51,6 +51,21 @@ class LayerItemsTest {
     }
 
     @Test
+    void broughtBlockDropsItsOwnVersion() {
+        ItemStack home = layer(3).foundHere(new ItemStack(Items.COBBLESTONE));
+        LayerItems elsewhere = layer(9);
+        assertTrue(ItemStack.matches(home, elsewhere.foundHere(elsewhere.droppedBy(Version.ordinary(3), new ItemStack(Items.COBBLESTONE)))));
+        assertTrue(ItemStack.matches(home, layer(0).droppedBy(Version.ordinary(3), new ItemStack(Items.COBBLESTONE))));
+    }
+
+    @Test
+    void vanillaBlockDropsAPlainItem() {
+        LayerItems items = layer(9);
+        ItemStack drop = items.foundHere(items.droppedBy(Version.VANILLA, new ItemStack(Items.COBBLESTONE)));
+        assertTrue(ItemStack.matches(new ItemStack(Items.COBBLESTONE), drop));
+    }
+
+    @Test
     void itemsFromDifferentLayersDoNotStack() {
         ItemStack third = layer(3).foundHere(new ItemStack(Items.STICK));
         ItemStack fourth = layer(4).foundHere(new ItemStack(Items.STICK));

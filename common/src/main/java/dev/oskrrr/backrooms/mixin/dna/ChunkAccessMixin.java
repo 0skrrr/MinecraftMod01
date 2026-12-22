@@ -1,8 +1,8 @@
 package dev.oskrrr.backrooms.mixin.dna;
 
 import dev.oskrrr.backrooms.features.dna.DnaSource;
-import dev.oskrrr.backrooms.features.dna.LayerBlocks;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -20,6 +20,10 @@ public abstract class ChunkAccessMixin implements DnaSource {
     @Final
     protected LevelHeightAccessor levelHeightAccessor;
 
+    @Shadow
+    @Final
+    protected ChunkPos chunkPos;
+
     @Override
     public LevelDna backrooms$dna() {
         return levelHeightAccessor instanceof DnaSource level ? level.backrooms$dna() : LevelDna.VANILLA;
@@ -32,10 +36,6 @@ public abstract class ChunkAccessMixin implements DnaSource {
     )
     private Predicate<BlockState> backrooms$findMutatedLights(Predicate<BlockState> glowsInVanilla) {
         LevelDna dna = backrooms$dna();
-        if (!dna.isMutated()) {
-            return glowsInVanilla;
-        }
-        LayerBlocks blocks = dna.blocks();
-        return state -> blocks.lightEmission(state, state.getLightEmission()) != 0;
+        return dna.isMutated() || dna.hasNotesIn(chunkPos) ? dna.glowsSomewhereIn(chunkPos) : glowsInVanilla;
     }
 }

@@ -16,6 +16,7 @@ public class ItemEntityMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F")
     )
     private float backrooms$useMutatedFriction(Block block, Operation<Float> vanilla) {
-        return LevelDna.of(((Entity) (Object) this).level()).blocks().friction(block, vanilla.call(block));
+        Entity entity = (Entity) (Object) this;
+        return LevelDna.of(entity.level()).blocksAt(entity.getBlockPosBelowThatAffectsMyMovement()).friction(block, vanilla.call(block));
     }
 }

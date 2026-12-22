@@ -59,11 +59,11 @@ public final class PlacementTracker {
         return level.dimension() == Level.OVERWORLD || Layers.isLayer(level.dimension());
     }
 
-    static boolean leavesNothingPlaced(BlockState state) {
+    public static boolean leavesNothingPlaced(BlockState state) {
         return state.isAir() || state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof BaseFireBlock;
     }
 
-    static Optional<BlockPos> otherHalf(BlockPos pos, BlockState state) {
+    public static Optional<BlockPos> otherHalf(BlockPos pos, BlockState state) {
         if (state.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF).filter(DoubleBlockHalf.LOWER::equals).isPresent()) {
             return Optional.of(pos.above());
         }

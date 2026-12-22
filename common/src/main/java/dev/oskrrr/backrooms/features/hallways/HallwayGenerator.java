@@ -12,6 +12,7 @@ import dev.oskrrr.backrooms.features.copies.OverworldTerrain;
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.copies.StructureCopier;
 import dev.oskrrr.backrooms.features.copies.Terrain;
+import dev.oskrrr.backrooms.features.dna.CopiedNotes;
 import dev.oskrrr.backrooms.mixin.builds.ChunkMapAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -144,7 +145,9 @@ public final class HallwayGenerator extends ChunkGenerator {
 
     private List<StructureBlockInfo> copyBuild(ChunkPos chunk) {
         List<StructureBlockInfo> blocks = buildReader.readFor(level, chunk);
-        builds.recordCopy(layer, chunk, blocks.stream().map(StructureBlockInfo::pos).toList(), buildHalls.plannedIn(chunk));
+        List<BlockPos> copied = blocks.stream().map(StructureBlockInfo::pos).toList();
+        builds.recordCopy(layer, chunk, copied, buildHalls.plannedIn(chunk));
+        builds.sourceLayerFor(layer, chunk).ifPresent(source -> CopiedNotes.record(level, chunk, copied, source));
         return blocks;
     }
 

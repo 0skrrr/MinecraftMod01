@@ -1,0 +1,80 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.features.builds.PlacedBlocks;
+import dev.oskrrr.backrooms.features.builds.PlacementTracker;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+public final class NoteTracker {
+    private NoteTracker() {
+    }
+
+    public static void onPlaced(Level level, BlockPos pos, Version version) {
+        BlockState state = level.getBlockState(pos);
+        if (PlacementTracker.leavesNothingPlaced(state)) {
+            return;
+        }
+        note(level, pos, version);
+        PlacementTracker.otherHalf(pos, state).ifPresent(half -> note(level, half, version));
+    }
+
+    public static void onChanged(Level level, BlockPos pos, BlockState newState) {
+        if (PlacementTracker.leavesNothingPlaced(newState)) {
+            change(level, pos, null);
+        }
+    }
+
+    public static Map<BlockPos, Version> notedAmong(Level level, List<BlockPos> positions) {
+        BlockNotes notes = LevelDna.of(level).notes();
+        Map<BlockPos, Version> noted = new HashMap<>();
+        for (BlockPos pos : positions) {
+            Version note = notes.at(pos);
+            if (note != null) {
+                noted.put(pos.immutable(), note);
+            }
+        }
+        return noted;
+    }
+
+    public static void onPushed(Level level, Map<BlockPos, Version> noted, Direction direction) {
+        noted.keySet().forEach(pos -> change(level, pos, null));
+        noted.forEach((pos, version) -> change(level, pos.relative(direction), version));
+    }
+
+    public static void onReceived(Level level, ChunkNotesPayload payload) {
+        Map<Integer, Version> noted = NoteGroup.ungroup(payload.noted());
+        if (payload.isWholeChunk()) {
+            LevelDna.of(level).notes().replaceChunk(payload.chunk().pack(), noted);
+            return;
+        }
+        payload.forgotten().forEach(spot -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), null));
+        noted.forEach((spot, version) -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), version));
+    }
+
+    private static void note(Level level, BlockPos pos, Version version) {
+        change(level, pos, version.equals(LevelDna.of(level).ordinary()) ? null : version);
+    }
+
+    private static void change(Level level, BlockPos pos, @Nullable Version after) {
+        LevelDna dna = LevelDna.of(level);
+        Version before = dna.notes().at(pos);
+        if (Objects.equals(before, after)) {
+            return;
+        }
+        dna.notes().put(pos, after);
+        if (level instanceof ServerLevel serverLevel) {
+            dna.changes().record(pos, before, after);
+            WorldNotes.of(serverLevel.getServer()).setDirty();
+        }
+        level.getChunkSource().getLightEngine().checkBlock(pos);
+    }
+}

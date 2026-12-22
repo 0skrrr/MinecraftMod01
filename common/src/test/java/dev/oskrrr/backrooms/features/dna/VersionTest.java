@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -45,5 +47,12 @@ class VersionTest {
     @ValueSource(strings = {"", "0", "-1", "3-1", "1,", "1--2", "1-2-3", "9999999999", "a"})
     void brokenTextIsRejected(String text) {
         assertTrue(Version.parse(text).isError());
+    }
+
+    @Test
+    void notesCanSayVanilla() {
+        Tag note = Version.NOTE_CODEC.encodeStart(NbtOps.INSTANCE, Version.VANILLA).getOrThrow();
+        assertEquals(Version.VANILLA, Version.NOTE_CODEC.parse(NbtOps.INSTANCE, note).getOrThrow());
+        assertTrue(Version.CODEC.parse(NbtOps.INSTANCE, note).isError());
     }
 }

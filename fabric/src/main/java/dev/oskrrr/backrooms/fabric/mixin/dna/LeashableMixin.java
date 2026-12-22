@@ -17,6 +17,6 @@ public interface LeashableMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F")
     )
     private static float backrooms$useMutatedFriction(Block block, Operation<Float> vanilla, @Local(argsOnly = true) Entity entity) {
-        return LevelDna.of(entity.level()).blocks().friction(block, vanilla.call(block));
+        return LevelDna.of(entity.level()).blocksAt(entity.getBlockPosBelowThatAffectsMyMovement()).friction(block, vanilla.call(block));
     }
 }

@@ -14,10 +14,12 @@ import java.util.stream.Collectors;
 public record Version(List<Run> runs) {
     public static final Version VANILLA = new Version(List.of());
     public static final Codec<Version> CODEC = Codec.STRING.comapFlatMap(Version::parse, Version::toString);
+    public static final Codec<Version> NOTE_CODEC = Codec.STRING.comapFlatMap(Version::parseNote, Version::toNote);
     public static final StreamCodec<ByteBuf, Version> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
     static final int MAX_RUNS = 64;
 
+    private static final String VANILLA_NOTE = "vanilla";
     private static final String RUN_SEPARATOR = ",";
     private static final String RANGE_SEPARATOR = "-";
     private static final String LAYER = "[1-9][0-9]{0,8}";
@@ -60,6 +62,14 @@ public record Version(List<Run> runs) {
             runs.add(new Run(first, last));
         }
         return DataResult.success(new Version(runs));
+    }
+
+    private static DataResult<Version> parseNote(String text) {
+        return text.equals(VANILLA_NOTE) ? DataResult.success(VANILLA) : parse(text);
+    }
+
+    private String toNote() {
+        return runs.isEmpty() ? VANILLA_NOTE : toString();
     }
 
     @Override
