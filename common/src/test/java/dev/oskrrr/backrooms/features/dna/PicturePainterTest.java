@@ -1,0 +1,137 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PicturePainterTest {
+    private static final int SIDE = 16;
+    private static final int OPAQUE = 0xFF000000;
+    private static final long SEED = 42L;
+    private static final String NAME = "minecraft:block/test";
+
+    private final PicturePainter painter = new PicturePainter(SEED);
+
+    @Test
+    void vanillaVersionKeepsThePicture() {
+        Picture vanilla = colorful(SIDE);
+        assertSame(vanilla, painter.paint(vanilla, NAME, Version.VANILLA));
+    }
+
+    @Test
+    void sameSeedPaintsTheSamePicture() {
+        assertEquals(0, differences(paint(100), new PicturePainter(SEED).paint(colorful(SIDE), NAME, Version.ordinary(100))));
+    }
+
+    @Test
+    void seedAndNameChangeThePicture() {
+        assertNotEquals(0, differences(paint(100), new PicturePainter(SEED + 1).paint(colorful(SIDE), NAME, Version.ordinary(100))));
+        assertNotEquals(0, differences(paint(100), painter.paint(colorful(SIDE), NAME + "2", Version.ordinary(100))));
+    }
+
+    @Test
+    void eachLayerContinuesTheOneAbove() {
+        Picture stepwise = painter.paint(paint(30), NAME, new Version(List.of(new Version.Run(31, 33))));
+        assertEquals(0, differences(paint(33), stepwise));
+    }
+
+    @Test
+    void copyInADeeperLayerDiffersFromTheOrdinaryVersion() {
+        Picture vanilla = colorful(SIDE);
+        Picture brought = painter.paint(vanilla, NAME, Version.ordinary(31).copiedThrough(60, 90));
+        assertNotEquals(0, differences(paint(90), brought));
+    }
+
+    @Test
+    void aboutOnePercentIsRepaintedPerLayer() {
+        double repainted = IntStream.range(0, 2000)
+                .mapToDouble(name -> differences(colorful(SIDE), painter.paint(colorful(SIDE), NAME + name, Version.ordinary(1))))
+                .average().orElseThrow() / (SIDE * SIDE);
+        assertEquals(0.01, repainted, 0.002);
+    }
+
+    @Test
+    void usesOnlyColorsThatWereLeft() {
+        Set<Integer> allowed = colorsOf(colorful(SIDE));
+        assertTrue(allowed.containsAll(colorsOf(paint(300))));
+    }
+
+    @Test
+    void neverBecomesInvisible() {
+        int[] pixels = new int[SIDE * SIDE];
+        pixels[0] = OPAQUE;
+        for (int name = 0; name < 50; name++) {
+            assertFalse(painter.paint(new Picture(pixels, SIDE, SIDE, SIDE), NAME + name, Version.ordinary(1000)).isInvisible());
+        }
+    }
+
+    @Test
+    void largerPicturesGetTheSamePatches() {
+        Picture small = paint(100);
+        Picture large = painter.paint(enlarged(colorful(SIDE), 4), NAME, Version.ordinary(100));
+        assertEquals(0, differences(enlarged(small, 4), large));
+    }
+
+    @Test
+    void allFramesOfAnAnimationGetTheSamePatches() {
+        int[] frame = pixelsOf(colorful(SIDE));
+        int[] strip = IntStream.concat(IntStream.of(frame), IntStream.of(frame)).toArray();
+        Picture painted = painter.paint(new Picture(strip, SIDE, SIDE, SIDE), NAME, Version.ordinary(100));
+        for (int y = 0; y < SIDE; y++) {
+            for (int x = 0; x < SIDE; x++) {
+                assertEquals(painted.pixel(x, y), painted.pixel(x, y + SIDE));
+            }
+        }
+    }
+
+    @Test
+    void picturesSmallerThanTheGridWork() {
+        assertNotEquals(0, differences(colorful(8), painter.paint(colorful(8), NAME, Version.ordinary(300))));
+    }
+
+    @Test
+    void pictureStopsChangingBelowTheDeepestMutatingLayer() {
+        int deepest = MutationEngine.DEEPEST_MUTATING_LAYER;
+        assertEquals(0, differences(paint(deepest), paint(Integer.MAX_VALUE)));
+    }
+
+    private Picture paint(int layer) {
+        return painter.paint(colorful(SIDE), NAME, Version.ordinary(layer));
+    }
+
+    private static Picture colorful(int side) {
+        int[] pixels = IntStream.range(0, side * side).map(index -> OPAQUE | index * 0x010307).toArray();
+        return new Picture(pixels, side, side, side);
+    }
+
+    private static Picture enlarged(Picture picture, int scale) {
+        int side = picture.width() * scale;
+        int[] pixels = IntStream.range(0, side * side)
+                .map(index -> picture.pixel(index % side / scale, index / side / scale)).toArray();
+        return new Picture(pixels, side, side, side);
+    }
+
+    private static int[] pixelsOf(Picture picture) {
+        return IntStream.range(0, picture.width() * picture.height())
+                .map(index -> picture.pixel(index % picture.width(), index / picture.width())).toArray();
+    }
+
+    private static Set<Integer> colorsOf(Picture picture) {
+        return new HashSet<>(IntStream.of(pixelsOf(picture)).boxed().toList());
+    }
+
+    private static int differences(Picture first, Picture second) {
+        int[] firstPixels = pixelsOf(first);
+        int[] secondPixels = pixelsOf(second);
+        return (int) IntStream.range(0, firstPixels.length).filter(index -> firstPixels[index] != secondPixels[index]).count();
+    }
+}

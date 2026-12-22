@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -76,6 +77,9 @@ public final class NoteTracker {
         if (level instanceof ServerLevel serverLevel) {
             dna.changes().record(pos, before, after);
             WorldNotes.of(serverLevel.getServer()).setDirty();
+        } else {
+            BlockState state = level.getBlockState(pos);
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
         level.getChunkSource().getLightEngine().checkBlock(pos);
     }

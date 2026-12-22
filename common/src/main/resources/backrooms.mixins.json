@@ -32,7 +32,21 @@
     "rifts.ServerGamePacketListenerImplMixin"
   ],
   "client": [
+    "dna.client.BlockFeatureRendererMixin",
+    "dna.client.CuboidItemModelWrapperMixin",
+    "dna.client.FluidRendererMixin",
+    "dna.client.GameRendererMixin",
+    "dna.client.LevelRendererMixin",
     "dna.client.RenderSectionRegionMixin",
+    "dna.client.SectionCompilerMixin",
+    "dna.client.SectionRenderDispatcherMixin",
+    "dna.client.SingleQuadParticleMixin",
+    "dna.client.SpriteContentsMixin",
+    "dna.client.SpriteLoaderMixin",
+    "dna.client.StitcherAccessor",
+    "dna.client.TerrainParticleMixin",
+    "dna.client.TextureAtlasMixin",
+    "dna.client.TextureAtlasSpriteAccessor",
     "rifts.client.LevelLoadingScreenMixin"
   ],
   "injectors": {
