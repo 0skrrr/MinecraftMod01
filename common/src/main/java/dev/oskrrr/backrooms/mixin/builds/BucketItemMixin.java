@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(BucketItem.class)
 public class BucketItemMixin {
     @WrapOperation(
-            method = "emptyContents",
+            method = "emptyContents*",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z")
     )
     private boolean backrooms$trackEmptiedFluid(
