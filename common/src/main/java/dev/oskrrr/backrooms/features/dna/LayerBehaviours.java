@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.features.dna;
 
-import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Behaviour;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -25,7 +24,7 @@ final class LayerBehaviours {
         for (BehaviourGenes genes : BehaviourGenes.ALL) {
             Map<Block, Optional<Behaviour>> blocks = new Reference2ObjectOpenHashMap<>();
             for (Block block : species.things()) {
-                Optional<Behaviour> behaviour = changedBehaviour(block, genes, vanilla, dna);
+                Optional<Behaviour> behaviour = genes.genes().changed(block, vanilla, dna);
                 if (behaviour.isPresent()) {
                     blocks.put(block, behaviour);
                 }
@@ -37,17 +36,5 @@ final class LayerBehaviours {
 
     Optional<Behaviour> changed(Trigger trigger, Block block) {
         return changed.getOrDefault(trigger, Map.of()).getOrDefault(block, Optional.empty());
-    }
-
-    private static Optional<Behaviour> changedBehaviour(Block block, BehaviourGenes genes, Dna<Block> vanilla, Dna<Block> dna) {
-        double value = dna.valueOf(block, genes.action());
-        if (value == Gene.AS_USUAL) {
-            return Optional.empty();
-        }
-        Action action = BehaviourGenes.actionOf(genes.trigger(), value);
-        double strength = dna.valueOf(block, genes.strength());
-        boolean isSameAction = value == vanilla.valueOf(block, genes.action());
-        boolean isSameStrength = !action.hasSetting() || strength == vanilla.valueOf(block, genes.strength());
-        return isSameAction && isSameStrength ? Optional.empty() : Optional.of(new Behaviour(action, strength));
     }
 }

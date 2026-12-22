@@ -2,7 +2,11 @@ package dev.oskrrr.backrooms.features.dna;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -16,17 +20,56 @@ class NoteTrackerTest {
         Bootstrap.bootStrap();
     }
 
-    @Test
-    void airFluidsAndFireLeaveNoNote() {
-        assertTrue(NoteTracker.leavesNoNote(Blocks.AIR.defaultBlockState()));
-        assertTrue(NoteTracker.leavesNoNote(Blocks.WATER.defaultBlockState()));
-        assertTrue(NoteTracker.leavesNoNote(Blocks.LAVA.defaultBlockState()));
-        assertTrue(NoteTracker.leavesNoNote(Blocks.FIRE.defaultBlockState()));
+    private static boolean keepsNote(Block before, Block after) {
+        return NoteTracker.keepsNote(before.defaultBlockState(), after.defaultBlockState());
+    }
+
+    private static BlockState flowingWater() {
+        return Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 3);
     }
 
     @Test
-    void ordinaryBlocksKeepTheirNote() {
-        assertFalse(NoteTracker.leavesNoNote(Blocks.OAK_PLANKS.defaultBlockState()));
-        assertFalse(NoteTracker.leavesNoNote(Blocks.OBSIDIAN.defaultBlockState()));
+    void airForgetsEveryNote() {
+        assertFalse(keepsNote(Blocks.OAK_PLANKS, Blocks.AIR));
+        assertFalse(keepsNote(Blocks.WATER, Blocks.AIR));
+        assertFalse(keepsNote(Blocks.FIRE, Blocks.AIR));
+    }
+
+    @Test
+    void ordinaryBlocksKeepTheirNoteWhenTheyChange() {
+        assertTrue(keepsNote(Blocks.DIRT, Blocks.GRASS_BLOCK));
+        assertTrue(keepsNote(Blocks.OAK_PLANKS, Blocks.OBSIDIAN));
+    }
+
+    @Test
+    void fireAndFluidsKeepTheirNoteWhileTheyStayTheSame() {
+        assertTrue(NoteTracker.keepsNote(flowingWater(), Blocks.WATER.defaultBlockState()));
+        assertTrue(keepsNote(Blocks.WATER, Blocks.BUBBLE_COLUMN));
+        assertTrue(keepsNote(Blocks.FIRE, Blocks.SOUL_FIRE));
+        assertTrue(keepsNote(Blocks.LAVA, Blocks.LAVA));
+    }
+
+    @Test
+    void waterKeepsItsNoteWhenItFreezesAndMelts() {
+        assertTrue(keepsNote(Blocks.WATER, Blocks.ICE));
+        assertTrue(keepsNote(Blocks.FROSTED_ICE, Blocks.WATER));
+    }
+
+    @Test
+    void aBlockNeverTakesTheNoteOfWhatItReplaces() {
+        assertFalse(keepsNote(Blocks.WATER, Blocks.STONE));
+        assertFalse(keepsNote(Blocks.WATER, Blocks.LAVA));
+        assertFalse(keepsNote(Blocks.SHORT_GRASS, Blocks.FIRE));
+        BlockState waterloggedSlab = Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+        assertFalse(NoteTracker.keepsNote(waterloggedSlab, Blocks.WATER.defaultBlockState()));
+    }
+
+    @Test
+    void onlyNewFireAndFluidsTakeTheVersionThatSpreads() {
+        BlockState water = Blocks.WATER.defaultBlockState();
+        assertTrue(NoteTracker.isNewlyPlaced(Blocks.AIR.defaultBlockState(), flowingWater()));
+        assertTrue(NoteTracker.isNewlyPlaced(flowingWater(), water));
+        assertFalse(NoteTracker.isNewlyPlaced(water, flowingWater()));
+        assertFalse(NoteTracker.isNewlyPlaced(Blocks.FIRE.defaultBlockState(), Blocks.FIRE.defaultBlockState()));
     }
 }

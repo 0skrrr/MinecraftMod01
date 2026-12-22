@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +28,11 @@ public final class Looks {
     public static Optional<Look> at(BlockGetter blocks, BlockPos pos) {
         LevelDna dna = LevelDna.of(blocks);
         return of(dna, dna.versionAt(pos));
+    }
+
+    public static Optional<Look> ofFluidAt(BlockGetter blocks, BlockPos pos, BlockState state) {
+        LevelDna dna = LevelDna.of(blocks);
+        return of(dna, dna.contentVersionAt(pos, state));
     }
 
     public static Optional<Look> ordinaryIn(BlockGetter blocks) {

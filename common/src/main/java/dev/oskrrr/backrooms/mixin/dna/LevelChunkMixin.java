@@ -19,7 +19,7 @@ public class LevelChunkMixin {
     private Level level;
 
     @Inject(method = "setBlockState", at = @At("HEAD"))
-    private void backrooms$forgetVersionOfRemovedBlock(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> callback) {
-        NoteTracker.onChanged(level, pos, state);
+    private void backrooms$updateVersionOfChangedBlock(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> callback) {
+        NoteTracker.onChanged(level, (LevelChunk) (Object) this, pos, state);
     }
 }

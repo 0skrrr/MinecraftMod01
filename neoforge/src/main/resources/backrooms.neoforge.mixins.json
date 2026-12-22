@@ -3,6 +3,7 @@
   "package": "dev.oskrrr.backrooms.neoforge.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
+    "dna.FluidInteractionRegistryMixin",
     "dna.IBlockStateExtensionMixin"
   ],
   "injectors": {

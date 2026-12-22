@@ -30,8 +30,8 @@ class LayerBehavioursTest {
         Bootstrap.bootStrap();
     }
 
-    private static BehaviourGenes genesOf(Trigger trigger) {
-        return BehaviourGenes.ALL.stream().filter(genes -> genes.trigger() == trigger).findFirst().orElseThrow();
+    private static ActionGenes<Block> genesOf(Trigger trigger) {
+        return BehaviourGenes.ALL.stream().filter(genes -> genes.trigger() == trigger).findFirst().orElseThrow().genes();
     }
 
     private static LayerBehaviours with(Block block, Gene<Block> gene, double value) {
@@ -52,7 +52,7 @@ class LayerBehavioursTest {
 
     private static double valueOf(Trigger trigger, Action action) {
         return IntStream.rangeClosed(Gene.NOTHING, (int) genesOf(trigger).action().max())
-                .filter(value -> BehaviourGenes.actionOf(trigger, value) == action)
+                .filter(value -> genesOf(trigger).actionOf(value) == action)
                 .findFirst().orElseThrow();
     }
 
@@ -66,12 +66,12 @@ class LayerBehavioursTest {
         Dna<Block> vanilla = new Dna<>(species, species.vanilla());
         for (BehaviourGenes genes : BehaviourGenes.ALL) {
             for (Block block : species.things()) {
-                double value = vanilla.valueOf(block, genes.action());
+                double value = vanilla.valueOf(block, genes.genes().action());
                 Optional<Behaviour> known = VanillaBehaviours.of(block, genes.trigger());
                 if (known.isEmpty()) {
                     assertEquals(Gene.AS_USUAL, value);
                 } else {
-                    assertEquals(known.get().action(), BehaviourGenes.actionOf(genes.trigger(), value));
+                    assertEquals(known.get().action(), genes.genes().actionOf(value));
                 }
             }
         }
@@ -124,7 +124,7 @@ class LayerBehavioursTest {
     void everyPieceOfTheLibraryIsUsed() {
         for (BehaviourGenes genes : BehaviourGenes.ALL) {
             List<Action> actions = changedIn(mutated(3, 1L, ALWAYS), genes.trigger()).stream().map(Behaviour::action).distinct().toList();
-            assertEquals((int) genes.action().max(), actions.size());
+            assertEquals((int) genes.genes().action().max(), actions.size());
         }
     }
 

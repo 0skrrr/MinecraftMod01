@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
@@ -65,10 +66,14 @@ public final class BlockBehaviours {
     }
 
     private static Optional<Behaviour> changed(Trigger trigger, Level level, BlockPos pos, BlockState state) {
-        return LevelDna.of(level).behavioursAt(pos).changed(trigger, state.getBlock());
+        LevelDna dna = LevelDna.of(level);
+        if (trigger == Trigger.TOUCH && state.getBlock() instanceof BaseFireBlock) {
+            return dna.elementsAt(pos, state).fire(state.getBlock()).touch();
+        }
+        return dna.behavioursAt(pos).changed(trigger, state.getBlock());
     }
 
-    private static void run(Behaviour behaviour, Trigger trigger, Level level, BlockPos pos, BlockState state, Entity entity) {
+    static void run(Behaviour behaviour, Trigger trigger, Level level, BlockPos pos, BlockState state, Entity entity) {
         if (entity instanceof LivingEntity living && living.isAlive()) {
             behaviour.run(new Encounter(trigger, level, pos.immutable(), state, living));
         }
