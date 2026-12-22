@@ -16,7 +16,7 @@ Not tracked yet: water and lava from buckets, fire from flint and steel, and the
 - **Copied once.** A chunk of a layer takes its copy when it is first generated. Later changes above don't reach it.
 - **From the nearest visited layer above.** Layer 9 copies from layer 2 if layers 3 to 8 were never visited at that place. If nobody has been in any layer there, it copies from the Overworld. A layer that was visited before the build existed counts as visited, so nothing from higher up passes through it.
 - **Copies count as placed**, so they carry on into the next layer down.
-- **Contents come along.** Chests keep their items, signs their text. Mobs and other entities are left out.
+- **Contents come along.** Chests keep their items, signs their text. The items get the version of the layer that copies them, see [DNA](dna.md). Mobs and other entities are left out.
 - **The lowest and highest block of the world are skipped**, because they are the layer's bedrock.
 
 If the chunk above can't be read, the error is logged and the layer is generated without the build.
