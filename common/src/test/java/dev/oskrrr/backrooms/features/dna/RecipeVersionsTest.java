@@ -21,10 +21,14 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
@@ -42,10 +46,12 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -227,5 +233,53 @@ class RecipeVersionsTest {
         dataIn(mutating, Version.ordinary(300)).values().stream().map(JsonElement::getAsJsonObject)
                 .filter(data -> Set.of("minecraft:crafting_transmute", "minecraft:smithing_transform").contains(data.get("type").getAsString()))
                 .forEach(data -> assertFalse(data.getAsJsonObject("result").has("count"), data::toString));
+    }
+
+    @Test
+    void dyeingKeepsWhatIsStored() {
+        ItemStack box = fullShulkerBox(FIFTH);
+        ItemStack blueBox = craft(calm, grid(2, 1, box, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
+        assertTrue(blueBox.is(Items.BLUE_SHULKER_BOX) && hasSameContents(box, blueBox));
+        ItemStack bundle = fullBundle(FIFTH);
+        ItemStack blueBundle = craft(calm, grid(2, 1, bundle, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
+        assertTrue(blueBundle.is(Items.BLUE_BUNDLE) && hasSameContents(bundle, blueBundle));
+    }
+
+    @Test
+    void changedRecipesNeverDestroyWhatIsStored() {
+        Version deep = Version.ordinary(100);
+        assertEquals(List.of(), craftedWithAnything(fullShulkerBox(deep)).filter(result -> !result.is(ItemTags.SHULKER_BOXES) || !hasSameContents(fullShulkerBox(deep), result)).toList());
+        assertEquals(List.of(), craftedWithAnything(fullBundle(deep)).filter(result -> !result.is(ItemTags.BUNDLES) || !hasSameContents(fullBundle(deep), result)).toList());
+        assertTrue(craftedWithAnything(versioned(Items.SHULKER_BOX, deep)).anyMatch(result -> !result.is(ItemTags.SHULKER_BOXES)));
+        assertTrue(craftedWithAnything(versioned(Items.BUNDLE, deep)).anyMatch(result -> !result.is(ItemTags.BUNDLES)));
+    }
+
+    @Test
+    void twoFullItemsNeverBecomeOne() {
+        CraftingRecipe dyeing = (CraftingRecipe) vanilla.stream().filter(recipe -> recipe.id().identifier().getPath().equals("blue_shulker_box")).findFirst().orElseThrow().value();
+        assertTrue(StoredItems.areKeptBy(dyeing, grid(2, 1, fullShulkerBox(FIFTH), versioned(Items.SHULKER_BOX, FIFTH))));
+        assertFalse(StoredItems.areKeptBy(dyeing, grid(2, 1, fullShulkerBox(FIFTH), fullShulkerBox(FIFTH))));
+    }
+
+    private static Stream<ItemStack> craftedWithAnything(ItemStack ingredient) {
+        Version version = ingredient.get(VERSION);
+        return BuiltInRegistries.ITEM.stream().flatMap(other -> craft(mutating, grid(2, 1, ingredient, versioned(other, version))).stream());
+    }
+
+    private static ItemStack fullShulkerBox(Version version) {
+        ItemStack box = versioned(Items.SHULKER_BOX, version);
+        box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 7))));
+        return box;
+    }
+
+    private static ItemStack fullBundle(Version version) {
+        ItemStack bundle = versioned(Items.BUNDLE, version);
+        bundle.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(List.of(new ItemStackTemplate(Items.DIAMOND, 7))));
+        return bundle;
+    }
+
+    private static boolean hasSameContents(ItemStack before, ItemStack after) {
+        return Objects.equals(before.get(DataComponents.CONTAINER), after.get(DataComponents.CONTAINER))
+                && Objects.equals(before.get(DataComponents.BUNDLE_CONTENTS), after.get(DataComponents.BUNDLE_CONTENTS));
     }
 }
