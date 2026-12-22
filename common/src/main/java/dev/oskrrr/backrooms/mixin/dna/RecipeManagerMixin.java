@@ -1,10 +1,8 @@
 package dev.oskrrr.backrooms.mixin.dna;
 
-import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.features.dna.IngredientVersions;
 import dev.oskrrr.backrooms.features.dna.RecipeVersionSource;
 import dev.oskrrr.backrooms.features.dna.RecipeVersions;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -13,7 +11,6 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,10 +23,6 @@ import java.util.Optional;
 @Mixin(RecipeManager.class)
 public abstract class RecipeManagerMixin implements RecipeVersionSource {
     @Shadow
-    @Final
-    private HolderLookup.Provider registries;
-
-    @Shadow
     private RecipeMap recipes;
 
     @Unique
@@ -38,7 +31,7 @@ public abstract class RecipeManagerMixin implements RecipeVersionSource {
     @Override
     public RecipeVersions backrooms$recipeVersions(Level level) {
         if (backrooms$recipeVersions == null) {
-            backrooms$recipeVersions = RecipeVersions.create(recipes.values(), registries.createSerializationContext(JsonOps.INSTANCE), level);
+            backrooms$recipeVersions = RecipeVersions.create(recipes.values(), level);
         }
         return backrooms$recipeVersions;
     }

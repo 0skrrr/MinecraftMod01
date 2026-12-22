@@ -6,6 +6,7 @@ import com.google.common.cache.LoadingCache;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
@@ -48,7 +49,8 @@ public final class RecipeVersions {
         this.engine = new MutationEngine<>(genes.species(), seed, mutationChance);
     }
 
-    public static RecipeVersions create(Collection<RecipeHolder<?>> vanilla, DynamicOps<JsonElement> ops, Level level) {
+    public static RecipeVersions create(Collection<RecipeHolder<?>> vanilla, Level level) {
+        DynamicOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
         return new RecipeVersions(vanilla, ops, LevelDna.of(level).seed(), MutationEngine.DEFAULT_MUTATION_CHANCE, ItemVersions::of);
     }
 
