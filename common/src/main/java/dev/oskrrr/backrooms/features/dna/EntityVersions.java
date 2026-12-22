@@ -37,7 +37,9 @@ public final class EntityVersions {
         ((VersionedEntity) entity).backrooms$rememberVersion(version);
         if (entity instanceof LivingEntity creature) {
             before.releaseBody(creature);
-            LayerCreatures.rulesOf(creature).shapeBody(creature);
+            CreatureRules after = LayerCreatures.rulesOf(creature);
+            after.shapeBody(creature);
+            CreatureBehaviours.changeMind(creature, after.mind());
         }
     }
 

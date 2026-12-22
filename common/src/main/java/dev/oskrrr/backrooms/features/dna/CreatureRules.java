@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import dev.oskrrr.backrooms.features.minds.Mind;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -17,16 +18,18 @@ record CreatureRules(
         Multimap<Holder<Attribute>, AttributeModifier> body,
         Replacement<Voice> voice,
         double pitch,
-        Replacement<ResourceKey<LootTable>> drops
+        Replacement<ResourceKey<LootTable>> drops,
+        Mind mind
 ) {
-    static final CreatureRules VANILLA = new CreatureRules(ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual());
+    static final CreatureRules VANILLA = new CreatureRules(ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual(), Mind.VANILLA);
 
     static CreatureRules of(EntityType<?> type, CreatureGenes genes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
         return new CreatureRules(
                 bodyOf(type, vanilla, dna),
                 Replacement.of(type, genes.voice(), genes.voices(), dna),
                 Math.pow(2.0, dna.valueOf(type, CreatureGenes.PITCH)),
-                Replacement.of(type, genes.drops(), genes.lootTables(), dna));
+                Replacement.of(type, genes.drops(), genes.lootTables(), dna),
+                MindGenes.mindOf(type, dna));
     }
 
     private static Multimap<Holder<Attribute>, AttributeModifier> bodyOf(EntityType<?> type, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {

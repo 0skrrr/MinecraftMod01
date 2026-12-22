@@ -50,6 +50,12 @@
     "layers.MinecraftServerAccessor",
     "layers.PrepareSpawnTaskMixin",
     "layers.ServerLevelAccessor",
+    "minds.BehaviorMixin",
+    "minds.BrainMixin",
+    "minds.DoorBlockMixin",
+    "minds.GoalSelectorMixin",
+    "minds.MobMixin",
+    "minds.WalkNodeEvaluatorMixin",
     "rifts.PlayerChunkSenderMixin",
     "rifts.ServerGamePacketListenerImplMixin"
   ],

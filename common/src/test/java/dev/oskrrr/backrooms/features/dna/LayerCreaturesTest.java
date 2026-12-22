@@ -1,5 +1,10 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.minds.Attitude;
+import dev.oskrrr.backrooms.features.minds.Drive;
+import dev.oskrrr.backrooms.features.minds.Mind;
+import dev.oskrrr.backrooms.features.minds.Terrain;
+import dev.oskrrr.backrooms.features.minds.Urge;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,9 +22,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -147,6 +154,38 @@ class LayerCreaturesTest {
         assertEquals(own, CreatureRules.VANILLA.lootTable(own));
         assertEquals(Optional.empty(), with(EntityType.COW, drops, Gene.NOTHING).lootTable(own));
         assertEquals(Optional.of(tables.getLast()), with(EntityType.COW, drops, Gene.NOTHING + tables.size()).lootTable(own));
+    }
+
+    @Test
+    void drivesAreKeptLostOrReplaced() {
+        Gene<EntityType<?>> fear = MindGenes.DRIVES.get(Drive.FEAR);
+        assertEquals(Mind.VANILLA, with(EntityType.COW, fear, Gene.AS_USUAL).mind());
+        assertEquals(Mind.of(Set.of(Drive.FEAR), Map.of(), Map.of(), 0), with(EntityType.COW, fear, Gene.NOTHING).mind());
+        assertEquals(
+                Mind.of(Set.of(Drive.FEAR), Map.of(Drive.FEAR, Urge.HUNT_PLAYERS), Map.of(), 0),
+                with(EntityType.COW, fear, Gene.NOTHING + 1 + Urge.HUNT_PLAYERS.ordinal()).mind());
+    }
+
+    @Test
+    void lostAttitudeMeansNoCaution() {
+        Gene<EntityType<?>> lava = MindGenes.TERRAINS.get(Terrain.LAVA);
+        assertEquals(Map.of(Terrain.LAVA, Attitude.IGNORES), with(EntityType.COW, lava, Gene.NOTHING).mind().attitudes());
+        assertEquals(Map.of(Terrain.LAVA, Attitude.REFUSES), with(EntityType.STRIDER, lava, Gene.NOTHING + 2).mind().attitudes());
+    }
+
+    @Test
+    void climbingChangesTheStep() {
+        assertEquals(2.0, valueWith(with(EntityType.COW, CreatureGenes.CLIMBING.gene(), 2.0), EntityType.COW, Attributes.STEP_HEIGHT), EXACT);
+    }
+
+    @Test
+    void everyUrgeAndAttitudeIsReachable() {
+        Set<Object> found = new HashSet<>();
+        IntStream.rangeClosed(1, 40).mapToObj(layer -> mutated(layer, ALWAYS)).flatMap(rules -> rules.values().stream()).forEach(rules -> {
+            found.addAll(rules.mind().urges().values());
+            found.addAll(rules.mind().attitudes().values());
+        });
+        assertEquals(Urge.values().length + Attitude.values().length, found.size());
     }
 
     @Test
