@@ -9,6 +9,7 @@ import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
 public final class LevelDna {
     public static final LevelDna VANILLA = new LevelDna(Layers.OVERWORLD, 0L);
 
-    private static final int REMEMBERED_BLOCK_VERSIONS = 256;
+    private static final int REMEMBERED_VERSIONS = 256;
 
     private final int layer;
     private final long seed;
@@ -36,16 +37,21 @@ public final class LevelDna {
     private final Supplier<MutationEngine<Block>> fireEngine;
     private final Supplier<MutationEngine<Fluid>> fluidEngine;
     private final Supplier<LayerElements> ordinaryElements;
+    private final Supplier<MutationEngine<EntityType<?>>> creatureEngine;
+    private final Supplier<LayerCreatures> ordinaryCreatures;
     private final Supplier<LayerItems> items;
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
-            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
     private final LoadingCache<Version, LayerBehaviours> broughtBehaviours = CacheBuilder.newBuilder()
-            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::behavioursOf));
     private final LoadingCache<Version, LayerElements> broughtElements = CacheBuilder.newBuilder()
-            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::mutatedElements));
+    private final LoadingCache<Version, LayerCreatures> broughtCreatures = CacheBuilder.newBuilder()
+            .maximumSize(REMEMBERED_VERSIONS)
+            .build(CacheLoader.from(this::mutatedCreatures));
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
 
@@ -60,6 +66,8 @@ public final class LevelDna {
         this.fireEngine = Suppliers.memoize(() -> engine(FireGenes.species(), seed));
         this.fluidEngine = Suppliers.memoize(() -> engine(FluidGenes.species(), seed));
         this.ordinaryElements = Suppliers.memoize(() -> mutatedElements(ordinary));
+        this.creatureEngine = Suppliers.memoize(() -> engine(CreatureGenes.vanilla().species(), seed));
+        this.ordinaryCreatures = Suppliers.memoize(() -> mutatedCreatures(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
     }
 
@@ -91,6 +99,10 @@ public final class LevelDna {
 
     LayerElements elementsOf(Version version) {
         return version.equals(ordinary) ? ordinaryElements.get() : broughtElements.getUnchecked(version);
+    }
+
+    LayerCreatures creaturesOf(Version version) {
+        return version.equals(ordinary) ? ordinaryCreatures.get() : broughtCreatures.getUnchecked(version);
     }
 
     public Version contentVersionAt(BlockPos pos, BlockState state) {
@@ -158,6 +170,12 @@ public final class LevelDna {
         return version.equals(Version.VANILLA)
                 ? LayerElements.VANILLA
                 : LayerElements.of(version, fireEngine.get().dnaOf(version), fluidEngine.get().dnaOf(version));
+    }
+
+    private LayerCreatures mutatedCreatures(Version version) {
+        return version.equals(Version.VANILLA)
+                ? LayerCreatures.VANILLA
+                : LayerCreatures.of(CreatureGenes.vanilla(), creatureEngine.get().dnaOf(version));
     }
 
     private static <T> MutationEngine<T> engine(Species<T> species, long seed) {

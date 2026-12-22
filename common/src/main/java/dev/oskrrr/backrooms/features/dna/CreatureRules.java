@@ -1,0 +1,65 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.level.storage.loot.LootTable;
+
+import java.util.Optional;
+
+record CreatureRules(
+        Multimap<Holder<Attribute>, AttributeModifier> body,
+        Replacement<Voice> voice,
+        double pitch,
+        Replacement<ResourceKey<LootTable>> drops
+) {
+    static final CreatureRules VANILLA = new CreatureRules(ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual());
+
+    static CreatureRules of(EntityType<?> type, CreatureGenes genes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
+        return new CreatureRules(
+                bodyOf(type, vanilla, dna),
+                Replacement.of(type, genes.voice(), genes.voices(), dna),
+                Math.pow(2.0, dna.valueOf(type, CreatureGenes.PITCH)),
+                Replacement.of(type, genes.drops(), genes.lootTables(), dna));
+    }
+
+    private static Multimap<Holder<Attribute>, AttributeModifier> bodyOf(EntityType<?> type, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
+        ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> body = ImmutableMultimap.builder();
+        for (BodyGene gene : CreatureGenes.BODY) {
+            gene.modifier(type, vanilla, dna).ifPresent(modifier -> gene.attributes().forEach(attribute -> body.put(attribute, modifier)));
+        }
+        return body.build();
+    }
+
+    void shapeBody(LivingEntity creature) {
+        creature.getAttributes().addTransientAttributeModifiers(body);
+        creature.setHealth(creature.getMaxHealth());
+    }
+
+    void releaseBody(LivingEntity creature) {
+        creature.getAttributes().removeAttributeModifiers(body);
+    }
+
+    Optional<Utterance> say(Utterance vanilla) {
+        boolean hasOwnVoice = voice.isAsUsual() && pitch == 1.0;
+        Optional<Cry> cry = hasOwnVoice ? Optional.empty() : Cry.of(vanilla.sound());
+        if (cry.isEmpty()) {
+            return Optional.of(vanilla);
+        }
+        if (voice.isNothing()) {
+            return Optional.empty();
+        }
+        SoundEvent sound = voice.piece().map(borrowed -> borrowed.soundOf(cry.get())).orElse(vanilla.sound());
+        return Optional.of(new Utterance(sound, (float) (vanilla.pitch() * pitch)));
+    }
+
+    Optional<ResourceKey<LootTable>> lootTable(Optional<ResourceKey<LootTable>> vanilla) {
+        return drops.isAsUsual() ? vanilla : drops.piece();
+    }
+}
