@@ -68,6 +68,10 @@ public final class WorldBuilds extends SavedData {
         setDirty();
     }
 
+    public Optional<Integer> sourceLayerFor(int layer, ChunkPos chunk) {
+        return sourceFor(layer, chunk).map(Source::layer);
+    }
+
     Optional<Source> sourceFor(int layer, ChunkPos chunk) {
         long position = chunk.pack();
         for (var above : byLayer.headMap(layer).descendingMap().entrySet()) {

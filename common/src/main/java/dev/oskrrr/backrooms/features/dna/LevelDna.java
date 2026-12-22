@@ -2,31 +2,50 @@ package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 public final class LevelDna {
-    public static final LevelDna VANILLA = new LevelDna(() -> LayerBlocks.VANILLA, () -> {
-        throw new IllegalStateException("Items are only mutated inside a layer");
-    });
+    public static final LevelDna VANILLA = new LevelDna(Layers.OVERWORLD, 0L);
 
-    private final Supplier<LayerBlocks> blocks;
+    private static final int REMEMBERED_BLOCK_VERSIONS = 256;
+
+    private final int layer;
+    private final Version ordinary;
+    private final Supplier<MutationEngine<Block>> blockEngine;
+    private final Supplier<LayerBlocks> ordinaryBlocks;
     private final Supplier<LayerItems> items;
+    private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
+            .maximumSize(REMEMBERED_BLOCK_VERSIONS)
+            .build(CacheLoader.from(this::blocksOf));
+    private final NoteChanges changes = new NoteChanges();
+    private volatile BlockNotes notes = new BlockNotes();
 
-    private LevelDna(Supplier<LayerBlocks> blocks, Supplier<LayerItems> items) {
-        this.blocks = blocks;
-        this.items = items;
+    private LevelDna(int layer, long seed) {
+        this.layer = layer;
+        this.ordinary = Version.ordinary(layer);
+        this.blockEngine = Suppliers.memoize(() -> engine(BlockGenes.species(), seed));
+        this.ordinaryBlocks = Suppliers.memoize(() -> blocksOf(ordinary));
+        this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
     }
 
     public static LevelDna create(ResourceKey<Level> dimension, long seed) {
-        int layer = LayerKeys.numberOf(dimension).orElse(Layers.OVERWORLD);
-        return layer == Layers.OVERWORLD ? VANILLA : new LevelDna(
-                Suppliers.memoize(() -> blocksIn(layer, seed)),
-                Suppliers.memoize(() -> itemsIn(layer, seed)));
+        return new LevelDna(LayerKeys.numberOf(dimension).orElse(Layers.OVERWORLD), seed);
     }
 
     public static LevelDna of(BlockGetter blocks) {
@@ -34,24 +53,59 @@ public final class LevelDna {
     }
 
     public boolean isMutated() {
-        return this != VANILLA;
+        return layer != Layers.OVERWORLD;
     }
 
-    public LayerBlocks blocks() {
-        return blocks.get();
+    public LayerBlocks blocksAt(BlockPos pos) {
+        Version note = notes.at(pos);
+        return note == null ? ordinaryBlocks.get() : broughtBlocks.getUnchecked(note);
+    }
+
+    public Version versionAt(BlockPos pos) {
+        Version note = notes.at(pos);
+        return note == null ? ordinary : note;
+    }
+
+    public @Nullable Version noteForDropsAt(BlockPos pos) {
+        Version note = notes.at(pos);
+        return note == null ? changes.forgottenAt(pos) : note;
+    }
+
+    public boolean hasNotesIn(ChunkPos chunk) {
+        return !notes.in(chunk).isEmpty();
+    }
+
+    public Predicate<BlockState> glowsSomewhereIn(ChunkPos chunk) {
+        List<LayerBlocks> versions = Stream.concat(
+                Stream.of(ordinaryBlocks.get()),
+                notes.versionsIn(chunk).stream().map(broughtBlocks::getUnchecked)).toList();
+        return state -> versions.stream().anyMatch(blocks -> blocks.lightEmission(state, state.getLightEmission()) != 0);
     }
 
     public LayerItems items() {
         return items.get();
     }
 
-    private static LayerBlocks blocksIn(int layer, long seed) {
-        Species<Block> species = BlockGenes.species();
-        return LayerBlocks.of(species, engine(species, seed).dnaOf(Version.ordinary(layer)));
+    public void keepNotesIn(BlockNotes savedNotes) {
+        notes = savedNotes;
     }
 
-    private static LayerItems itemsIn(int layer, long seed) {
-        return new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get());
+    Version ordinary() {
+        return ordinary;
+    }
+
+    BlockNotes notes() {
+        return notes;
+    }
+
+    NoteChanges changes() {
+        return changes;
+    }
+
+    private LayerBlocks blocksOf(Version version) {
+        return version.equals(Version.VANILLA)
+                ? LayerBlocks.VANILLA
+                : LayerBlocks.of(BlockGenes.species(), blockEngine.get().dnaOf(version));
     }
 
     private static <T> MutationEngine<T> engine(Species<T> species, long seed) {

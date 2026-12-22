@@ -49,4 +49,4 @@ Build step 5 starts the mutation engine. Every layer damages the facts of the th
 - An item's version is saved with it, so items stay correct when moved between layers, worlds or loaders.
 - Changing the engine changes what existing versions look like. That is fine before 1.0, but later the engine needs its own version number in the seed.
 - Block lookups such as hardness and friction get one extra cache lookup in layers. They have to stay fast, see the performance targets.
-- Brought-in blocks keep vanilla's or their home layer's facts only once the per-chunk note exists. Until then a block placed in another layer takes that layer's facts.
+- Brought-in blocks keep vanilla's or their home layer's facts through a per-chunk note, saved in its own file for all dimensions. See [DNA](../features/dna.md#placed-blocks).

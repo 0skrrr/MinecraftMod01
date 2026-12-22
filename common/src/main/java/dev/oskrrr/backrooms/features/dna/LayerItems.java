@@ -19,9 +19,24 @@ public final class LayerItems {
     }
 
     public ItemStack foundHere(ItemStack stack) {
+        if (Version.VANILLA.equals(stack.get(versionType))) {
+            stack.remove(versionType);
+            return stack;
+        }
+        return withVersion(stack, Version.ordinary(layer));
+    }
+
+    public ItemStack droppedBy(Version blockVersion, ItemStack stack) {
+        if (blockVersion.equals(Version.VANILLA) && !stack.isEmpty() && !stack.has(versionType)) {
+            stack.set(versionType, Version.VANILLA);
+        }
+        return withVersion(stack, blockVersion);
+    }
+
+    public ItemStack withVersion(ItemStack stack, Version version) {
         boolean isFromElsewhere = stack.has(versionType);
-        if (!stack.isEmpty() && !isFromElsewhere) {
-            change(stack, Version.VANILLA, Version.ordinary(layer));
+        if (!stack.isEmpty() && !isFromElsewhere && !version.equals(Version.VANILLA)) {
+            change(stack, Version.VANILLA, version);
         }
         return stack;
     }

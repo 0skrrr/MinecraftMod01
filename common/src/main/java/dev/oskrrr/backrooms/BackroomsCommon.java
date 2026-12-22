@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms;
 
+import dev.oskrrr.backrooms.features.dna.ChunkNotesPayload;
 import dev.oskrrr.backrooms.features.dna.ItemVersions;
 import dev.oskrrr.backrooms.features.rifts.RiftsInChunkPayload;
 import dev.oskrrr.backrooms.shared.services.Services;
@@ -12,5 +13,6 @@ public final class BackroomsCommon {
         Constants.LOG.info("{} loaded on {} ({})", Constants.MOD_NAME, Services.PLATFORM.getPlatformName(), Services.PLATFORM.getEnvironmentName());
         ItemVersions.register();
         Services.NETWORK.registerClientboundPayload(RiftsInChunkPayload.TYPE, RiftsInChunkPayload.STREAM_CODEC);
+        Services.NETWORK.registerClientboundPayload(ChunkNotesPayload.TYPE, ChunkNotesPayload.STREAM_CODEC);
     }
 }
