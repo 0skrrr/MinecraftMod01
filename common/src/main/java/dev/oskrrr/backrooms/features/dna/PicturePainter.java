@@ -40,7 +40,7 @@ public final class PicturePainter {
         if (patches.isEmpty()) {
             return picture;
         }
-        CellGrid pruned = new CellGrid(picture.columns(), picture.rows());
+        CellGrid pruned = picture.untouchableCells();
         patches.forEach(patch -> patch.markIn(pruned));
         Picture mutated = picture.copy();
         for (Patch patch : patches) {
