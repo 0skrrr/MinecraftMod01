@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,7 @@ final class RecipeGenes {
     static final Gene<RecipeFacts> COUNT = Gene.whole("recipe.count", 1, 99, RecipeFacts::count);
     static final Gene<RecipeFacts> COOKING_TIME = Gene.whole("recipe.cooking_time", 1, 1200, RecipeFacts::cookingTime);
 
-    private final Map<String, Choice> choices;
+    private final Map<String, JsonChoice<RecipeFacts>> choices;
     private final Species<RecipeFacts> species;
 
     RecipeGenes(List<RecipeFacts> recipes) {
@@ -41,28 +40,11 @@ final class RecipeGenes {
         return isUnchanged ? Optional.empty() : Optional.of(recipe.changedTo(chosen, count, cookingTime));
     }
 
-    private static Map<String, Choice> readChoices(List<RecipeFacts> recipes) {
+    private static Map<String, JsonChoice<RecipeFacts>> readChoices(List<RecipeFacts> recipes) {
         Map<String, List<JsonElement>> options = new TreeMap<>();
         recipes.forEach(recipe -> recipe.choices().forEach((name, value) -> options.computeIfAbsent(name, _ -> new ArrayList<>()).add(value)));
-        Map<String, Choice> choices = new TreeMap<>();
-        options.forEach((name, values) -> choices.put(name, Choice.between(name, values)));
+        Map<String, JsonChoice<RecipeFacts>> choices = new TreeMap<>();
+        options.forEach((name, values) -> choices.put(name, JsonChoice.between(name, values, recipe -> recipe.choices().get(name))));
         return choices;
-    }
-
-    private record Choice(Gene<RecipeFacts> gene, List<JsonElement> options) {
-        static Choice between(String name, List<JsonElement> values) {
-            List<JsonElement> options = values.stream().distinct().sorted(Comparator.comparing(JsonElement::toString)).toList();
-            Map<JsonElement, Integer> positions = new HashMap<>();
-            options.forEach(option -> positions.put(option, positions.size()));
-            Gene<RecipeFacts> gene = Gene.choice(name, options.size(), recipe -> {
-                Integer position = positions.get(recipe.choices().get(name));
-                return position == null ? Gene.ABSENT : position;
-            });
-            return new Choice(gene, options);
-        }
-
-        JsonElement valueIn(Dna<RecipeFacts> dna, RecipeFacts recipe) {
-            return options.get((int) dna.valueOf(recipe, gene));
-        }
     }
 }

@@ -43,6 +43,7 @@ A removed gene is always filled again. So a recipe "vanishes" when its result or
 |---|---|
 | `RecipeFacts` | One recipe as data, read with Minecraft's own recipe format |
 | `RecipeGenes` | The genes of all recipes, and writing changed values back |
+| `JsonChoice` | A gene for a part of a recipe that is swapped as a whole. [Trades](dna-trades.md) use it too |
 | `RecipeVersions` | The entry point. One per loaded set of recipes, so `/reload` starts fresh |
 | `VersionedRecipes` | All recipes of one version |
 | `VersionedCrafting`, `VersionedSmithing` | Give results and leftovers the version of the ingredients |

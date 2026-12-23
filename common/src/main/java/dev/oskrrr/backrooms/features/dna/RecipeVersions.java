@@ -8,10 +8,8 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -101,11 +99,7 @@ public final class RecipeVersions {
     }
 
     private JsonObject withPossibleCount(JsonObject data) {
-        JsonObject result = data.getAsJsonObject(RecipeFacts.RESULT);
-        ItemStackTemplate.CODEC.parse(ops, result).ifSuccess(template -> {
-            int largest = template.item().components().getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
-            result.addProperty(RecipeFacts.COUNT, Math.min(template.count(), largest));
-        });
+        PossibleCount.limit(data.getAsJsonObject(RecipeFacts.RESULT), ops);
         return data;
     }
 }

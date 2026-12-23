@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), and what mobs want in [DNA for minds](dna-minds.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), what mobs want in [DNA for minds](dna-minds.md), and what traders offer in [DNA for trades](dna-trades.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 
@@ -45,7 +45,7 @@ An item's version is stored in the `backrooms:version` component as text, such a
 | Where an item comes from | Version |
 |---|---|
 | Loot rolled in layer 3: block drops, chests, fishing | `1-3` |
-| Dropped or given by a creature | [The creature's](dna-creatures.md#versions) |
+| Dropped, given or sold by a creature | [The creature's](dna-creatures.md#versions) |
 | Carried in from somewhere else | Unchanged |
 | Crafted, smelted or cut from `1-3` ingredients | `1-3`, see [DNA for recipes](dna-recipes.md) |
 | A chest in the Overworld, copied by layer 3 | `1-3` |

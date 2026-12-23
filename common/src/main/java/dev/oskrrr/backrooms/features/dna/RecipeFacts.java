@@ -23,7 +23,7 @@ import java.util.function.BiFunction;
 final class RecipeFacts {
     static final String RESULT_GENE = "recipe.result";
     static final String RESULT = "result";
-    static final String COUNT = "count";
+    static final String COUNT = PossibleCount.COUNT;
     static final int MAX_CRAFTING_INGREDIENTS = 5;
 
     private static final String COOKING_TIME = "cookingtime";

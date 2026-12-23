@@ -8,6 +8,7 @@ import com.google.common.cache.LoadingCache;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
@@ -54,6 +55,7 @@ public final class LevelDna {
             .build(CacheLoader.from(this::mutatedCreatures));
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
+    private @Nullable TradeVersions trades;
 
     private LevelDna(int layer, long seed) {
         this.layer = layer;
@@ -132,6 +134,13 @@ public final class LevelDna {
 
     public LayerItems items() {
         return items.get();
+    }
+
+    TradeVersions trades(HolderLookup.Provider registries) {
+        if (trades == null) {
+            trades = new TradeVersions(registries, seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        }
+        return trades;
     }
 
     public void keepNotesIn(BlockNotes savedNotes) {
