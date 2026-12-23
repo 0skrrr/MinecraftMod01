@@ -26,16 +26,17 @@ Milk and stew have the version of the creature, also from cows, goats and mooshr
 
 ## Genes
 
-Each creature has an action and a strength for being used, which work like the [genes of blocks](dna-behaviour.md#genes): each is removed with a 1% chance per layer, and half of the removed actions become nothing. All creatures start with "as usual".
+Each creature has an action and a strength for being used, which work like the [genes of blocks](dna-behaviour.md#genes): each is removed with a 1% chance per layer and then guessed from similar creatures. All creatures start with "as usual". A cow that lost it gets it back when it is mistaken for a creature that is used through the same code.
 
-In a test world with 90 kinds of creatures, this many changed:
+Of 90 kinds of creatures, this many changed, on average over 5 test worlds:
 
 | Layer | Do nothing when used | Do something new |
 |---|---|---|
 | 1 | 0 | 0 |
-| 10 | 4 | 4 |
-| 100 | 27 | 27 |
-| 300 | 35 | 52 |
+| 10 | 1 | 1 |
+| 30 | 4 | 3 |
+| 100 | 18 | 17 |
+| 300 | 37 | 39 |
 
 ## How it is built
 

@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.behaviours.BehaviourLibrary;
+import dev.oskrrr.backrooms.features.behaviours.OwnCode;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import dev.oskrrr.backrooms.features.behaviours.VanillaBehaviours;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +30,7 @@ record BehaviourGenes(Trigger trigger, ActionGenes<Block> genes) {
                 "block." + trigger.name().toLowerCase(Locale.ROOT),
                 BehaviourLibrary.actionsFor(trigger),
                 block -> VanillaBehaviours.of(block, trigger),
+                block -> OwnCode.of(block, trigger).map(Gene::codeOf).orElse((double) Gene.NOTHING),
                 block -> BuiltInRegistries.BLOCK.getKey(block).toString()));
     }
 
@@ -37,7 +39,7 @@ record BehaviourGenes(Trigger trigger, ActionGenes<Block> genes) {
                 .filter(entry -> canChangeBehaviour(entry.getValue()))
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
         List<Gene<Block>> genes = ALL.stream().flatMap(pair -> Stream.of(pair.genes().action(), pair.genes().strength())).toList();
-        return new Species<>(genes, blocks);
+        return new Species<>(genes, blocks, BlockGenes::traits);
     }
 
     private static boolean canChangeBehaviour(Block block) {

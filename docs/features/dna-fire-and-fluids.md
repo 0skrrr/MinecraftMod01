@@ -26,7 +26,7 @@ Vanilla fire, soul fire, water and lava change. Fluids from other mods don't.
 
 **Blocks they can leave behind:** sand, gravel, clay, mud, snow, moss, tuff, calcite, dripstone, smooth basalt and prismarine. None of them are valuable, none of them burn, and all of them stop a fluid.
 
-Each gene is removed with a 1% chance per layer. The gap is always filled with something invented within the limits. Numbers aren't borrowed as with blocks, because with two fires and two fluids water would soon be a copy of lava. As for blocks, half of the removed actions, fuels and leftovers become nothing.
+Each gene is removed with a 1% chance per layer. The gap is [guessed](dna.md#guessing), but there is little to compare with: fire only has soul fire, and water only has lava. So water that lost its speed is mistaken for lava and turns slow. Later layers [imagine](dna.md#imagining) more and more, so water and lava don't become copies of each other. In layer 100 they have about half of their genes in common, and in layer 300 a little less. What fire burns and leaves behind has nothing to compare with at all and is always imagined.
 
 A few things follow from this:
 

@@ -36,7 +36,7 @@ public record Behaviour(Action action, double strength) {
 
     public float fallDamageFactor() {
         return switch (action) {
-            case NOTHING, BOUNCE -> 0.0F;
+            case BOUNCE -> 0.0F;
             case SCALE_FALL_DAMAGE -> (float) setting();
             default -> 1.0F;
         };

@@ -27,7 +27,9 @@ A result is never larger than its version's stack size. If layer 5 planks don't 
 | Ingredient | Each kind of furnace, campfires | An ingredient of the same station |
 | Template, base, addition | Smithing | The same slot of another smithing recipe |
 
-A removed gene is always filled again. So a recipe "vanishes" when its result or an ingredient is replaced: the old combination makes something else or nothing.
+A removed gene is always filled again, by [guessing](dna.md#guessing) from the most similar recipes. A cherry door that lost its result makes cherry signs, and coal ore that is no longer known to smelt into coal is mistaken for deepslate coal ore. Results are rarely guessed right, because hardly two recipes make the same thing. In layer 1, 34 of 1,497 recipes are different, in layer 30 about half of them and in layer 300 nearly all.
+
+So a recipe "vanishes" when its result or an ingredient is replaced: the old combination makes something else or nothing.
 
 - **Equal ingredients change together.** All the planks in a door are one gene. A recipe's sixth and later different ingredients never change.
 - **Ingredients stay at their station.** Clients only let known items into campfires and smithing tables, so a borrowed ingredient from elsewhere could never be put in.

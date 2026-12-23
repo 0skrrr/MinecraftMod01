@@ -22,7 +22,7 @@ final class RecipeGenes {
         this.choices = readChoices(recipes);
         List<Gene<RecipeFacts>> genes = new ArrayList<>(List.of(COUNT, COOKING_TIME));
         choices.values().forEach(choice -> genes.add(choice.gene()));
-        this.species = new Species<>(genes, recipes.stream().collect(Collectors.toMap(RecipeFacts::id, recipe -> recipe)));
+        this.species = new Species<>(genes, recipes.stream().collect(Collectors.toMap(RecipeFacts::id, recipe -> recipe)), RecipeFacts::traits);
     }
 
     Species<RecipeFacts> species() {

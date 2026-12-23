@@ -4,7 +4,7 @@ Every layer changes what its mobs want and how they find their way. Versions and
 
 ## Drives
 
-A drive is a reason to do something. Each one is a gene with a 1% chance per layer to be lost. Half of the lost drives leave nothing behind. The other half are replaced by an [urge](#urges).
+A drive is a reason to do something. Each one is a gene with a 1% chance per layer to be lost. A lost drive is [guessed](dna.md#guessing) from the most similar creatures. If they still have it, it comes back. If one of them has an [urge](#urges) in its place, the creature gets that urge. A layer that no longer recognises the creature leaves nothing behind in half of the cases, and otherwise a random urge.
 
 | Drive | What goes when it is lost |
 |---|---|
@@ -19,6 +19,8 @@ A drive is a reason to do something. Each one is a gene with a 1% chance per lay
 | Curiosity | Looking at players and looking around |
 
 Swimming up, sitting when told to, a creeper's fuse and the attack itself belong to no drive and always stay.
+
+**A drive can come back as something else.** Monsters and peaceful mobs mean different things by some drives, so each drive has a closest urge. A pig that is mistaken for a zombie doesn't get the zombie's own way of hunting, but the urge to hunt players.
 
 Every creature has all nine genes, also for drives it never had. A zombie that loses its love shows nothing, but the urge that replaces it does.
 
@@ -50,9 +52,9 @@ An urge has the rank of the drive it replaces: one in place of fear interrupts n
 | Extra drop | How far it dares to drop: from never to 16 blocks. Usually 3 |
 | Climbing | How high it steps up without jumping: 0 to 2.5 blocks |
 
-Extra drop and climbing are invented within these limits. The others are attitudes:
+Lost ones are guessed from similar creatures too. All but extra drop and climbing are attitudes:
 
-- **Lost** (half of the changes): it no longer notices. It plans its way straight through walls, lava or fire and walks into them. A creature that lost doors also can't open them any more, which is the villager that has lost its idea of doors.
+- **Lost:** it no longer notices. It plans its way straight through walls, lava or fire and walks into them. A creature that lost doors also can't open them any more, which is the villager that has lost its idea of doors.
 - **Avoids:** it goes there only when every other way is much longer.
 - **Refuses:** it never goes there. For doors, that includes open ones.
 - **Opens:** only for doors. It opens and closes wooden doors like a villager.

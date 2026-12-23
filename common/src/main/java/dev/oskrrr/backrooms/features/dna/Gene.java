@@ -4,28 +4,42 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
-public record Gene<T>(String name, double min, double max, Scale scale, boolean isBorrowed, ToDoubleFunction<T> vanilla) {
+public record Gene<T>(
+        String name, double min, double max, Scale scale, boolean isBorrowed, ToDoubleFunction<T> vanilla, ToDoubleFunction<T> meaning) {
     public static final double ABSENT = Double.NaN;
 
     static final int AS_USUAL = 0;
     static final int NOTHING = 1;
+    static final double SHARED_CODE = -1.0;
 
     private static final double CHANCE_OF_NOTHING = 0.5;
 
     static <T> Gene<T> whole(String name, int min, int max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.WHOLE, true, vanilla);
+        return new Gene<>(name, min, max, Scale.WHOLE, true, vanilla, vanilla);
     }
 
     static <T> Gene<T> decimal(String name, double min, double max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.DECIMAL, true, vanilla);
+        return new Gene<>(name, min, max, Scale.DECIMAL, true, vanilla, vanilla);
     }
 
     static <T> Gene<T> choice(String name, int options, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, 0, options - 1, Scale.CHOICE, true, vanilla);
+        return new Gene<>(name, 0, options - 1, Scale.CHOICE, true, vanilla, vanilla);
     }
 
     static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, false, vanilla);
+        return fromLibrary(name, pieces, vanilla, _ -> SHARED_CODE);
+    }
+
+    static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla, ToDoubleFunction<T> usualMeaning) {
+        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, false, vanilla, usualMeaning);
+    }
+
+    static double valueOfPiece(int index) {
+        return index < 0 ? ABSENT : NOTHING + 1 + index;
+    }
+
+    static double codeOf(String owner) {
+        return SHARED_CODE - 1.0 - (DnaRandom.hash(owner) >>> Integer.SIZE);
     }
 
     static <P> Optional<P> pieceOf(List<P> library, double value) {
@@ -33,7 +47,11 @@ public record Gene<T>(String name, double min, double max, Scale scale, boolean 
     }
 
     Gene<T> neverBorrowed() {
-        return new Gene<>(name, min, max, scale, false, vanilla);
+        return new Gene<>(name, min, max, scale, false, vanilla, meaning);
+    }
+
+    Gene<T> usuallyMeaning(ToDoubleFunction<T> usualMeaning) {
+        return new Gene<>(name, min, max, scale, isBorrowed, vanilla, usualMeaning);
     }
 
     double readVanilla(T thing) {

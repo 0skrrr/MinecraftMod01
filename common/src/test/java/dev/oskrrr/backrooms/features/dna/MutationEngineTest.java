@@ -115,6 +115,37 @@ class MutationEngineTest {
         assertTrue(size >= SIZE.min() && size <= SIZE.max() && size == Math.rint(size));
     }
 
+    private static MutationEngine<Thing> engineOfWoods(long seed) {
+        Map<String, Thing> woods = new HashMap<>();
+        for (String wood : List.of("oak", "birch", "spruce", "jungle", "acacia")) {
+            woods.put("game:" + wood + "_planks", new Thing(20, 0.2));
+            woods.put("game:" + wood + "_log", new Thing(70, 0.7));
+        }
+        return new MutationEngine<>(new Species<>(List.of(SIZE, WEIGHT), woods), seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+    }
+
+    private static double shareOfRightPlanks(int layer) {
+        return IntStream.range(0, 200).mapToDouble(seed -> {
+            MutationEngine<Thing> engine = engineOfWoods(seed);
+            Dna<Thing> dna = engine.dnaOf(Version.ordinary(layer));
+            return engine.species().things().stream().filter(thing -> dna.valueOf(thing, SIZE) == thing.size()).count() / 10.0;
+        }).average().orElseThrow();
+    }
+
+    @Test
+    void lostValuesAreGuessedFromTheThingsMostAlike() {
+        assertEquals(1.0, shareOfRightPlanks(1), 0.002);
+        assertTrue(shareOfRightPlanks(10) > 0.98);
+    }
+
+    @Test
+    void guessesGetWorseWhileThingsAreForgotten() {
+        double hundred = shareOfRightPlanks(100);
+        double threeHundred = shareOfRightPlanks(300);
+        assertTrue(hundred < 0.95 && hundred > threeHundred, hundred + " and " + threeHundred);
+        assertTrue(threeHundred < 0.7, "layer 300 has " + threeHundred);
+    }
+
     @Test
     void layersBelowTheLimitStopMutating() {
         MutationEngine<Thing> engine = engine(things, SEED);

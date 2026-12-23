@@ -9,9 +9,8 @@ final class MutationEngine<T> {
     static final double DEFAULT_MUTATION_CHANCE = 0.01;
     static final int DEEPEST_MUTATING_LAYER = 10_000;
 
-    private static final int LOOKS_PER_GAP = 8;
-    private static final double SMALLEST_DISTANCE = 0.05;
     private static final int REMEMBERED_VERSIONS = 32;
+    private static final long FORGETTING = DnaRandom.hash("forgetting");
 
     private final Species<T> species;
     private final long seed;
@@ -24,21 +23,25 @@ final class MutationEngine<T> {
         this.mutationChance = mutationChance;
     }
 
+    Species<T> species() {
+        return species;
+    }
+
     Dna<T> dnaOf(Version version) {
         try {
-            return remembered.get(version, () -> new Dna<>(species, mutate(version)));
+            return remembered.get(version, () -> new Dna<>(species, mutate(version).values()));
         } catch (ExecutionException exception) {
             throw new IllegalStateException(exception);
         }
     }
 
-    private double[] mutate(Version version) {
-        double[] own = species.vanilla();
+    private Generation mutate(Version version) {
+        Generation own = vanilla();
         for (Version.Run run : version.runs()) {
             int last = Math.min(run.last(), DEEPEST_MUTATING_LAYER);
-            double[] ordinary = run.first() > last ? own : ordinaryIn(run.first() - 1);
+            Generation ordinary = run.first() > last ? own : ordinaryIn(run.first() - 1);
             for (int layer = run.first(); layer <= last; layer++) {
-                double[] mutated = mutate(own, ordinary, layer);
+                Generation mutated = mutate(own, ordinary, layer);
                 ordinary = own == ordinary ? mutated : mutate(ordinary, ordinary, layer);
                 own = mutated;
             }
@@ -46,70 +49,46 @@ final class MutationEngine<T> {
         return own;
     }
 
-    private double[] ordinaryIn(int deepest) {
-        double[] values = species.vanilla();
-        for (int layer = 1; layer <= deepest; layer++) {
-            values = mutate(values, values, layer);
-        }
-        return values;
+    private Generation vanilla() {
+        return new Generation(species.vanilla(), species.clues().remembered());
     }
 
-    private double[] mutate(double[] values, double[] ordinary, int layer) {
+    private Generation ordinaryIn(int deepest) {
+        Generation generation = vanilla();
+        for (int layer = 1; layer <= deepest; layer++) {
+            generation = mutate(generation, generation, layer);
+        }
+        return generation;
+    }
+
+    private Generation mutate(Generation above, Generation ordinary, int layer) {
         long layerSeed = DnaRandom.combine(seed, layer);
-        double[] mutated = values.clone();
-        for (int slot = 0; slot < values.length; slot++) {
-            if (!Double.isNaN(values[slot]) && isPruned(layerSeed, slot)) {
-                mutated[slot] = fill(values, ordinary, layerSeed, slot);
+        long[] memory = forget(above.memory(), layerSeed);
+        long[] ordinaryMemory = above == ordinary ? memory : forget(ordinary.memory(), layerSeed);
+        Guesser<T> guesser = new Guesser<>(
+                species, above.values(), memory, ordinary.values(), ordinaryMemory, slot -> isPruned(layerSeed, slot));
+        double[] mutated = above.values().clone();
+        for (int slot = 0; slot < mutated.length; slot++) {
+            if (!Double.isNaN(mutated[slot]) && isPruned(layerSeed, slot)) {
+                mutated[slot] = guesser.fill(slot, new DnaRandom(DnaRandom.combine(species.slotHash(slot), layerSeed)));
             }
         }
-        return mutated;
+        return new Generation(mutated, memory);
+    }
+
+    private long[] forget(long[] memory, long layerSeed) {
+        long[] left = new long[memory.length];
+        for (int thing = 0; thing < memory.length; thing++) {
+            long thingSeed = DnaRandom.combine(DnaRandom.combine(layerSeed, species.thingHash(thing)), FORGETTING);
+            left[thing] = species.clues().afterForgetting(thing, memory[thing], thingSeed, mutationChance);
+        }
+        return left;
     }
 
     private boolean isPruned(long layerSeed, int slot) {
         return DnaRandom.toUnit(DnaRandom.combine(layerSeed, species.slotHash(slot))) < mutationChance;
     }
 
-    private double fill(double[] values, double[] ordinary, long layerSeed, int slot) {
-        int geneCount = species.genes().size();
-        int gene = slot % geneCount;
-        int thing = slot / geneCount;
-        int[] carriers = species.carriersOf(gene);
-        DnaRandom random = new DnaRandom(DnaRandom.combine(species.slotHash(slot), layerSeed));
-        double totalWeight = 0.0;
-        double chosen = species.genes().get(gene).invent(random.nextUnit());
-        if (!species.genes().get(gene).isBorrowed()) {
-            return chosen;
-        }
-        for (int look = 0; look < LOOKS_PER_GAP; look++) {
-            int other = carriers[random.nextIndex(carriers.length)];
-            int otherSlot = species.slot(other, gene);
-            if (isPruned(layerSeed, otherSlot)) {
-                continue;
-            }
-            double weight = 1.0 / (SMALLEST_DISTANCE + distance(values, thing, ordinary, other, layerSeed));
-            totalWeight += weight;
-            if (random.nextUnit() * totalWeight < weight) {
-                chosen = ordinary[otherSlot];
-            }
-        }
-        return chosen;
-    }
-
-    private double distance(double[] values, int thing, double[] ordinary, int other, long layerSeed) {
-        double total = 0.0;
-        int compared = 0;
-        for (int gene = 0; gene < species.genes().size(); gene++) {
-            int slot = species.slot(thing, gene);
-            int otherSlot = species.slot(other, gene);
-            if (isLeft(values, slot, layerSeed) && isLeft(ordinary, otherSlot, layerSeed)) {
-                total += species.genes().get(gene).distance(values[slot], ordinary[otherSlot]);
-                compared++;
-            }
-        }
-        return compared == 0 ? 1.0 : total / compared;
-    }
-
-    private boolean isLeft(double[] values, int slot, long layerSeed) {
-        return !Double.isNaN(values[slot]) && !isPruned(layerSeed, slot);
+    private record Generation(double[] values, long[] memory) {
     }
 }

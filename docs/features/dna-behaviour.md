@@ -48,15 +48,16 @@ Rules that keep it safe:
 Each block has two genes per trigger: the action, and a strength from 0 to 1 that picks a point between the action's limits.
 
 1. **Prune.** Each gene is removed with a 1% chance per layer.
-2. **Fill.** A removed action becomes nothing at all in half of the cases, and otherwise a random action from the library. A removed strength is borrowed from another block, like any other number.
+2. **Fill.** A removed gene is [guessed](dna.md#guessing) from the most similar blocks. Stairs that lost what happens when you step on them ask other stairs, and those say: nothing special. A layer that no longer recognises the block [imagines](dna.md#imagining) an action: nothing at all in half of the cases, otherwise a random one.
 
-So about 1% of blocks change per trigger in layer 1, and half of those only fall silent. In layer 100 it is 63%. In a test world, none of the floor in four chunks of layer 1 did anything, 1% did in layer 10, and 6% in layer 100.
+So behaviour starts to go wrong slowly. Almost no block changes in layer 1, about 4% per trigger in layer 30, 30% in layer 100 and more than 75% in layer 300.
 
 - **Vanilla blocks start with what they really do** where the library has it: magma, slime, beds, hay, honey, cactus, cobwebs, wither roses, and the blocks whose menus are in the library. A changed strength makes magma hurt more.
 - **Everything else starts with "as usual",** which runs the game's own code. It can be lost or replaced but not tuned. A chest can stop opening, or open a crafting table instead.
+- **Blocks with the same code are guessed right.** A birch door that is mistaken for an oak door still works as a door. A chest that is mistaken for a barrel gets nothing from it, because it can't run the barrel's code, so the next most similar block is asked.
 - **A gene that never mutated runs the game's own code,** so unchanged blocks behave exactly like vanilla.
 - **Sleeping strengths:** a block without an action still has a strength, spread evenly between blocks. It has no effect until the block gets an action.
-- **Losing "land" removes fall damage,** because taking it is what landing does. An action that isn't about falling keeps the normal fall damage.
+- **Losing "land" leaves normal fall damage.** Only a scaled fall or a bounce changes it.
 - **Never changed:** unbreakable blocks such as portals and command blocks.
 
 A block follows its own version, so a layer 300 block in the Overworld still behaves like in layer 300.
@@ -71,6 +72,7 @@ A block follows its own version, so a layer 300 block in the Overworld still beh
 | `BehaviourLibrary` | The actions each trigger can get |
 | `VanillaBehaviours` | What vanilla blocks do, in terms of the library |
 | `BorrowedMenus` | Menus that work at any block. The vanilla ones close unless they stand at their own block |
+| `OwnCode` | Finds out which class of the game holds the code a block runs, to tell whether two blocks do the same |
 | `ActionGenes` | The pair of genes for an action and its strength, for blocks, fire, fluids and creatures |
 | `BehaviourGenes` | These genes for every trigger of a block |
 | `LayerBehaviours` | The changed behaviours of one version's blocks |
@@ -81,7 +83,7 @@ Behaviours have their own `Species` and engine, separate from the numbers. Addin
 
 A player's own computer decides how they move, so launching, slowing, speeding up and bouncing run on both sides. Both compute the same DNA, so no packet is needed. Everything else runs only on the server.
 
-A lookup takes about 20 to 60 ns. The behaviours of layer 300 took 80 to 190 ms to compute, once, the first time they were needed.
+A lookup takes about 20 to 60 ns. The behaviours of layer 300 took up to 190 ms to compute, once, the first time they were needed.
 
 To add an action, add it to `Action` and to the lists in `BehaviourLibrary`. This changes which actions existing layers get.
 

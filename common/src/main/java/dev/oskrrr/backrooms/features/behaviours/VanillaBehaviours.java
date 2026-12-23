@@ -43,6 +43,26 @@ public final class VanillaBehaviours {
             EntityType.WITHER, Behaviour.withSetting(Action.WITHER, 10.0),
             EntityType.SHULKER, Behaviour.withSetting(Action.LEVITATION, 10.0));
 
+    private static final Map<EntityType<?>, Action> TOUCH_OF_A_CREATURE = Map.of(
+            EntityType.SLIME, Action.HURT,
+            EntityType.MAGMA_CUBE, Action.HURT,
+            EntityType.PUFFERFISH, Action.POISON);
+    private static final Map<EntityType<?>, Action> USE_OF_A_CREATURE = Map.ofEntries(
+            Map.entry(EntityType.COW, Action.GIVE_MILK),
+            Map.entry(EntityType.MOOSHROOM, Action.GIVE_MILK),
+            Map.entry(EntityType.GOAT, Action.GIVE_MILK),
+            Map.entry(EntityType.HORSE, Action.CARRY),
+            Map.entry(EntityType.DONKEY, Action.CARRY),
+            Map.entry(EntityType.MULE, Action.CARRY),
+            Map.entry(EntityType.SKELETON_HORSE, Action.CARRY),
+            Map.entry(EntityType.ZOMBIE_HORSE, Action.CARRY),
+            Map.entry(EntityType.CAMEL, Action.CARRY),
+            Map.entry(EntityType.LLAMA, Action.CARRY),
+            Map.entry(EntityType.TRADER_LLAMA, Action.CARRY),
+            Map.entry(EntityType.PIG, Action.CARRY),
+            Map.entry(EntityType.STRIDER, Action.CARRY),
+            Map.entry(EntityType.HAPPY_GHAST, Action.CARRY));
+
     private VanillaBehaviours() {
     }
 
@@ -57,5 +77,13 @@ public final class VanillaBehaviours {
 
     public static Optional<Behaviour> ofHit(EntityType<?> creature) {
         return Optional.ofNullable(HIT.get(creature));
+    }
+
+    public static Action meaningOfTouch(EntityType<?> creature) {
+        return TOUCH_OF_A_CREATURE.getOrDefault(creature, Action.NOTHING);
+    }
+
+    public static Action meaningOfUse(EntityType<?> creature) {
+        return USE_OF_A_CREATURE.getOrDefault(creature, Action.NOTHING);
     }
 }

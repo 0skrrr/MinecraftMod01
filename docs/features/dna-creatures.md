@@ -6,29 +6,30 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 
 ## Genes
 
-| Gene | Changes | Limits | Filled by |
-|---|---|---|---|
-| Size | Model and hitbox | Half to double | Inventing |
-| Speed | Walking and flying speed | Half to double | Inventing |
-| Health | Maximum health | 1 to 100 | Borrowing |
-| Strength | Damage of its attack | 1 to 20 | Borrowing |
-| Sight | How far it notices and follows | 8 to 64 blocks | Borrowing |
-| Steadiness | How hard it is to push | 0 to 1 | Borrowing |
-| Voice | Which creature it sounds like | Any creature with a full voice, or silence | Library |
-| Pitch | How high its voice is | Half to double | Inventing |
-| Drops | What it leaves when it dies | Any creature's loot table, or nothing | Library |
+| Gene | Changes | Limits |
+|---|---|---|
+| Size | Model and hitbox | Half to double |
+| Speed | Walking and flying speed | Half to double |
+| Health | Maximum health | 1 to 100 |
+| Strength | Damage of its attack | 1 to 20 |
+| Sight | How far it notices and follows | 8 to 64 blocks |
+| Steadiness | How hard it is to push | 0 to 1 |
+| Voice | Which creature it sounds like | Any creature with a full voice, or silence |
+| Pitch | How high its voice is | Half to double |
+| Drops | What it leaves when it dies | Any creature's loot table, or nothing |
 
-Each gene is removed with a 1% chance per layer.
+Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar creatures. A donkey that lost its size is measured by a horse or a mule.
 
-- **Borrowing** takes the value of another creature, like [other numbers](dna.md#how-a-layer-mutates). A value outside the limits never changes and is never borrowed, so wardens and withers keep their health and nobody gets it from them.
-- **Inventing** picks a value within the limits. Every creature starts with the same size, so there is nothing to borrow.
-- **Library** means that half of the lost voices and drops become nothing at all, as with [actions](dna-behaviour.md#genes).
+- **Real sizes and speeds are compared,** such as 1.4 blocks for a cow. The result stays within half to double of the creature's own.
+- **A value outside the limits never changes and is never taken over,** so wardens and withers keep their health and nobody gets it from them.
+- **Voices and drops are nearly always wrong,** because hardly two creatures share them. A cow that lost its voice sounds like the animal most similar to a cow.
+- **A creature that isn't recognised any more** gets an [imagined](dna.md#imagining) value. Half of its lost voices and drops become nothing at all.
 
 A few things follow from this:
 
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
 - **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
-- **A loot table keeps its own conditions,** so some borrowed tables give nothing. A table that a data pack or command gave to one creature is left alone.
+- **A loot table keeps its own conditions,** so some tables give nothing to another creature. A table that a data pack or command gave to one creature is left alone.
 - **What shearing gives** doesn't change yet.
 
 ## Versions

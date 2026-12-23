@@ -27,7 +27,7 @@ final class ItemGenes {
         Map<String, Item> items = BuiltInRegistries.ITEM.entrySet().stream()
                 .filter(entry -> entry.getValue() != Items.AIR)
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
-        return new Species<>(ALL, items);
+        return new Species<>(ALL, items, item -> List.of(item.getClass().getName()));
     }
 
     private static double maxStackSize(Item item) {

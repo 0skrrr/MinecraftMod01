@@ -37,6 +37,7 @@ class LayerCreaturesTest {
     private static final double EXACT = 1.0E-6;
     private static final double ALWAYS = 1.0;
     private static final float PITCH = 1.0F;
+    private static final double COW_HEIGHT = EntityType.COW.getHeight();
 
     @BeforeAll
     static void startMinecraft() {
@@ -89,11 +90,31 @@ class LayerCreaturesTest {
 
     @Test
     void sizeAndSpeedDoubleOrHalve() {
-        assertEquals(2.0, valueWith(with(EntityType.COW, CreatureGenes.SIZE.gene(), 1.0), EntityType.COW, Attributes.SCALE), EXACT);
-        assertEquals(0.5, valueWith(with(EntityType.COW, CreatureGenes.SIZE.gene(), -1.0), EntityType.COW, Attributes.SCALE), EXACT);
-        CreatureRules fastBee = with(EntityType.BEE, CreatureGenes.SPEED.gene(), 1.0);
+        assertEquals(2.0, valueWith(with(EntityType.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT * 2.0), EntityType.COW, Attributes.SCALE), EXACT);
+        assertEquals(0.5, valueWith(with(EntityType.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT / 9.0), EntityType.COW, Attributes.SCALE), EXACT);
+        CreatureRules fastBee = with(EntityType.BEE, CreatureGenes.SPEED.gene(), 0.6);
         assertEquals(0.6, valueWith(fastBee, EntityType.BEE, Attributes.MOVEMENT_SPEED), EXACT);
         assertEquals(1.2, valueWith(fastBee, EntityType.BEE, Attributes.FLYING_SPEED), EXACT);
+    }
+
+    private static double takenOver(Gene<EntityType<?>> gene, EntityType<?> lost, EntityType<?> mostAlike) {
+        Species<EntityType<?>> species = CreatureGenes.vanilla().species();
+        int slot = species.slot(species.indexOf(lost), species.indexOf(gene));
+        int source = species.slot(species.indexOf(mostAlike), species.indexOf(gene));
+        return species.takenOverBy(slot, species.understood(source, species.vanilla()[source]));
+    }
+
+    @Test
+    void creaturesAreMistakenForEachOther() {
+        CreatureGenes genes = CreatureGenes.vanilla();
+        assertEquals(voiceOf(EntityType.SHEEP), takenOver(genes.voice(), EntityType.COW, EntityType.SHEEP));
+        Gene<EntityType<?>> hunt = MindGenes.DRIVES.get(Drive.HUNT);
+        assertEquals(Gene.NOTHING, takenOver(hunt, EntityType.ZOMBIE, EntityType.COW));
+        assertEquals(Gene.valueOfPiece(Urge.HUNT_PLAYERS.ordinal()), takenOver(hunt, EntityType.COW, EntityType.ZOMBIE));
+        assertEquals(Gene.AS_USUAL, takenOver(hunt, EntityType.COW, EntityType.SHEEP));
+        Gene<EntityType<?>> use = ContactGenes.USE.action();
+        assertEquals(Gene.AS_USUAL, takenOver(use, EntityType.COW, EntityType.MOOSHROOM));
+        assertEquals(Gene.NOTHING, takenOver(use, EntityType.COW, EntityType.ZOMBIE));
     }
 
     @Test
