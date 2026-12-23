@@ -1,6 +1,6 @@
 # DNA for contact
 
-Every layer changes what its creatures do to others when they hit or touch them. Versions and the way a layer mutates are described in [DNA and versions](dna.md), the library of actions in [DNA for behaviour](dna-behaviour.md), and the bodies of creatures in [DNA for creatures](dna-creatures.md). The reasons for this part are in [decision 0013](../decisions/0013-contact-uses-the-shared-library.md).
+Every layer changes what its creatures do to others when they hit or touch them. Versions and the way a layer mutates are described in [DNA and versions](dna.md), the library of actions in [DNA for behaviour](dna-behaviour.md), the bodies of creatures in [DNA for creatures](dna-creatures.md), and what they do when you use them in [DNA for using creatures](dna-use.md). The reasons for this part are in [decision 0013](../decisions/0013-contact-uses-the-shared-library.md).
 
 ## Triggers
 
@@ -59,7 +59,7 @@ In a test world with 90 kinds of creatures, this many did something new or diffe
 
 **All hits pass one place,** the method in which a living thing takes damage. The damage says who caused it, so arrows and explosions need no code of their own.
 
-**Only the server knows the version of a creature.** A player's own computer decides how they move, so launching, throwing and pulling are sent to it like normal knockback. For blocks both sides compute the same instead.
+**Only the server decides about contact.** A player's own computer decides how they move, so launching, throwing and pulling are sent to it like normal knockback. For blocks both sides compute the same instead.
 
 **Nothing runs while no player is near,** except for hits. A player asks once per tick for each creature within a block, as the game already did.
 
@@ -68,4 +68,3 @@ In a test world with 90 kinds of creatures, this many did something new or diffe
 - Creatures don't affect each other by touch. A slime that became harmless for players still hurts iron golems, and a pufferfish still stings other mobs.
 - Effects of an arrow itself, such as the slowness of a stray, stay. They belong to the arrow.
 - How iron golems, hoglins, goats and ravagers throw their victims stays.
-- What happens when you use a creature, such as milking a cow, doesn't change yet.

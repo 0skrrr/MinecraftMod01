@@ -1,6 +1,8 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public record Behaviour(Action action, double strength) {
@@ -21,6 +23,15 @@ public record Behaviour(Action action, double strength) {
 
     public void run(Encounter encounter) {
         action.run(encounter, setting());
+    }
+
+    public boolean answers(LivingEntity creature, Player player) {
+        return switch (action) {
+            case NOTHING -> false;
+            case GIVE_MILK -> CreatureActions.isHoldingBucket(player);
+            case CARRY -> CreatureActions.canCarry(creature, player);
+            default -> true;
+        };
     }
 
     public float fallDamageFactor() {

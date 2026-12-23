@@ -13,7 +13,10 @@ final class ContactGenes {
             "creature.hit", BehaviourLibrary.actionsOfAHit(), VanillaBehaviours::ofHit, ContactGenes::idOf);
     static final ActionGenes<EntityType<?>> TOUCH = ActionGenes.of(
             "creature.touch", BehaviourLibrary.actionsOfContact(), _ -> Optional.empty(), ContactGenes::idOf);
-    static final List<Gene<EntityType<?>>> ALL = List.of(HIT.action(), HIT.strength(), TOUCH.action(), TOUCH.strength());
+    static final ActionGenes<EntityType<?>> USE = ActionGenes.of(
+            "creature.use", BehaviourLibrary.actionsOfUsingACreature(), _ -> Optional.empty(), ContactGenes::idOf);
+    static final List<Gene<EntityType<?>>> ALL = List.of(
+            HIT.action(), HIT.strength(), TOUCH.action(), TOUCH.strength(), USE.action(), USE.strength());
 
     private ContactGenes() {
     }

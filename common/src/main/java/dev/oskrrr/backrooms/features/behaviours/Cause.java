@@ -3,8 +3,11 @@ package dev.oskrrr.backrooms.features.behaviours;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.function.UnaryOperator;
 
 public sealed interface Cause {
     boolean isPulseFor(LivingEntity affected);
@@ -39,7 +42,11 @@ public sealed interface Cause {
         }
     }
 
-    record OfCreature(LivingEntity creature) implements Cause {
+    record OfCreature(LivingEntity creature, UnaryOperator<ItemStack> markGoods) implements Cause {
+        public OfCreature(LivingEntity creature) {
+            this(creature, UnaryOperator.identity());
+        }
+
         @Override
         public boolean isPulseFor(LivingEntity affected) {
             return true;

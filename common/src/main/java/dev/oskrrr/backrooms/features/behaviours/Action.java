@@ -37,6 +37,9 @@ public enum Action {
     DRAIN(Pace.PULSE, 1.0, 6.0, CreatureActions::drain),
     DISARM(Pace.PULSE, 0.1, 0.5, CreatureActions::disarm),
 
+    GIVE_MILK(Pace.PULSE, 0.0, 0.0, (encounter, _) -> CreatureActions.giveMilk(encounter)),
+    CARRY(Pace.PULSE, 0.0, 0.0, (encounter, _) -> CreatureActions.carry(encounter)),
+
     CRUMBLE(Pace.PULSE, 0.1, 1.0, BlockActions::crumble),
     ECHO(Pace.PULSE, 3.0, 12.0, BlockActions::echo),
 

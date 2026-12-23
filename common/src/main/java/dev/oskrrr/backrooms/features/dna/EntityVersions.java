@@ -40,6 +40,7 @@ public final class EntityVersions {
             CreatureRules after = LayerCreatures.rulesOf(creature);
             after.shapeBody(creature);
             CreatureBehaviours.changeMind(creature, after.mind());
+            CreatureSync.onChanged(creature);
         }
     }
 
