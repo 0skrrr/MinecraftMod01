@@ -70,7 +70,8 @@ class BehaviourTest {
 
     @Test
     void creatureLibrariesHaveNoDoubles() {
-        for (List<Action> actions : List.of(BehaviourLibrary.actionsOfAHit(), BehaviourLibrary.actionsOfContact())) {
+        for (List<Action> actions : List.of(
+                BehaviourLibrary.actionsOfAHit(), BehaviourLibrary.actionsOfContact(), BehaviourLibrary.actionsOfUsingACreature())) {
             assertEquals(actions.size(), new HashSet<>(actions).size());
             assertFalse(actions.contains(Action.NOTHING));
         }

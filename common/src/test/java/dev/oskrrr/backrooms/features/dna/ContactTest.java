@@ -70,6 +70,14 @@ class ContactTest {
         Contact zombie = with(EntityType.ZOMBIE, ContactGenes.HIT.action(), valueOf(BehaviourLibrary.actionsOfAHit(), Action.DISARM));
         assertEquals(Action.DISARM, zombie.hit().orElseThrow().action());
         assertTrue(zombie.touch().isEmpty());
+        Contact creeper = with(EntityType.CREEPER, ContactGenes.USE.action(), valueOf(BehaviourLibrary.actionsOfUsingACreature(), Action.GIVE_MILK));
+        assertEquals(Action.GIVE_MILK, creeper.use().orElseThrow().action());
+        assertTrue(creeper.hit().isEmpty());
+    }
+
+    @Test
+    void usingACreatureCanBeLost() {
+        assertEquals(Action.NOTHING, with(EntityType.COW, ContactGenes.USE.action(), Gene.NOTHING).use().orElseThrow().action());
     }
 
     @Test
@@ -84,19 +92,23 @@ class ContactTest {
     void strengthSleepsWithoutAnAction() {
         assertEquals(Contact.VANILLA, with(EntityType.COW, ContactGenes.HIT.strength(), STRONG));
         assertEquals(Contact.VANILLA, with(EntityType.SLIME, ContactGenes.TOUCH.strength(), STRONG));
+        assertEquals(Contact.VANILLA, with(EntityType.VILLAGER, ContactGenes.USE.strength(), STRONG));
     }
 
     @Test
     void everyActionIsReachable() {
         assertEquals(withNothing(BehaviourLibrary.actionsOfAHit()), found(Contact::hit));
         assertEquals(withNothing(BehaviourLibrary.actionsOfContact()), found(Contact::touch));
+        assertEquals(withNothing(BehaviourLibrary.actionsOfUsingACreature()), found(Contact::use));
     }
 
     @Test
-    void creaturesNeverActOnBlocksOrMenus() {
+    void onlyUsingACreatureOpensMenus() {
         Set<Action> actions = new HashSet<>(BehaviourLibrary.actionsOfAHit());
         actions.addAll(BehaviourLibrary.actionsOfContact());
         assertFalse(actions.contains(Action.CRUMBLE));
+        assertFalse(BehaviourLibrary.actionsOfUsingACreature().contains(Action.CRUMBLE));
+        assertTrue(BehaviourLibrary.actionsOfUsingACreature().contains(Action.OPEN_ANVIL));
         assertTrue(actions.stream().noneMatch(action -> action.name().startsWith("OPEN_")));
     }
 

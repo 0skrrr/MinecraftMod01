@@ -86,6 +86,9 @@ enum BorrowedMenus {
     }
 
     private static boolean isInReach(ContainerLevelAccess access, Player player) {
+        if (access instanceof CreatureAccess creature) {
+            return creature.isInReach(player, EXTRA_REACH);
+        }
         return access.evaluate(
                 (level, pos) -> !level.getBlockState(pos).isAir() && player.isWithinBlockInteractionRange(pos, EXTRA_REACH), true);
     }
