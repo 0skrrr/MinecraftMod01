@@ -65,7 +65,6 @@ Reading all trades takes about 100 ms, once per dimension with a mutated trader.
 ## Known limits
 
 - Traders that made their offers before this feature keep them.
-- What piglins give for gold, and the gifts of villagers and cats, don't change yet. They have the version of the creature.
 - A trader can want more of an item than fits in one stack of a layer's version. Items of another version can still pay.
 - A trade can want and give the same item.
 - Trades that other mods add in code instead of data don't change, but their goods get the version if they are added in the same place.
