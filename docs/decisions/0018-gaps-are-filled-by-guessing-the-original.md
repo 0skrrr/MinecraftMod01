@@ -26,7 +26,7 @@ A gap used to be filled with the value of a random thing that looked a bit simil
 ## Consequences
 
 - Shallow layers are much closer to vanilla. In layer 1, 90% of the lost hardness values come back exactly, where it was 15%. Layer 300 is about as strange as before.
-- Existing layers change, because versions are computed and not saved. Numbers written on items stay as they are until a layer changes them again.
+- Existing layers change, because versions are computed and not saved. Numbers that are already written on items stay as they are.
 - Losing what happens on landing now means normal fall damage. Before, it meant none.
 - Adding a gene now also needs a meaning if it holds "as usual". Without one, things count as doing the same.
 - Deep layers take about twice as long to compute as before, still once per version.

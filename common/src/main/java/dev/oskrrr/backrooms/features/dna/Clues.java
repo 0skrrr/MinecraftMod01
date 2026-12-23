@@ -88,7 +88,7 @@ final class Clues {
     int[] relativesOf(int thing, boolean[] candidates, int most) {
         boolean[] isRelated = new boolean[cluesOf.length];
         Arrays.stream(cluesOf[thing]).flatMap(clue -> Arrays.stream(thingsWith[clue])).forEach(other -> isRelated[other] = true);
-                double[] likeness = new double[cluesOf.length];
+        double[] likeness = new double[cluesOf.length];
         int[] related = IntStream.range(0, cluesOf.length)
                 .filter(other -> other != thing && candidates[other] && isRelated[other])
                 .peek(other -> likeness[other] = likeness(thing, everything[thing], other, everything[other]))
