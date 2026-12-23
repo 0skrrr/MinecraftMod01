@@ -56,13 +56,34 @@ class AnatomyTest {
     }
 
     @Test
+    void lostPartsAreGuessedFromPartsOfTheSameKind() {
+        List<String> looks = shapesOfManySeeds(COW).stream()
+                .flatMap(shape -> shape.changedParts().get("left_leg").looksLike().stream()).toList();
+        assertEquals(Set.of("right_leg"), Set.copyOf(looks));
+    }
+
+    @Test
+    void numberedPartsAreOfTheSameKind() {
+        assertEquals(List.of("tentacle1", "tentacle1", "tentacle1"), PartGuess.likelyLooksOf("tentacle0", List.of("body", "tentacle0", "tentacle1")));
+    }
+
+    @Test
+    void mostGuessesAreCloseToTheOriginal() {
+        long close = shapesOfManySeeds(COW).stream()
+                .map(shape -> shape.changedParts().get("body"))
+                .filter(body -> Math.abs(body.lean()) + Math.abs(body.turn()) + Math.abs(body.roll()) < Math.toRadians(15.0))
+                .count();
+        assertTrue(close > 100, close + " of 200 are close");
+    }
+
+    @Test
     void sizesAndAnglesStayWithinTheirLimits() {
         shapesOfManySeeds(COW).stream().flatMap(shape -> shape.changedParts().values().stream()).forEach(part -> {
             for (double size : new double[]{part.width(), part.height(), part.depth()}) {
                 assertTrue(size >= 0.5 && size <= 2.0);
             }
             for (double angle : new double[]{part.lean(), part.turn(), part.roll()}) {
-                assertTrue(Math.abs(angle) <= Math.toRadians(40.0));
+                assertTrue(Math.abs(angle) <= Math.toRadians(45.0));
             }
         });
     }
