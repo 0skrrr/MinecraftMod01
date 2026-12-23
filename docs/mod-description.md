@@ -90,7 +90,7 @@ Under your world there is another world, and under that one another, without end
 - The engine changes this data. It never rewrites or generates real code. See [decision 0002](decisions/0002-everything-as-data.md).
 - **Pruning:** random parts are removed, but the game must keep running. A function might no longer be called, a limit might disappear, part of the texture might be wiped, or a recipe might vanish.
 - The amount removed is set as a percentage. The default is **1% per layer**, and it can be changed in the settings.
-- **Filling:** the pruned version is handed to something that has never seen the original. It doesn't know what is missing, so it adds whatever it thinks fits, and that can be complete nonsense. It can invent new mechanics, blocks, items, recipes, effects and interactions, and change things like villager pathfinding or models.
+- **Filling:** the pruned version is handed to something that has never seen the original. It really tries to guess how the thing was before: its looks, its numbers, its behaviour and everything else. The more is forgotten, the worse the guesses get, until it makes up complete nonsense. It can invent new mechanics, blocks, items, recipes, effects and interactions, and change things like villager pathfinding or models.
 - Layer 2 prunes and fills layer 1's versions, layer 3 does the same to layer 2's, and so on forever.
 
 At 1% per layer, about 90% of the original is left in layer 10, 37% in layer 100 and 5% in layer 300. Higher values make deep layers equally random, so going deeper would stop mattering.
@@ -204,7 +204,7 @@ Blocks, entities and fire all share one library of building blocks. That means t
 ### Pruning and filling
 
 - **Pruning** deletes building blocks, settings, model parts and pixels.
-- **Filling** sees only what remains. It adds building blocks from the library, changes settings, paints pixels in the style of the remaining texture, and invents new blocks, items, creatures and recipes.
+- **Filling** sees only what remains, and guesses from the things that are most alike. See [decision 0018](decisions/0018-gaps-are-filled-by-guessing-the-original.md). When it no longer recognises a thing, it adds building blocks from the library, changes settings, paints pixels in the style of the remaining texture, and invents new blocks, items, creatures and recipes.
 - **Nothing can crash the game.** Every building block is safe on its own, and settings are kept within limits. For example, a block that spreads can only spread a certain amount per tick.
 - **Each step is deterministic.** The same seed, layer and input always give the same result, so the server and every client get the same answer without sending it.
 

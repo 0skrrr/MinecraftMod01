@@ -31,16 +31,17 @@ Hurting by touch counts as a hit too, so such a creature also does whatever its 
 
 ## Genes
 
-Each creature has an action and a strength for both triggers, which work like the [genes of blocks](dna-behaviour.md#genes): each is removed with a 1% chance per layer, and half of the removed actions become nothing.
+Each creature has an action and a strength for both triggers, which work like the [genes of blocks](dna-behaviour.md#genes): each is removed with a 1% chance per layer and then guessed from similar creatures.
 
-In a test world with 90 kinds of creatures, this many did something new or different:
+Of 90 kinds of creatures, this many did something different, on average over 5 test worlds:
 
 | Layer | Hit | Touch |
 |---|---|---|
 | 1 | 0 | 0 |
-| 10 | 5 | 4 |
-| 100 | 24 | 30 |
-| 300 | 42 | 51 |
+| 10 | 2 | 1 |
+| 30 | 8 | 5 |
+| 100 | 32 | 28 |
+| 300 | 77 | 72 |
 
 **Hits that already do something start with that,** so it can be lost, replaced or tuned: the poison of bees, cave spiders and pufferfish, the hunger of husks, the wither effect of wither skeletons and withers, and the levitation of shulkers. The fire of a burning zombie can be lost or replaced but not tuned.
 

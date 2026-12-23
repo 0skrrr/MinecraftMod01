@@ -20,11 +20,13 @@ Glowing eyes, wool, collars, saddles, a villager's clothes and a charged creeper
 
 Each part of the model that draws something has three genes. Each is removed with a 1% chance per layer.
 
-| Gene | Filled with |
+A lost gene is first [guessed](dna.md#guessing) from the most similar parts of the same creature: a left leg from a right leg. That usually gives back the ordinary shape. A layer that no longer recognises the part imagines one:
+
+| Gene | What is imagined |
 |---|---|
 | Looks | Half the time nothing. Otherwise another part of the same creature, of the same kind if there is one: a leg for a leg, an ear for an ear. A part that has no relatives, such as the head, can become any other part |
-| Stretch | Half to double along one direction. Most guesses land close to the original |
-| Tilt | Up to 45° around one axis. Most guesses land close to the original |
+| Stretch | Half to double along one direction. Most land close to the original |
+| Tilt | Up to 45° around one axis. Most land close to the original |
 
 - **The largest part never vanishes.** No creature becomes invisible, and one made of a single part, such as a slime, only stretches and tilts.
 - **What hangs on a lost part stays.** A goat without a head keeps its horns, floating where they were.
@@ -44,7 +46,7 @@ To see a creature of any layer anywhere:
 | Part | Job |
 |---|---|
 | `PartGenes`, `AxisChange` | The genes, and one number that says which axis changes and how much |
-| `PartGuess` | What a lost part probably looked like |
+| `PartGuess` | What a lost part becomes when it isn't recognised any more |
 | `Anatomy`, `PartShape`, `BodyShape` | The parts of a creature, and what changed for one and for all of them |
 | `Body` | The parts of one model. Puts them into the changed shape and back |
 | `CreatureLooks`, `DrawnCreature` | Know which creature is being drawn |

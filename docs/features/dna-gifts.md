@@ -17,22 +17,23 @@ Minecraft keeps a list for everything a creature hands out by itself, and all of
 
 ## Genes
 
-| Thing | Gene | Limits | Filled by |
-|---|---|---|---|
-| Gift | What it is | Any other gift | Borrowing |
-| Gift | Smallest amount | 0 to 64 | Borrowing |
-| Gift | Largest amount | 1 to 64, and at most one stack | Borrowing |
-| Gift | How likely it is compared to the others in its list | 1 to 40 | Borrowing |
-| List | How many gifts you get at once | 1 to 3 | Inventing |
+| Thing | Gene | Limits |
+|---|---|---|
+| Gift | What it is | Any other gift |
+| Gift | Smallest amount | 0 to 64 |
+| Gift | Largest amount | 1 to 64, and at most one stack |
+| Gift | How likely it is compared to the others in its list | 1 to 40 |
+| List | How many gifts you get at once | 1 to 3 |
 
-The ways of filling are described in [DNA for creatures](dna-creatures.md#genes). Each gene is removed with a 1% chance per layer. In a test world, this many of the 94 gifts and 22 lists were different from vanilla. A list counts if anything in it changed:
+Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar gifts. Of the 94 gifts and 22 lists, this many were different from vanilla, on average over 5 test worlds. A list counts if anything in it changed:
 
 | Layer | Gifts | Lists |
 |---|---|---|
-| 1 | 3 | 2 |
-| 10 | 17 | 7 |
-| 100 | 75 | 21 |
-| 300 | 88 | 22 |
+| 1 | 2 | 2 |
+| 10 | 14 | 7 |
+| 30 | 33 | 14 |
+| 100 | 71 | 21 |
+| 300 | 93 | 22 |
 
 A few things follow from this:
 

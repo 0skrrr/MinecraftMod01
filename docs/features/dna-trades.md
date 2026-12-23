@@ -14,34 +14,35 @@ Every layer changes what villagers and wandering traders offer. Versions and the
 
 Minecraft stores trades in two steps, and both have genes. A trade is one line in the trading screen. A trade set lists the trades that a profession picks from at one level.
 
-| Thing | Gene | Limits | Filled by |
-|---|---|---|---|
-| Trade | What it wants | Anything that some trade wants | Borrowing |
-| Trade | How much it wants | 0 to 64 | Borrowing |
-| Trade | Second payment | Anything that some trade wants, or nothing | Library |
-| Trade | How much of the second payment | 1 to 16 | Inventing |
-| Trade | Goods | The goods of any other trade | Borrowing |
-| Trade | Amount of goods | 1 to 64, and at most one stack | Borrowing |
-| Trade | Uses before it has to restock | 1 to 16 | Borrowing |
-| Trade | Experience for the trader | 1 to 30 | Borrowing |
-| Trade | How strongly the price reacts to demand and reputation | 0 to 0.5 | Borrowing |
-| Trade set | Which trades it holds | Those of any other trade set | Borrowing |
-| Trade set | How many it offers | 1 to 5 | Inventing |
+| Thing | Gene | Limits |
+|---|---|---|
+| Trade | What it wants | Anything that some trade wants |
+| Trade | How much it wants | 0 to 64 |
+| Trade | Second payment | Anything that some trade wants, or nothing |
+| Trade | How much of the second payment | 1 to 16 |
+| Trade | Goods | The goods of any other trade |
+| Trade | Amount of goods | 1 to 64, and at most one stack |
+| Trade | Uses before it has to restock | 1 to 16 |
+| Trade | Experience for the trader | 1 to 30 |
+| Trade | How strongly the price reacts to demand and reputation | 0 to 0.5 |
+| Trade set | Which trades it holds | Those of any other trade set |
+| Trade set | How many it offers | 1 to 5 |
 
-The ways of filling are described in [DNA for creatures](dna-creatures.md#genes). Each gene is removed with a 1% chance per layer. In a test world with 387 trades and 68 trade sets, this many were different from vanilla:
+Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar trades. The words of a trade's id, such as `librarian`, `2` and `emerald`, are its clues. Of 387 trades and 68 trade sets, this many were different from vanilla, on average over 5 test worlds:
 
 | Layer | Trades | Trade sets |
 |---|---|---|
-| 1 | 22 | 1 |
-| 10 | 148 | 7 |
-| 100 | 378 | 57 |
-| 300 | 387 | 65 |
+| 1 | 7 | 1 |
+| 10 | 71 | 7 |
+| 30 | 188 | 22 |
+| 100 | 355 | 46 |
+| 300 | 386 | 66 |
 
 A few things follow from this:
 
 - **Goods bring their enchantments, potions and dyes along,** because those only fit the item they were written for.
 - **A price of 0 makes a trade vanish,** unless its goods set a price themselves, as enchanted books do.
-- **Deep layers have fewer professions.** Trade sets copy each other, so in layer 300 of the test world only 14 different ones were left.
+- **Deep layers have fewer professions.** Trade sets copy each other, so in layer 300 only 17 different ones were left.
 - **Treasure maps stay with their trade.** Finding the place on a map takes up to two seconds, in which the server stands still. If every profession could sell maps, that would happen all the time.
 - **Which village a trade belongs to doesn't change,** such as the boats that fishermen only buy in some biomes.
 

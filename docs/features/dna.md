@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), what mobs want in [DNA for minds](dna-minds.md), what they do when used in [DNA for using creatures](dna-use.md), what traders offer in [DNA for trades](dna-trades.md), what creatures give away in [DNA for bartering and gifts](dna-gifts.md), and how they look in [DNA for how creatures look](dna-looks.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), what mobs want in [DNA for minds](dna-minds.md), what they do when used in [DNA for using creatures](dna-use.md), what traders offer in [DNA for trades](dna-trades.md), what creatures give away in [DNA for bartering and gifts](dna-gifts.md), and how they look in [DNA for how creatures look](dna-looks.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md) and, for the way gaps are filled, in [decision 0018](../decisions/0018-gaps-are-filled-by-guessing-the-original.md).
 
 ## Genes
 
@@ -15,7 +15,7 @@ Every layer changes a few facts about the blocks and items in it. This page cove
 | Item | Max damage | 1 to 4096 |
 | Item | Food nutrition, food saturation | 0 to 20 |
 
-**A thing whose vanilla value is outside the limits doesn't have that gene.** That keeps bedrock and barriers unbreakable, and nothing can turn unbreakable by borrowing from them.
+**A thing whose vanilla value is outside the limits doesn't have that gene.** That keeps bedrock and barriers unbreakable, and nothing can turn unbreakable by being mistaken for them.
 
 Three more rules keep the game working:
 
@@ -23,20 +23,76 @@ Three more rules keep the game working:
 - Bundles have no stack size gene, because a stack of bundles would duplicate whatever is put into it.
 - Friction stays below 1, because anything above it would speed things up forever.
 
-Light emission is one number per block, the light of its brightest state. Dimmer states are scaled with it, so a redstone lamp that is off stays dark. A block that never glowed glows in all its states once it borrows light.
+Light emission is one number per block, the light of its brightest state. Dimmer states are scaled with it, so a redstone lamp that is off stays dark. A block that never glowed glows in all its states once it gets light.
 
 ## How a layer mutates
 
-For each gene of each thing, layer N does this to layer N−1's values:
+For each thing, layer N does this to what layer N−1 left:
 
-1. **Prune.** The gene is removed with a 1% chance.
-2. **Fill.** The engine looks at 8 random things that still have the gene and picks one. Things whose other genes look similar are more likely to be picked. If all 8 lost the gene too, it takes a random value within the limits.
+1. **Prune.** Each gene is removed with a 1% chance.
+2. **Forget.** Each [clue](#clues) about the thing is forgotten with a 1% chance, and never comes back.
+3. **Fill.** Each gap is filled by [guessing](#guessing) what was there. The more clues are forgotten, the more often the layer [imagines](#imagining) something instead.
+
+The engine never looks up the original value. It only knows what is left of the thing, and what is left of all the others.
 
 Every draw is a hash of the hashed world seed, the layer, the thing's id and the gene's name, so nothing depends on the order things are registered or looked up in.
 
 - **The seed is the hashed one** that Minecraft already sends to every client for biome blending. Clients can compute the same blocks without a packet, and the real seed stays secret.
-- **Looking at 8 things instead of all** keeps deep layers cheap. Layer 10,000 takes well under a second.
+- **Looking at 40 things instead of all** keeps deep layers cheap. Layer 300 takes 40 to 145 ms per kind of thing and layer 10,000 up to a second, once.
 - **Mutation stops below layer 10,000.** Layers there still have their own versions, but the numbers stay those of layer 10,000. Otherwise a command with layer 2,000,000,000 would freeze the server.
+
+### Clues
+
+Clues say what kind of thing something is. Birch planks have the words `birch` and `planks` of their id, and the traits "breaks with the sound of wood" and "is a plain block".
+
+| Thing | Traits besides the words of its id |
+|---|---|
+| Block | Its class in the game's code, the sound it breaks with |
+| Item | Its class in the game's code |
+| Creature | Its category, such as monster or animal |
+| Recipe | Its station |
+| Trade, gift, fire, fluid | None |
+
+A thing has at most 64 clues. That is far more than any vanilla thing has.
+
+### Guessing
+
+The engine compares the thing with up to 40 others that still have the lost gene: the 24 whose clues are most like its own, and 16 random ones. It takes the value of the most similar one. 40% of the similarity are the clues both have in common, and 60% are the genes that are left.
+
+So birch planks that lost their hardness ask oak planks, and usually get the right answer. How often a gap in layer 1 is filled with exactly what was there, in a test world:
+
+| What was lost | Right |
+|---|---|
+| Hardness, explosion resistance | 90% |
+| Light | 95% |
+| Stack size | 98% |
+| [What a block does](dna-behaviour.md) | 97% |
+| Bodies and minds of [creatures](dna-creatures.md) | 80% |
+| [Trades](dna-trades.md) | 77% |
+
+Mistakes make sense too: a cherry door is mistaken for a cherry sign, and an oak fence for another fence.
+
+**Mistakes add up.** Layer 100 guesses from what layer 99 believed, so a wrong idea spreads to everything similar. This is how much is still as in vanilla:
+
+| Layer | Numbers of blocks | What blocks do | Creatures | Trades |
+|---|---|---|---|---|
+| 30 | 97% | 85% | 90% | 92% |
+| 100 | 88% | 54% | 63% | 72% |
+| 300 | 71% | 11% | 18% | 39% |
+
+Numbers of blocks stay high because many blocks share the same ones.
+
+**The game's own code counts as an answer.** Most behaviour isn't in the [library](dna-behaviour.md#the-library) and is only known as "as usual". Putting that back would be cheating, so the engine compares what it means instead, such as "runs the code of doors". A door that lost it gets it back only if the most similar thing also runs the code of doors.
+
+### Imagining
+
+A layer imagines when it doesn't recognise the thing any more, or when nothing it looks at has a value to offer. The chance to recognise it is the share of clues that are left: about 90% in layer 10, 37% in layer 100 and 5% in layer 300.
+
+| Gene | What is imagined |
+|---|---|
+| Most numbers | The value of a random other thing |
+| Numbers that are the same for nearly all things | A random value within the limits |
+| Actions, voices, loot tables and other pieces from a library | Nothing at all in half of the cases, otherwise a random piece |
 
 ## Versions
 
@@ -93,7 +149,9 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 |---|---|
 | `Gene`, `BlockGenes`, `ItemGenes` | What can mutate, the limits, and how to read the vanilla value |
 | `Species` | All blocks or all items with their vanilla genes, sorted by id |
-| `MutationEngine` | Prunes and fills, and remembers the last 32 versions |
+| `Clues`, `Relatives` | What each thing is recognised by, and which things have most of it in common |
+| `Guesser` | Fills one gap, by guessing or by imagining |
+| `MutationEngine` | Prunes, forgets and fills, and remembers the last 32 versions |
 | `Version` | The list of layers that mutated a thing |
 | `LevelDna` | The entry point. Each `Level` holds one, computed when first needed |
 | `LayerBlocks` | The changed facts of one version's blocks |
@@ -121,4 +179,5 @@ NeoForge asks a block state for its friction and light together with the positio
 - An unusual version has to run through all its layers the first time it is seen. That is fast in normal play but takes most of a second at layer 10,000.
 - Gear that mobs spawn with, and items from creative mode or commands, have no version.
 - Chunks and copied chests from before this feature keep their saved light and items.
+- The engine only knows English ids and the traits above. Things whose names have nothing in common, such as cobblestone and granite, are only compared by what is left of them.
 - The 1% can't be changed yet, because the mod has no settings. The server will have to send it to clients when it can.
