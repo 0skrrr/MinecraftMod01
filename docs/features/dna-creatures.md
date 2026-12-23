@@ -1,8 +1,8 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md) and when you [use](dna-use.md) them, what they [trade](dna-trades.md), and what they [give away](dna-gifts.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, [how they look](dna-looks.md), what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md) and when you [use](dna-use.md) them, what they [trade](dna-trades.md), and what they [give away](dna-gifts.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
-A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
+A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version too, but it only changes [how they look](dna-looks.md).
 
 ## Genes
 
@@ -65,7 +65,7 @@ To see a creature of any layer anywhere, summon it with its version:
 | `CreatureBehaviours` | Called by the mixins for bodies, sounds and drops |
 | `LootVersions` | Finds the version of whatever is dropping loot |
 
-**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so clients don't compute them. They only use a creature's version for [right-clicks](dna-use.md#how-it-is-built). The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
+**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so clients don't compute them. They use a creature's version for [right-clicks](dna-use.md#how-it-is-built) and for [looks](dna-looks.md#how-it-is-built). The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
 
 **The version that is active on the thread** also decides the version of new entities. While a creature from elsewhere ticks, its version is active, as with [fire and fluids](dna-fire-and-fluids.md#how-it-is-built). A creature that is at home needs no active version.
 
@@ -75,7 +75,6 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 
 ## Known limits
 
-- Model parts and textures don't change yet.
 - Mobs in copied structures and builds aren't copied yet.
 - Layers have no natural mobs. They come from outside, from spawn eggs or from commands.
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.

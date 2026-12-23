@@ -48,7 +48,7 @@ In a test world with 90 kinds of creatures, this many changed:
 | `MobMixin`, `PlayerMixin` | The places where a mob and the item in hand answer a right-click |
 | `MilkedMobMixin` | Gives milk and stew their version |
 
-**Clients know the version of creatures.** A player's own computer guesses at once what a right-click does and shows it before the server answers. Without the version, it would fill the bucket at a cow that gives no milk any more. The server sends the version when a player starts to see a creature, and only for creatures that aren't vanilla. The client uses it to decide whether the mob answers. The action itself runs only on the server.
+**Clients know the version of creatures.** A player's own computer guesses at once what a right-click does and shows it before the server answers. Without the version, it would fill the bucket at a cow that gives no milk any more. The server sends the version when a player starts to see a creature, and only for creatures that aren't vanilla. The client uses it to decide whether the mob answers, and to draw [how it looks](dna-looks.md). The action itself runs only on the server.
 
 **NeoForge shears mobs through the shears,** and Fabric through the mob. `PlayerMixin` holds the shears back for changed mobs, so that both behave the same.
 

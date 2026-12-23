@@ -9,7 +9,7 @@ Using a creature becomes the third trigger next to [hits and touches](0013-conta
 ## Decision
 
 - **The server sends the version of a creature to everyone who starts to see it,** and again if it changes. Vanilla creatures send nothing, so the Overworld costs nothing.
-- **Clients only use it for right-clicks.** Bodies, sounds, contact and minds stay with the server, as in [decision 0011](0011-creatures-carry-their-version.md).
+- **Clients only use it for right-clicks** and, since [decision 0017](0017-looks-are-guessed-from-the-same-creature.md), for looks. Bodies, sounds, contact and minds stay with the server, as in [decision 0011](0011-creatures-carry-their-version.md).
 - **The client decides whether a mob answers, the server does what it answers.** Both compute the same DNA from the version.
 - **One gene for all of using,** not one for milking, shearing and riding each. In Minecraft all of that is one method per mob.
 - **Feeding stays.** Otherwise about 60% of the animals in layer 100 couldn't breed.
