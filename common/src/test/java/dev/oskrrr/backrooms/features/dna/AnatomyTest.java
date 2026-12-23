@@ -101,13 +101,17 @@ class AnatomyTest {
         assertEquals(BodyShape.VANILLA, Anatomy.of("minecraft:marker", Map.of()).shapeOf(Version.ordinary(300), SEED));
     }
 
-    @Test
-    void aboutOnePercentOfTheGenesChangesPerLayer() {
-        double changed = IntStream.range(0, 2000)
-                .map(seed -> COW.shapeOf(Version.ordinary(1), seed).changedParts().size())
+    private static double changedPartsIn(int layer) {
+        return IntStream.range(0, 500)
+                .map(seed -> COW.shapeOf(Version.ordinary(layer), seed).changedParts().size())
                 .average().orElseThrow();
-        int genes = PartGenes.of(COW.parts().size()).all().size() * COW.parts().size();
-        assertEquals(0.01 * genes, changed, 0.05);
+    }
+
+    @Test
+    void bodiesAreGuessedRightUntilTheCreatureIsForgotten() {
+        assertEquals(0.0, changedPartsIn(1), 0.05);
+        assertTrue(changedPartsIn(100) > 1.0);
+        assertTrue(changedPartsIn(300) > COW.parts().size() * 0.8);
     }
 
     private static List<BodyShape> shapesOfManySeeds(Anatomy anatomy) {

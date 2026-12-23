@@ -13,14 +13,19 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
+import java.util.function.ToDoubleFunction;
 
 record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, AttributeModifier.Operation operation, DoubleBinaryOperator amount) {
     private static final Identifier MODIFIER = Constants.id("mutated");
+    private static final double SMALLEST_MEASURE = 0.01;
+    private static final double LARGEST_MEASURE = 20.0;
+    private static final double LARGEST_CHANGE = 2.0;
 
-    static BodyGene scaled(String name, double mostDoublings, List<Holder<Attribute>> attributes) {
+    static BodyGene scaled(String name, ToDoubleFunction<EntityType<?>> measure, List<Holder<Attribute>> attributes) {
         return new BodyGene(
-                Gene.<EntityType<?>>decimal(name, -mostDoublings, mostDoublings, _ -> 0.0).neverBorrowed(),
-                attributes, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (_, doublings) -> Math.pow(2.0, doublings) - 1.0);
+                Gene.decimal(name, SMALLEST_MEASURE, LARGEST_MEASURE, measure),
+                attributes, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,
+                (vanilla, mutated) -> Math.clamp(mutated / vanilla, 1.0 / LARGEST_CHANGE, LARGEST_CHANGE) - 1.0);
     }
 
     static BodyGene proportional(String name, double min, double max, Holder<Attribute> attribute) {
@@ -47,7 +52,7 @@ record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, At
     }
 
     @SuppressWarnings("unchecked")
-    private static double vanillaValue(EntityType<?> type, Holder<Attribute> attribute) {
+    static double vanillaValue(EntityType<?> type, Holder<Attribute> attribute) {
         AttributeSupplier attributes = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) type);
         return attributes.hasAttribute(attribute) ? attributes.getBaseValue(attribute) : Gene.ABSENT;
     }

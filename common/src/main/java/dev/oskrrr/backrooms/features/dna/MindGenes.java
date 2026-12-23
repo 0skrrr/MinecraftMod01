@@ -15,13 +15,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToDoubleBiFunction;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toMap;
 
 final class MindGenes {
-    static final Map<Drive, Gene<EntityType<?>>> DRIVES = genesFor(Drive.values(), "creature.drive.", _ -> Urge.values().length);
-    static final Map<Terrain, Gene<EntityType<?>>> TERRAINS = genesFor(Terrain.values(), "creature.terrain.", terrain -> terrain.library().size());
+    static final Map<Drive, Gene<EntityType<?>>> DRIVES = genesFor(Drive.values(), "creature.drive.", _ -> Urge.values().length, MindGenes::usually);
+    static final Map<Terrain, Gene<EntityType<?>>> TERRAINS = genesFor(
+            Terrain.values(), "creature.terrain.", terrain -> terrain.library().size(), (_, _) -> Gene.SHARED_CODE);
     static final Gene<EntityType<?>> EXTRA_DROP = Gene.<EntityType<?>>whole("creature.drop", -3, 13, _ -> 0.0).neverBorrowed();
     static final List<Gene<EntityType<?>>> ALL = Stream.of(DRIVES.values().stream(), TERRAINS.values().stream(), Stream.of(EXTRA_DROP))
             .flatMap(Function.identity())
@@ -32,12 +34,18 @@ final class MindGenes {
     private MindGenes() {
     }
 
-    private static <P extends Enum<P>> Map<P, Gene<EntityType<?>>> genesFor(P[] parts, String prefix, Function<P, Integer> librarySize) {
+    private static <P extends Enum<P>> Map<P, Gene<EntityType<?>>> genesFor(
+            P[] parts, String prefix, Function<P, Integer> librarySize, ToDoubleBiFunction<P, EntityType<?>> usualMeaning) {
         return Arrays.stream(parts).collect(toMap(
                 Function.identity(),
-                part -> Gene.fromLibrary(prefix + part.name().toLowerCase(Locale.ROOT), librarySize.apply(part), _ -> Gene.AS_USUAL),
+                part -> Gene.fromLibrary(prefix + part.name().toLowerCase(Locale.ROOT), librarySize.apply(part), _ -> Gene.AS_USUAL,
+                        type -> usualMeaning.applyAsDouble(part, type)),
                 (first, _) -> first,
                 () -> new EnumMap<>(parts[0].getDeclaringClass())));
+    }
+
+    private static double usually(Drive drive, EntityType<?> type) {
+        return drive.usualUrgeOf(type.getCategory()).map(urge -> Gene.valueOfPiece(urge.ordinal())).orElse((double) Gene.NOTHING);
     }
 
     static Mind mindOf(EntityType<?> type, Dna<EntityType<?>> dna) {

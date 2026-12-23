@@ -43,6 +43,12 @@ final class BlockGenes {
         Map<String, Block> blocks = BuiltInRegistries.BLOCK.entrySet().stream()
                 .filter(entry -> !entry.getValue().defaultBlockState().isAir())
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
-        return new Species<>(ALL, blocks);
+        return new Species<>(ALL, blocks, BlockGenes::traits);
+    }
+
+    static List<String> traits(Block block) {
+        return List.of(
+                block.getClass().getName(),
+                block.defaultBlockState().getSoundType().getBreakSound().location().toString());
     }
 }

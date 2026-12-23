@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.BehaviourLibrary;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
@@ -24,7 +25,8 @@ final class FluidGenes {
     static final Gene<Fluid> FLOW_REACTION = reaction("fluid.flow_reaction");
     static final Gene<Fluid> FALL_REACTION = reaction("fluid.fall_reaction");
     static final ActionGenes<Fluid> TOUCH = ActionGenes.of(
-            "fluid.touch", BehaviourLibrary.actionsInFluid(), _ -> Optional.empty(), FluidGenes::idOf);
+            "fluid.touch", BehaviourLibrary.actionsInFluid(), _ -> Optional.empty(),
+            waterOrLava(Gene.NOTHING, ActionGenes.valueOf(BehaviourLibrary.actionsInFluid(), Action.IGNITE)), FluidGenes::idOf);
 
     private static final List<Gene<Fluid>> ALL = List.of(
             DELAY, DROP_OFF, SIGHT, MAKES_SOURCES, SOURCE_REACTION, FLOW_REACTION, FALL_REACTION, TOUCH.action(), TOUCH.strength());

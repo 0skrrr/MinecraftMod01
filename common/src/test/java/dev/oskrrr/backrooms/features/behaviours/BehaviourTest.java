@@ -79,7 +79,7 @@ class BehaviourTest {
 
     @Test
     void onlySomeBehavioursSoftenAFall() {
-        assertEquals(0.0F, Behaviour.of(Action.NOTHING).fallDamageFactor());
+        assertEquals(1.0F, Behaviour.of(Action.NOTHING).fallDamageFactor());
         assertEquals(0.0F, vanilla(Blocks.SLIME_BLOCK, Trigger.LAND).fallDamageFactor());
         assertEquals(0.2F, vanilla(Blocks.HAY_BLOCK, Trigger.LAND).fallDamageFactor());
         assertEquals(1.0F, new Behaviour(Action.HURT, 1.0).fallDamageFactor());

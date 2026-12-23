@@ -38,7 +38,7 @@ final class TradeGenes {
                 "trade.goods",
                 facts.stream().filter(trade -> !searchesForStructure(trade)).<JsonElement>map(TradeGenes::goodsOf).toList(),
                 TradeGenes::goodsOf);
-        this.extra = Gene.fromLibrary("trade.extra", wanted.options().size(), _ -> Gene.AS_USUAL);
+        this.extra = Gene.fromLibrary("trade.extra", wanted.options().size(), _ -> Gene.AS_USUAL, this::meaningOfExtra);
         List<Gene<JsonFacts>> genes = Stream.concat(Stream.of(wanted.gene(), goods.gene(), extra), NUMBERS.stream().map(JsonNumber::gene)).toList();
         this.species = new Species<>(genes, trades);
     }
@@ -63,6 +63,10 @@ final class TradeGenes {
         }
         NUMBERS.forEach(number -> number.write(data, dna.valueOf(trade, number.gene())));
         return data;
+    }
+
+    private double meaningOfExtra(JsonFacts trade) {
+        return trade.data().has(EXTRA) ? Gene.valueOfPiece(wanted.options().indexOf(withoutCount(trade.data(), EXTRA))) : Gene.NOTHING;
     }
 
     private static boolean searchesForStructure(JsonFacts trade) {

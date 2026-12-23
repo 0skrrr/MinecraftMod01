@@ -76,6 +76,10 @@ final class RecipeFacts {
         return recipe.id().identifier().toString();
     }
 
+    List<String> traits() {
+        return List.of(STATIONS.get(recipe.value().getType()), recipe.value().getClass().getName());
+    }
+
     RecipeHolder<?> recipe() {
         return recipe;
     }

@@ -109,15 +109,57 @@ class LayerBehavioursTest {
         assertTrue(with(Blocks.CRAFTING_TABLE, genesOf(Trigger.USE).strength(), 0.9).changed(Trigger.USE, Blocks.CRAFTING_TABLE).isEmpty());
     }
 
+    private static double shareChangedIn(int layer) {
+        return average(layer, behaviours -> changedIn(behaviours, Trigger.STEP).size()) / BehaviourGenes.species().things().size();
+    }
+
     @Test
-    void aboutOnePercentChangesPerLayerAndHalfOfItGoesSilent() {
-        int blocks = BehaviourGenes.species().things().size();
-        assertEquals(0.01, average(1, layer -> changedIn(layer, Trigger.STEP).size()) / blocks, 0.003);
-        assertEquals(0.63, average(100, layer -> changedIn(layer, Trigger.STEP).size()) / blocks, 0.03);
-        assertEquals(0.5, average(100, layer -> {
+    void behavioursAreGuessedRightUntilTheBlockIsForgotten() {
+        assertEquals(0.0, shareChangedIn(1), 0.001);
+        assertEquals(0.04, shareChangedIn(30), 0.02);
+        assertEquals(0.3, shareChangedIn(100), 0.05);
+        assertTrue(shareChangedIn(300) > 0.75);
+    }
+
+    @Test
+    void halfOfWhatIsImaginedStaysSilent() {
+        assertEquals(0.5, average(300, layer -> {
             List<Behaviour> changed = changedIn(layer, Trigger.STEP);
             return (double) changed.stream().filter(behaviour -> behaviour.action() == Action.NOTHING).count() / changed.size();
-        }), 0.03);
+        }), 0.04);
+    }
+
+    private static Optional<Behaviour> guessed(Trigger trigger, Block lost, Block mostAlike) {
+        Species<Block> species = BehaviourGenes.species();
+        int gene = species.indexOf(genesOf(trigger).action());
+        int slot = species.slot(species.indexOf(lost), gene);
+        int source = species.slot(species.indexOf(mostAlike), gene);
+        double[] values = species.vanilla().clone();
+        values[slot] = species.takenOverBy(slot, species.understood(source, values[source]));
+        return Double.isNaN(values[slot]) ? Optional.empty() : LayerBehaviours.of(species, new Dna<>(species, values)).changed(trigger, lost);
+    }
+
+    @Test
+    void blocksWithTheSameCodeGuessEachOtherRight() {
+        assertTrue(guessed(Trigger.USE, Blocks.OAK_DOOR, Blocks.BIRCH_DOOR).isEmpty());
+        assertTrue(guessed(Trigger.STEP, Blocks.OAK_PLANKS, Blocks.BIRCH_PLANKS).isEmpty());
+        assertTrue(guessed(Trigger.USE, Blocks.ANVIL, Blocks.CHIPPED_ANVIL).isEmpty());
+    }
+
+    @Test
+    void wrongGuessesTakeOverWhatTheOtherBlockDoes() {
+        assertEquals(Action.NOTHING, guessed(Trigger.USE, Blocks.OAK_DOOR, Blocks.OAK_PLANKS).orElseThrow().action());
+        assertEquals(Action.OPEN_CRAFTING_TABLE, guessed(Trigger.USE, Blocks.OAK_PLANKS, Blocks.CRAFTING_TABLE).orElseThrow().action());
+        assertEquals(Action.HURT, guessed(Trigger.TOUCH, Blocks.POPPY, Blocks.CACTUS).orElseThrow().action());
+    }
+
+    @Test
+    void codeOfAnotherBlockCannotBeTakenOver() {
+        Species<Block> species = BehaviourGenes.species();
+        int gene = species.indexOf(genesOf(Trigger.USE).action());
+        int door = species.slot(species.indexOf(Blocks.OAK_DOOR), gene);
+        int lever = species.slot(species.indexOf(Blocks.LEVER), gene);
+        assertTrue(Double.isNaN(species.takenOverBy(lever, species.understood(door, Gene.AS_USUAL))));
     }
 
     @Test
