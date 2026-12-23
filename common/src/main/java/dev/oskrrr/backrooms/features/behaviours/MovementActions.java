@@ -37,6 +37,7 @@ final class MovementActions {
         LivingEntity entity = encounter.entity();
         Vec3 movement = entity.getDeltaMovement();
         entity.setDeltaMovement(movement.x, Math.max(movement.y, speed), movement.z);
+        encounter.announceMovement();
     }
 
     static void teleport(Encounter encounter, double radius) {

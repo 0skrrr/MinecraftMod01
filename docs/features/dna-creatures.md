@@ -1,6 +1,6 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, and what goes on in their [minds](dna-minds.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), and what they do on [contact](dna-contact.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
 A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
 

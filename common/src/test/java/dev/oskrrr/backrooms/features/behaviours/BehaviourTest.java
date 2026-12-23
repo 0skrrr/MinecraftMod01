@@ -1,7 +1,9 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,6 +53,24 @@ class BehaviourTest {
     void librariesHaveNoDoubles() {
         for (Trigger trigger : Trigger.values()) {
             List<Action> actions = BehaviourLibrary.actionsFor(trigger);
+            assertEquals(actions.size(), new HashSet<>(actions).size());
+            assertFalse(actions.contains(Action.NOTHING));
+        }
+    }
+
+    @Test
+    void vanillaHitsFitTheLibrary() {
+        for (EntityType<?> creature : BuiltInRegistries.ENTITY_TYPE) {
+            VanillaBehaviours.ofHit(creature).ifPresent(behaviour -> {
+                assertTrue(BehaviourLibrary.actionsOfAHit().contains(behaviour.action()));
+                assertTrue(behaviour.strength() >= 0.0 && behaviour.strength() <= 1.0);
+            });
+        }
+    }
+
+    @Test
+    void creatureLibrariesHaveNoDoubles() {
+        for (List<Action> actions : List.of(BehaviourLibrary.actionsOfAHit(), BehaviourLibrary.actionsOfContact())) {
             assertEquals(actions.size(), new HashSet<>(actions).size());
             assertFalse(actions.contains(Action.NOTHING));
         }

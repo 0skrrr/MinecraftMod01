@@ -20,6 +20,10 @@ public enum Action {
     INVISIBILITY(MobEffects.INVISIBILITY),
     HUNGER(MobEffects.HUNGER),
     GLOWING(MobEffects.GLOWING),
+    SLOWNESS(MobEffects.SLOWNESS),
+    SPEED(MobEffects.SPEED),
+    WEAKNESS(MobEffects.WEAKNESS),
+    MINING_FATIGUE(MobEffects.MINING_FATIGUE),
 
     DRAG(Pace.EVERY_TICK, 0.2, 0.9, MovementActions::drag),
     RUSH(Pace.EVERY_TICK, 1.1, 1.6, MovementActions::rush),
@@ -27,6 +31,11 @@ public enum Action {
     TELEPORT(Pace.PULSE, 2.0, 12.0, MovementActions::teleport),
     BOUNCE(Pace.NEVER, 0.3, 1.0, (_, _) -> { }),
     SCALE_FALL_DAMAGE(Pace.NEVER, 0.0, 2.5, (_, _) -> { }),
+
+    THROW_AWAY(Pace.PULSE, 0.5, 2.0, CreatureActions::throwAway),
+    PULL_CLOSER(Pace.PULSE, 0.5, 1.5, CreatureActions::pullCloser),
+    DRAIN(Pace.PULSE, 1.0, 6.0, CreatureActions::drain),
+    DISARM(Pace.PULSE, 0.1, 0.5, CreatureActions::disarm),
 
     CRUMBLE(Pace.PULSE, 0.1, 1.0, BlockActions::crumble),
     ECHO(Pace.PULSE, 3.0, 12.0, BlockActions::echo),

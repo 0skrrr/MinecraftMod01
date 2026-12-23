@@ -188,10 +188,19 @@ class LayerCreaturesTest {
         assertEquals(Urge.values().length + Attitude.values().length, found.size());
     }
 
+    private static long changedGenesIn(int layer) {
+        Species<EntityType<?>> species = CreatureGenes.vanilla().species();
+        Dna<EntityType<?>> vanilla = new Dna<>(species, species.vanilla());
+        Dna<EntityType<?>> dna = new MutationEngine<>(species, 7L, MutationEngine.DEFAULT_MUTATION_CHANCE).dnaOf(Version.ordinary(layer));
+        return species.things().stream()
+                .flatMap(type -> species.genes().stream().filter(gene -> Double.compare(vanilla.valueOf(type, gene), dna.valueOf(type, gene)) != 0))
+                .count();
+    }
+
     @Test
-    void deeperLayersChangeMoreCreatures() {
-        int[] changed = IntStream.of(1, 100).map(layer -> (int) mutated(layer, MutationEngine.DEFAULT_MUTATION_CHANCE).values().stream()
-                .filter(rules -> !rules.equals(CreatureRules.VANILLA)).count()).toArray();
-        assertTrue(changed[0] < changed[1] / 3, changed[0] + " in layer 1, " + changed[1] + " in layer 100");
+    void deeperLayersChangeMoreGenes() {
+        long shallow = changedGenesIn(1);
+        long deep = changedGenesIn(100);
+        assertTrue(shallow > 0 && shallow < deep / 10, shallow + " in layer 1, " + deep + " in layer 100");
     }
 }

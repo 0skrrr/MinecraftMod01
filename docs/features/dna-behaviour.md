@@ -2,7 +2,7 @@
 
 Every layer changes what a few blocks do. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0009](../decisions/0009-behaviour-from-a-shared-library.md).
 
-This page covers blocks. [Fire and fluids](dna-fire-and-fluids.md) and [creatures](dna-creatures.md) have pages of their own. What creatures want and world rules follow in later slices of build step 6.
+This page covers blocks. [Fire and fluids](dna-fire-and-fluids.md), [creatures](dna-creatures.md) and [contact with creatures](dna-contact.md) have pages of their own. World rules follow in a later slice of build step 6.
 
 ## Triggers
 
@@ -65,12 +65,13 @@ A block follows its own version, so a layer 300 block in the Overworld still beh
 
 | Part | Job |
 |---|---|
-| `features/behaviours` | The library. It knows nothing about DNA, so fire and fluids use it too, and entities can |
+| `features/behaviours` | The library. It knows nothing about DNA, so fire, fluids and creatures use it too |
 | `Action`, `Trigger`, `Behaviour` | One action with its limits, when it runs, and an action with its strength |
+| `Cause`, `Encounter` | What an action comes from, a block or a creature, and whom it affects |
 | `BehaviourLibrary` | The actions each trigger can get |
 | `VanillaBehaviours` | What vanilla blocks do, in terms of the library |
 | `BorrowedMenus` | Menus that work at any block. The vanilla ones close unless they stand at their own block |
-| `ActionGenes` | The pair of genes for an action and its strength, for blocks, fire and fluids |
+| `ActionGenes` | The pair of genes for an action and its strength, for blocks, fire, fluids and creatures |
 | `BehaviourGenes` | These genes for every trigger of a block |
 | `LayerBehaviours` | The changed behaviours of one version's blocks |
 | `BlockBehaviours` | Called by the mixins. It runs a changed behaviour, or says that the game should run its own |

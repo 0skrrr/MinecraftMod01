@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Behaviour;
+import dev.oskrrr.backrooms.features.behaviours.Cause;
 import dev.oskrrr.backrooms.features.behaviours.Encounter;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ public final class BlockBehaviours {
     public static boolean replacesStep(Level level, BlockPos pos, BlockState state, Entity entity) {
         Optional<Behaviour> changed = changed(Trigger.STEP, level, pos, state);
         if (changed.isPresent() && !entity.isSteppingCarefully()) {
-            run(changed.get(), Trigger.STEP, level, pos, state, entity);
+            run(changed.get(), Trigger.STEP, pos, state, entity);
         }
         return changed.isPresent();
     }
@@ -34,7 +35,7 @@ public final class BlockBehaviours {
         }
         entity.causeFallDamage(fallDistance, changed.get().fallDamageFactor(), level.damageSources().fall());
         if (changed.get().isNoticedAfter(fallDistance)) {
-            run(changed.get(), Trigger.LAND, level, pos, state, entity);
+            run(changed.get(), Trigger.LAND, pos, state, entity);
         }
         return true;
     }
@@ -47,7 +48,7 @@ public final class BlockBehaviours {
 
     public static boolean replacesTouch(Level level, BlockPos pos, BlockState state, Entity entity) {
         Optional<Behaviour> changed = changed(Trigger.TOUCH, level, pos, state);
-        changed.ifPresent(behaviour -> run(behaviour, Trigger.TOUCH, level, pos, state, entity));
+        changed.ifPresent(behaviour -> run(behaviour, Trigger.TOUCH, pos, state, entity));
         return changed.isPresent();
     }
 
@@ -60,7 +61,7 @@ public final class BlockBehaviours {
             if (behaviour.action() == Action.NOTHING) {
                 return InteractionResult.PASS;
             }
-            run(behaviour, Trigger.USE, level, pos, state, player);
+            run(behaviour, Trigger.USE, pos, state, player);
             return InteractionResult.SUCCESS;
         });
     }
@@ -73,9 +74,9 @@ public final class BlockBehaviours {
         return dna.behavioursAt(pos).changed(trigger, state.getBlock());
     }
 
-    static void run(Behaviour behaviour, Trigger trigger, Level level, BlockPos pos, BlockState state, Entity entity) {
+    static void run(Behaviour behaviour, Trigger trigger, BlockPos pos, BlockState state, Entity entity) {
         if (entity instanceof LivingEntity living && living.isAlive()) {
-            behaviour.run(new Encounter(trigger, level, pos.immutable(), state, living));
+            behaviour.run(new Encounter(new Cause.OfBlock(trigger, pos.immutable(), state), living));
         }
     }
 }

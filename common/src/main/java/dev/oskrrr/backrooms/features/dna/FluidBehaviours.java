@@ -40,7 +40,7 @@ public final class FluidBehaviours {
         BlockState state = level.getBlockState(pos);
         Optional<Behaviour> changed = LevelDna.of(level).elementsAt(pos, state).fluid(fluid.getType()).touch();
         if (changed.isPresent() && pos.equals(entity.blockPosition())) {
-            BlockBehaviours.run(changed.get(), Trigger.TOUCH, level, pos, state, entity);
+            BlockBehaviours.run(changed.get(), Trigger.TOUCH, pos, state, entity);
         }
         return changed.isPresent();
     }

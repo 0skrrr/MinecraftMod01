@@ -22,6 +22,14 @@ public final class BehaviourLibrary {
     private static final List<Action> IN_A_FLUID = WHILE_MOVING.stream()
             .filter(action -> action != Action.CRUMBLE && action != Action.ECHO)
             .toList();
+    private static final List<Action> BY_A_CREATURE = List.of(
+            Action.IGNITE, Action.FREEZE,
+            Action.POISON, Action.WITHER, Action.REGENERATION, Action.LEVITATION, Action.SLOW_FALLING,
+            Action.BLINDNESS, Action.DARKNESS, Action.INVISIBILITY, Action.HUNGER, Action.GLOWING,
+            Action.SLOWNESS, Action.SPEED, Action.WEAKNESS, Action.MINING_FATIGUE,
+            Action.LAUNCH, Action.TELEPORT, Action.THROW_AWAY, Action.PULL_CLOSER, Action.ECHO);
+    private static final List<Action> ON_HIT = join(BY_A_CREATURE, List.of(Action.DRAIN, Action.DISARM));
+    private static final List<Action> ON_CONTACT = join(BY_A_CREATURE, List.of(Action.HURT));
     private static final List<Fuel> FUELS = Arrays.stream(Fuel.values()).toList();
     private static final List<Block> LEFTOVERS = List.of(
             Blocks.SAND, Blocks.GRAVEL, Blocks.CLAY, Blocks.MUD, Blocks.SNOW_BLOCK, Blocks.MOSS_BLOCK,
@@ -44,6 +52,14 @@ public final class BehaviourLibrary {
 
     public static List<Action> actionsInFluid() {
         return IN_A_FLUID;
+    }
+
+    public static List<Action> actionsOfAHit() {
+        return ON_HIT;
+    }
+
+    public static List<Action> actionsOfContact() {
+        return ON_CONTACT;
     }
 
     public static List<Fuel> fuels() {

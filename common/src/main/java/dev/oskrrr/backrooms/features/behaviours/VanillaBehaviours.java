@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -33,6 +34,15 @@ public final class VanillaBehaviours {
             Map.entry(Blocks.DAMAGED_ANVIL, Behaviour.of(Action.OPEN_ANVIL)),
             Map.entry(Blocks.ENDER_CHEST, Behaviour.of(Action.OPEN_ENDER_CHEST)));
 
+    private static final Map<EntityType<?>, Behaviour> HIT = Map.of(
+            EntityType.BEE, Behaviour.withSetting(Action.POISON, 10.0),
+            EntityType.CAVE_SPIDER, Behaviour.withSetting(Action.POISON, 7.0),
+            EntityType.PUFFERFISH, Behaviour.withSetting(Action.POISON, 6.0),
+            EntityType.HUSK, Behaviour.withSetting(Action.HUNGER, 7.0),
+            EntityType.WITHER_SKELETON, Behaviour.withSetting(Action.WITHER, 10.0),
+            EntityType.WITHER, Behaviour.withSetting(Action.WITHER, 10.0),
+            EntityType.SHULKER, Behaviour.withSetting(Action.LEVITATION, 10.0));
+
     private VanillaBehaviours() {
     }
 
@@ -43,5 +53,9 @@ public final class VanillaBehaviours {
             case TOUCH -> TOUCH.get(block);
             case USE -> USE.get(block);
         });
+    }
+
+    public static Optional<Behaviour> ofHit(EntityType<?> creature) {
+        return Optional.ofNullable(HIT.get(creature));
     }
 }
