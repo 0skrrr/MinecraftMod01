@@ -1,6 +1,6 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md) and when you [use](dna-use.md) them, and what they [trade](dna-trades.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md) and when you [use](dna-use.md) them, what they [trade](dna-trades.md), and what they [give away](dna-gifts.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
 A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
 
@@ -29,7 +29,7 @@ A few things follow from this:
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
 - **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some borrowed tables give nothing. A table that a data pack or command gave to one creature is left alone.
-- **Laying eggs** doesn't change yet, and neither does what shearing gives.
+- **What shearing gives** doesn't change yet.
 
 ## Versions
 

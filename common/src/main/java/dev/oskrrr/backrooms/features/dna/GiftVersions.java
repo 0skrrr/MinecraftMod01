@@ -24,6 +24,7 @@ import java.util.Optional;
 final class GiftVersions {
     private static final Codec<List<LootPool>> POOLS = LootPool.CODEC.listOf();
     private static final String POOLS_PART = "pools";
+    private static final Gene<GiftList> ROLLS = Gene.whole("gift_list.rolls", 1, 3, GiftList::rolls).neverBorrowed();
     private static final int REMEMBERED_LISTS = 256;
 
     private final HolderLookup.RegistryLookup<LootTable> tables;
@@ -33,7 +34,6 @@ final class GiftVersions {
     private final Map<String, Gift> gifts = new HashMap<>();
     private final GiftGenes giftGenes;
     private final MutationEngine<Gift> giftEngine;
-    private final GiftListGenes listGenes;
     private final MutationEngine<GiftList> listEngine;
     private final LoadingCache<Request, Optional<List<LootPool>>> remembered = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_LISTS)
@@ -46,8 +46,7 @@ final class GiftVersions {
         lists.values().forEach(list -> gifts.putAll(list.gifts()));
         this.giftGenes = new GiftGenes(gifts);
         this.giftEngine = new MutationEngine<>(giftGenes.species(), seed, mutationChance);
-        this.listGenes = new GiftListGenes(lists);
-        this.listEngine = new MutationEngine<>(listGenes.species(), seed, mutationChance);
+        this.listEngine = new MutationEngine<>(new Species<>(List.of(ROLLS), lists), seed, mutationChance);
     }
 
     static boolean holdsGifts(LootTable table) {
@@ -67,12 +66,9 @@ final class GiftVersions {
     }
 
     JsonArray dataIn(Version version, GiftList list) {
-        Dna<GiftList> listDna = listEngine.dnaOf(version);
-        return dataOf(lists.get(listGenes.sourceIn(listDna, list)), listDna.valueOf(list, GiftListGenes.ROLLS), giftEngine.dnaOf(version));
-    }
-
-    private JsonArray dataOf(GiftList source, double rolls, Dna<Gift> giftDna) {
-        JsonArray pools = source.withGifts((place, _) -> giftGenes.dataIn(giftDna, gifts.get(place)));
+        Dna<Gift> dna = giftEngine.dnaOf(version);
+        JsonArray pools = list.withGifts((place, _) -> giftGenes.dataIn(dna, gifts.get(place)));
+        double rolls = listEngine.dnaOf(version).valueOf(list, ROLLS);
         if (!Double.isNaN(rolls)) {
             pools.forEach(pool -> pool.getAsJsonObject().addProperty(GiftList.ROLLS, rolls));
         }
