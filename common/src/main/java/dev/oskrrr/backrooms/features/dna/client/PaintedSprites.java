@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.dna.client;
 
 import dev.oskrrr.backrooms.features.dna.Picture;
+import dev.oskrrr.backrooms.features.dna.PictureLibrary;
 import dev.oskrrr.backrooms.features.dna.PicturePainter;
 import dev.oskrrr.backrooms.features.dna.Version;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -18,6 +19,7 @@ public final class PaintedSprites {
     private final TextureAtlas atlas;
     private final AtlasSize size;
     private final int padding;
+    private final PictureLibrary library;
     private final Map<Key, TextureAtlasSprite> known = new ConcurrentHashMap<>();
     private final List<PaintedSprite> shown = new ArrayList<>();
     private List<PaintedSprite> waiting = new ArrayList<>();
@@ -26,11 +28,12 @@ public final class PaintedSprites {
     private volatile boolean isFull;
     private boolean isClosed;
 
-    public PaintedSprites(TextureAtlas atlas, AtlasSize size, int padding) {
+    public PaintedSprites(TextureAtlas atlas, AtlasSize size, int padding, PictureLibrary library) {
         TextureAtlasSprite spare = atlas.getSprite(SpareSprite.idIn(atlas.location()));
         this.atlas = atlas;
         this.size = size;
         this.padding = padding;
+        this.library = library;
         this.space = new SpareSpace(spare.getX() + padding, spare.getY() + padding, spare.contents().width(), spare.contents().height());
     }
 
@@ -50,7 +53,7 @@ public final class PaintedSprites {
     private TextureAtlasSprite repaint(Key key, TextureAtlasSprite vanilla) {
         PaintableSprite source = (PaintableSprite) vanilla.contents();
         Picture original = source.backrooms$picture();
-        Picture picture = new PicturePainter(key.seed()).paint(original, key.name().toString(), key.version());
+        Picture picture = new PicturePainter(key.seed(), library).paint(original, key.name().toString(), key.version());
         if (picture == original) {
             return vanilla;
         }

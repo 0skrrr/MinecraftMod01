@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import java.util.stream.IntStream;
+
 record Patch(int column, int row, int width, int height) {
     private static final int ROW_SHIFT = 16;
 
@@ -7,35 +9,14 @@ record Patch(int column, int row, int width, int height) {
         return DnaRandom.mix(((long) row << ROW_SHIFT) + column + 1);
     }
 
-    Patch movedTo(int newColumn, int newRow) {
-        return new Patch(newColumn, newRow, width, height);
+    int[] cells(CellGrid grid) {
+        return IntStream.range(0, width * height).map(place -> grid.cellAt(column + place % width, row + place / width)).toArray();
     }
 
-    void markIn(CellGrid grid) {
-        for (int down = 0; down < height; down++) {
-            for (int right = 0; right < width; right++) {
-                grid.mark(grid.wrapColumn(column + right), grid.wrapRow(row + down));
-            }
-        }
-    }
-
-    boolean touchesAny(CellGrid marked) {
-        for (int down = 0; down < height; down++) {
-            for (int right = 0; right < width; right++) {
-                if (marked.isMarked(marked.wrapColumn(column + right), marked.wrapRow(row + down))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    void copyTo(Patch target, Picture source, Picture picture, CellGrid grid) {
-        for (int down = 0; down < height; down++) {
-            for (int right = 0; right < width; right++) {
-                picture.copyCell(source, grid.wrapColumn(column + right), grid.wrapRow(row + down),
-                        grid.wrapColumn(target.column + right), grid.wrapRow(target.row + down));
-            }
-        }
+    int[] cellsAround(CellGrid grid) {
+        int wide = width + 2;
+        return IntStream.range(0, wide * (height + 2))
+                .filter(place -> place % wide == 0 || place % wide == wide - 1 || place / wide == 0 || place / wide == height + 1)
+                .map(place -> grid.cellAt(column - 1 + place % wide, row - 1 + place / wide)).toArray();
     }
 }

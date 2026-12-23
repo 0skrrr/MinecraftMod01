@@ -1,21 +1,44 @@
 # DNA for textures
 
-Every layer damages the pictures of blocks, fluids and items a little and paints over the holes. Versions and numbers are described in [DNA and versions](dna.md). The reasons are in [decision 0007](../decisions/0007-textures-painted-into-the-games-atlases.md).
+Every layer damages the pictures of blocks, fluids and items a little and paints over the holes. Versions and numbers are described in [DNA and versions](dna.md). The reasons are in [decision 0007](../decisions/0007-textures-painted-into-the-games-atlases.md) and [decision 0018](../decisions/0018-gaps-are-filled-by-guessing-the-original.md).
 
 ## How a layer paints
 
 A picture is treated as a grid of 16 cells per side, whatever its resolution. A 64×64 resource pack therefore gets the same patches as vanilla, only sharper.
 
 1. **Prune.** Patches of 1 to 4 cells per side are wiped. On average that is 1% of the picture per layer, so about 4 in 10 textures change in one layer.
-2. **Fill.** For each patch the painter looks at 8 random places in what is left of the same picture. Places whose surroundings look like the surroundings of the hole are more likely to be copied into it.
+2. **Forget.** Each word of the picture's name is forgotten with a 1% chance, as with [other things](dna.md#clues).
+3. **Fill.** Each patch is [guessed](#guessing-a-hole), or imagined once the name is forgotten. The colours always come from what is left of the same picture.
 
 Layer N paints on layer N−1's picture. A `1-31,33` block goes through layers 1 to 31 and then 33.
 
-- Every draw comes from the hashed world seed, the layer and the texture's name, so all players see the same picture.
+- Every draw comes from the hashed world seed, the layer and the texture's name, so all players with the same resource packs see the same picture.
 - All frames of an animation get the same patches, so lava still flows.
 - Opaque pictures stay opaque. Pictures with holes, such as glass, doors and items, can lose or gain see-through parts.
 - A layer that would make a picture completely invisible is skipped.
 - Pictures stop changing below layer 10,000, like the numbers.
+
+### Guessing a hole
+
+The painter compares two kinds of sources and takes the one that would have painted the cells around the hole best:
+
+- **Up to 8 pictures with a similar name and the same grid,** such as birch planks for oak planks. For a hole in the oak planks, the painter looks at the same spot of the birch planks, finds other cells of the birch planks with that colour, and copies what the oak planks have there. So the pattern comes from birch and the colours from oak.
+- **16 random places in the picture itself.** That works for pictures without relatives and for even patterns.
+
+When a layer doesn't recognise the picture any more, it imagines: it looks at 8 random places in the picture and picks one, more likely one whose surroundings fit.
+
+This is how much of the wiped area looks exactly as it did in vanilla, for 200 textures each and 24 skins:
+
+| Layer | Blocks | Blocks before | Items | Items before | Skins | Skins before |
+|---|---|---|---|---|---|---|
+| 1 | 66% | 32% | 86% | 42% | 89% | 79% |
+| 30 | 62% | 33% | 78% | 39% | 87% | 76% |
+| 100 | 50% | 31% | 64% | 38% | 79% | 72% |
+| 300 | 34% | 31% | 42% | 36% | 73% | 72% |
+
+"Before" is the painter that only imagined.
+
+**The other pictures are the vanilla ones,** not those of the layer above. Otherwise painting one texture would mean painting all of its relatives first.
 
 ## What follows which version
 
@@ -37,6 +60,8 @@ If the space ever fills up, sprites that don't fit look like vanilla, and all ch
 | Part | Job |
 |---|---|
 | `Picture`, `PicturePainter` | The pixels, and the painting itself. No client classes, so it is easy to test |
+| `PictureLibrary`, `Sketch` | All pictures of an atlas or all skins by name, and one of them reduced to a colour per cell |
+| `PictureRepair`, `CellSource` | Fills one hole, and a way to choose which cell is copied into another |
 | `Patch`, `CellGrid`, `ColorDistance` | A piece of the grid, the wiped cells, and how alike two colours are |
 | `SpareSprite`, `SpareSpace` | The empty sprite in the atlas, and who gets which spot in it |
 | `PaintedSprites` | The painted sprites of one atlas |
@@ -46,7 +71,7 @@ If the space ever fills up, sprites that don't fit look like vanilla, and all ch
 
 Chunks are built on several threads. A sprite is painted on the thread that needs it first and queued. The queue is drawn into the atlas on the render thread right after the finished chunks are uploaded, so a chunk never appears before its sprites. Items are drawn at the start of the frame.
 
-The atlas closes its pictures when resources reload. Painting and closing take the same lock, because reading a closed picture would crash the game.
+The atlas closes its pictures when resources reload. Painting and closing take the same lock, because reading a closed picture would crash the game. The library reads its pictures only while painting, under that lock too.
 
 Models from other mods that use NeoForge's extra vertex normals, vertex colours or model data lose them on a mutated texture. Vanilla models have none.
 
@@ -56,5 +81,5 @@ Models from other mods that use NeoForge's extra vertex normals, vertex colours 
 - Blocks held by endermen, in minecarts and in block displays look vanilla.
 - A block brought from another layer shows the ordinary look of the layer while it falls or is pushed, because clients aren't told its version until it lands.
 - Shapes and models don't change.
-- The first view of something at layer 10,000 takes about 25 ms per texture. At layer 300 it is a few milliseconds.
+- The first view of something at layer 10,000 takes about 25 ms per texture. At layer 300 it is 1 to 2 milliseconds.
 - Tested without Sodium or other mods that replace chunk rendering.

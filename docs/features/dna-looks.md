@@ -6,7 +6,7 @@ A creature here is every entity with a model of its own: mobs, armor stands, boa
 
 ## Skins
 
-A skin is painted like the picture of a block, with three differences:
+A skin is painted like the [picture of a block](dna-textures.md#how-a-layer-paints), and holes are guessed from skins with a similar name, such as a white horse from a brown one. There are three differences:
 
 - **Patches are 1 to 4 pixels per side** of the vanilla skin. That is the same size in the world as on a block. A resource pack with sharper skins gets the same patches, only sharper.
 - **The outline stays.** A skin never gains or loses see-through pixels, and the unused parts of the picture are never copied into the used ones. Otherwise most creatures would be full of holes after 100 layers.
@@ -51,13 +51,14 @@ To see a creature of any layer anywhere:
 | `Body` | The parts of one model. Puts them into the changed shape and back |
 | `CreatureLooks`, `DrawnCreature` | Know which creature is being drawn |
 | `PaintedSkins`, `PaintedSkin`, `SkinPainter` | The painted skins, one of them, and the painting itself |
+| `SkinLibrary` | Reads skins, and knows the names of all of them |
 | `TexturedType` | Makes a copy of the game's draw settings with another picture |
 
 **Clients compute everything.** They get the version of an entity from the server, as for [right-clicks](dna-use.md#how-it-is-built), now also for things that aren't alive. Dropped items and experience orbs are left out, because they have no model of their own. The world seed and the version decide the rest, so all players see the same.
 
 **Minecraft draws creatures in two steps.** First it collects what to draw, then it draws everything sorted by picture. `EntityRenderDispatcherMixin` remembers the creature during the first step, and `SubmitNodeCollectionMixin` gives everything it collects the painted skin and the changed shape. That one place covers all creatures and their clothes. `ModelFeatureRendererMixin` bends the model right before it is drawn and straightens it afterwards, because all cows share one model.
 
-**Skins are painted in the background,** in about 5 to 100 ms at layer 300 and half a second at layer 10,000. Until then the creature has its vanilla skin. At most 512 painted skins are kept. They are dropped when resources reload, when the player changes dimension, or when the least used one has to make room.
+**Skins are painted in the background,** in about 10 to 300 ms at layer 300 and one or two seconds at layer 10,000. Until then the creature has its vanilla skin. At most 512 painted skins are kept. They are dropped when resources reload, when the player changes dimension, or when the least used one has to make room.
 
 Drawing a mutated creature takes about 1 µs longer per model. A vanilla creature only takes a check of its version.
 
