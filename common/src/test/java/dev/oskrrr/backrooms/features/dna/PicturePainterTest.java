@@ -21,7 +21,7 @@ class PicturePainterTest {
     private static final long SEED = 42L;
     private static final String NAME = "minecraft:block/test";
 
-    private final PicturePainter painter = new PicturePainter(SEED);
+    private final PicturePainter painter = new PicturePainter(SEED, PictureLibrary.EMPTY);
 
     @Test
     void vanillaVersionKeepsThePicture() {
@@ -31,12 +31,12 @@ class PicturePainterTest {
 
     @Test
     void sameSeedPaintsTheSamePicture() {
-        assertEquals(0, differences(paint(100), new PicturePainter(SEED).paint(colorful(SIDE), NAME, Version.ordinary(100))));
+        assertEquals(0, differences(paint(100), new PicturePainter(SEED, PictureLibrary.EMPTY).paint(colorful(SIDE), NAME, Version.ordinary(100))));
     }
 
     @Test
     void seedAndNameChangeThePicture() {
-        assertNotEquals(0, differences(paint(100), new PicturePainter(SEED + 1).paint(colorful(SIDE), NAME, Version.ordinary(100))));
+        assertNotEquals(0, differences(paint(100), new PicturePainter(SEED + 1, PictureLibrary.EMPTY).paint(colorful(SIDE), NAME, Version.ordinary(100))));
         assertNotEquals(0, differences(paint(100), painter.paint(colorful(SIDE), NAME + "2", Version.ordinary(100))));
     }
 

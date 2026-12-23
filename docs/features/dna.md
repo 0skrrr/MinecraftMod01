@@ -84,6 +84,8 @@ Numbers of blocks stay high because many blocks share the same ones.
 
 **The game's own code counts as an answer.** Most behaviour isn't in the [library](dna-behaviour.md#the-library) and is only known as "as usual". Putting that back would be cheating, so the engine compares what it means instead, such as "runs the code of doors". A door that lost it gets it back only if the most similar thing also runs the code of doors.
 
+Pictures are guessed too, in [their own way](dna-textures.md#guessing-a-hole).
+
 ### Imagining
 
 A layer imagines when it doesn't recognise the thing any more, or when nothing it looks at has a value to offer. The chance to recognise it is the share of clues that are left: about 90% in layer 10, 37% in layer 100 and 5% in layer 300.

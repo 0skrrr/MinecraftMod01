@@ -53,6 +53,10 @@ public final class Picture {
         return pixel(column * cellSize + cellSize / 2, row * cellSize + cellSize / 2);
     }
 
+    int colorOf(int cell) {
+        return colorOf(cell % columns(), cell / columns());
+    }
+
     CellGrid untouchableCells() {
         CellGrid untouchable = new CellGrid(columns(), rows());
         if (keepsOutline) {
@@ -60,7 +64,7 @@ public final class Picture {
                 int column = index % width / cellSize;
                 int row = index / width / cellSize;
                 if (pixels[index] >>> ALPHA_SHIFT == 0 && column < columns() && row < rows()) {
-                    untouchable.mark(column, row);
+                    untouchable.mark(untouchable.cellAt(column, row));
                 }
             }
         }
@@ -80,7 +84,11 @@ public final class Picture {
         return new Picture(pixels.clone(), width, frameWidth, frameHeight, cellSize, keepsOutline);
     }
 
-    void copyCell(Picture source, int fromColumn, int fromRow, int toColumn, int toRow) {
+    void copyCell(Picture source, int from, int to) {
+        copyCell(source, from % columns(), from / columns(), to % columns(), to / columns());
+    }
+
+    private void copyCell(Picture source, int fromColumn, int fromRow, int toColumn, int toRow) {
         for (int frameY = 0; frameY + frameHeight <= height(); frameY += frameHeight) {
             for (int frameX = 0; frameX + frameWidth <= width; frameX += frameWidth) {
                 copySquare(source, frameX + fromColumn * cellSize, frameY + fromRow * cellSize,

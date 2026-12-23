@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class PaintedSkins {
-    private static final String PAINTABLE_FOLDER = "textures/entity/";
     private static final int MOST_SKINS = 512;
     private static final float LOAD_FACTOR = 0.75F;
 
@@ -20,7 +19,7 @@ public final class PaintedSkins {
     }
 
     static RenderType paint(RenderType vanilla, Version version, long seed) {
-        Optional<Identifier> texture = TexturedType.textureOf(vanilla).filter(found -> found.getPath().startsWith(PAINTABLE_FOLDER));
+        Optional<Identifier> texture = TexturedType.textureOf(vanilla).filter(SkinLibrary::holds);
         return texture.map(found -> skinOf(new SkinKey(found, version, seed)).putOn(vanilla)).orElse(vanilla);
     }
 
@@ -46,5 +45,6 @@ public final class PaintedSkins {
     public static void forgetAll() {
         SKINS.values().forEach(PaintedSkin::close);
         SKINS.clear();
+        SkinLibrary.forget();
     }
 }

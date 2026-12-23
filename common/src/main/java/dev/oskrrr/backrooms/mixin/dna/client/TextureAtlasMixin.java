@@ -7,6 +7,7 @@ import dev.oskrrr.backrooms.features.dna.client.Looks;
 import dev.oskrrr.backrooms.features.dna.client.PaintableAtlas;
 import dev.oskrrr.backrooms.features.dna.client.PaintedSprite;
 import dev.oskrrr.backrooms.features.dna.client.PaintedSprites;
+import dev.oskrrr.backrooms.features.dna.client.Pictures;
 import dev.oskrrr.backrooms.features.dna.client.SpareSprite;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.SpriteLoader;
@@ -67,7 +68,7 @@ public abstract class TextureAtlasMixin implements PaintableAtlas {
         TextureAtlasSprite spare = texturesByName.get(SpareSprite.idIn(location));
         if (spare != null) {
             int padding = ((TextureAtlasSpriteAccessor) spare).backrooms$padding();
-            Looks.onAtlasReady(location, new PaintedSprites((TextureAtlas) (Object) this, backrooms$size(), padding));
+            Looks.onAtlasReady(location, new PaintedSprites((TextureAtlas) (Object) this, backrooms$size(), padding, Pictures.libraryOf(texturesByName)));
         }
     }
 

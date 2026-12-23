@@ -1,6 +1,6 @@
 # 0018 — Gaps are filled by guessing the original
 
-**Status: accepted for numbers, recipes, trades, gifts, behaviour and creatures (issue #52).** It replaces the filling step of [decision 0006](0006-dna-for-facts-and-versions.md) and the "always invented" rule of [decision 0010](0010-fire-and-fluids-follow-what-spreads-them.md).
+**Status: accepted (issue #52).** It replaces the filling step of [decision 0006](0006-dna-for-facts-and-versions.md) and the "always invented" rule of [decision 0010](0010-fire-and-fluids-follow-what-spreads-them.md).
 
 ## Context
 
@@ -15,6 +15,8 @@ A gap used to be filled with the value of a random thing that looked a bit simil
 - **Sizes and speeds are compared as real values.** Compared with vanilla, every creature would have size 1 and every guess would be perfect.
 - **One engine for everything.** Fire, fluids and body parts use it too, although they have little to compare with.
 
+- **Pictures take the pattern from others and the colours from themselves.** That way a door stays brown when it is guessed from a white one.
+
 ## Alternatives considered
 
 - **Restoring the original with some chance.** Simple, but it isn't a guess, and its mistakes would make no sense.
@@ -22,6 +24,9 @@ A gap used to be filled with the value of a random thing that looked a bit simil
 - **Guessing without forgetting.** Tried on paper. Names never change, so layer 300 would still look like layer 10, and nothing strange would be left.
 - **Rare words count more.** Tried. It made oak logs more similar to oak planks than to birch logs, and more guesses were wrong.
 - **Rewriting the game's code.** Ruled out by [decision 0002](0002-everything-as-data.md). Behaviour is still built from the library.
+
+- **Copying pixels from similar pictures.** It would paint white spots into brown planks.
+- **Comparing pictures with the relatives of the same layer.** That is what the engine does for facts, but here one texture would need hundreds of others to be painted first.
 
 ## Consequences
 
