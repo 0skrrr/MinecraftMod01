@@ -1,6 +1,6 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), and what they do on [contact](dna-contact.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md), and what they [trade](dna-trades.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
 A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
 
@@ -29,7 +29,7 @@ A few things follow from this:
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
 - **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some borrowed tables give nothing. A table that a data pack or command gave to one creature is left alone.
-- **Shearing, laying eggs and trading** don't change yet.
+- **Shearing and laying eggs** don't change yet.
 
 ## Versions
 
@@ -46,7 +46,7 @@ Every entity carries its version, also when it is the ordinary one of the place 
 | A bee in a hive, a parrot on a shoulder | Kept |
 | From before this feature | The ordinary version of the place where it is first loaded |
 
-Whatever a creature drops, lays, gives or gets sheared for has its version too. So does fire it lights, such as with a blaze's fireball.
+Whatever a creature drops, lays, gives, sells or gets sheared for has its version too. So does fire it lights, such as with a blaze's fireball.
 
 To see a creature of any layer anywhere, summon it with its version:
 
@@ -75,7 +75,7 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 
 ## Known limits
 
-- Trades, model parts and textures don't change yet.
+- Model parts and textures don't change yet.
 - Mobs in copied structures and builds aren't copied yet.
 - Layers have no natural mobs. They come from outside, from spawn eggs or from commands.
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.

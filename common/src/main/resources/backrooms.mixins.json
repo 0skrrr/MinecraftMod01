@@ -12,6 +12,7 @@
     "builds.LevelChunkMixin",
     "builds.PistonBaseBlockMixin",
     "copies.WorldGenRegionAccessor",
+    "dna.AbstractVillagerMixin",
     "dna.BiomeManagerAccessor",
     "dna.BlockItemMixin",
     "dna.BlockStateBaseMixin",
