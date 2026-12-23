@@ -1,6 +1,6 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md), and what they [trade](dna-trades.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, what goes on in their [minds](dna-minds.md), what they do on [contact](dna-contact.md) and when you [use](dna-use.md) them, and what they [trade](dna-trades.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
 A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
 
@@ -29,7 +29,7 @@ A few things follow from this:
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
 - **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some borrowed tables give nothing. A table that a data pack or command gave to one creature is left alone.
-- **Shearing and laying eggs** don't change yet.
+- **Laying eggs** doesn't change yet, and neither does what shearing gives.
 
 ## Versions
 
@@ -65,7 +65,7 @@ To see a creature of any layer anywhere, summon it with its version:
 | `CreatureBehaviours` | Called by the mixins for bodies, sounds and drops |
 | `LootVersions` | Finds the version of whatever is dropping loot |
 
-**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so a client never needs to know a creature's version. The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
+**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so clients don't compute them. They only use a creature's version for [right-clicks](dna-use.md#how-it-is-built). The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
 
 **The version that is active on the thread** also decides the version of new entities. While a creature from elsewhere ticks, its version is active, as with [fire and fluids](dna-fire-and-fluids.md#how-it-is-built). A creature that is at home needs no active version.
 

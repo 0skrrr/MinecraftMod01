@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShearsItem;
 
 import java.util.Optional;
 
@@ -21,6 +22,10 @@ public final class CreatureUse {
         return isFeeding(creature, player.getItemInHand(hand))
                 ? Optional.empty()
                 : LayerCreatures.rulesOf(creature).contact().use().map(behaviour -> use(behaviour, creature, player));
+    }
+
+    public static boolean resistsShears(LivingEntity creature, ItemStack held) {
+        return held.getItem() instanceof ShearsItem && LayerCreatures.rulesOf(creature).contact().use().isPresent();
     }
 
     public static ItemStack markGoods(LivingEntity creature, ItemStack goods) {

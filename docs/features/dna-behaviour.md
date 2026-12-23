@@ -2,7 +2,7 @@
 
 Every layer changes what a few blocks do. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0009](../decisions/0009-behaviour-from-a-shared-library.md).
 
-This page covers blocks. [Fire and fluids](dna-fire-and-fluids.md), [creatures](dna-creatures.md) and [contact with creatures](dna-contact.md) have pages of their own. World rules follow in a later slice of build step 6.
+This page covers blocks. [Fire and fluids](dna-fire-and-fluids.md), [creatures](dna-creatures.md), [contact with creatures](dna-contact.md) and [using creatures](dna-use.md) have pages of their own. World rules follow in a later slice of build step 6.
 
 ## Triggers
 
