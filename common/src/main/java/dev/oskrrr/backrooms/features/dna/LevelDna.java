@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -56,6 +57,7 @@ public final class LevelDna {
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
     private @Nullable TradeVersions trades;
+    private @Nullable GiftVersions gifts;
 
     private LevelDna(int layer, long seed) {
         this.layer = layer;
@@ -141,6 +143,13 @@ public final class LevelDna {
             trades = new TradeVersions(registries, seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         }
         return trades;
+    }
+
+    GiftVersions gifts(HolderLookup.Provider registries, HolderLookup.RegistryLookup<LootTable> tables) {
+        if (gifts == null || !gifts.wereReadFrom(tables)) {
+            gifts = new GiftVersions(registries, tables, seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        }
+        return gifts;
     }
 
     public void keepNotesIn(BlockNotes savedNotes) {

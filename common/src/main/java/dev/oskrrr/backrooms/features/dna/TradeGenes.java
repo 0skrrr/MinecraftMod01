@@ -22,7 +22,6 @@ final class TradeGenes {
     private static final List<JsonNumber> NUMBERS = List.of(PRICE, EXTRA_PRICE, AMOUNT, USES, EXPERIENCE, PRICE_SWING);
     private static final String GOODS_CHANGES = "given_item_modifiers";
     private static final List<String> GOODS_PARTS = List.of(GOODS, GOODS_CHANGES, "double_trade_price_enchantments");
-    private static final String STRUCTURE_SEARCH = "\"minecraft:exploration_map\"";
 
     private final JsonChoice<JsonFacts> wanted;
     private final JsonChoice<JsonFacts> goods;
@@ -67,7 +66,7 @@ final class TradeGenes {
     }
 
     private static boolean searchesForStructure(JsonFacts trade) {
-        return trade.data().has(GOODS_CHANGES) && trade.data().get(GOODS_CHANGES).toString().contains(STRUCTURE_SEARCH);
+        return StructureSearch.isIn(trade.data());
     }
 
     private static JsonObject goodsOf(JsonFacts trade) {
