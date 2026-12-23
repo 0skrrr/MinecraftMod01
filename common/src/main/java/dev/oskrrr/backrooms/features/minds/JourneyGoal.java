@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 abstract class JourneyGoal extends UrgeGoal {
+    private static final double ARRIVED = 1.0;
+
     private @Nullable Vec3 destination;
 
     JourneyGoal(PathfinderMob mob, Flag... flags) {
@@ -28,7 +30,11 @@ abstract class JourneyGoal extends UrgeGoal {
     @Override
     public void start() {
         super.start();
-        if (destination != null) {
+        travel();
+    }
+
+    final void travel() {
+        if (destination != null && !destination.closerThan(mob.position(), ARRIVED)) {
             mob.getNavigation().moveTo(destination.x, destination.y, destination.z, 0, speed());
         }
     }

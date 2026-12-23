@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), and mobs in [DNA for creatures](dna-creatures.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), and what mobs want in [DNA for minds](dna-minds.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md).
 
 ## Genes
 

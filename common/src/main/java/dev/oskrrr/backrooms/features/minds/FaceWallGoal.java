@@ -14,7 +14,7 @@ import java.util.Optional;
 final class FaceWallGoal extends JourneyGoal {
     private static final double FARTHEST_WALL = 12.0;
 
-    private @Nullable Vec3 wall;
+    private @Nullable Vec3 towardsWall;
 
     FaceWallGoal(PathfinderMob mob) {
         super(mob, Flag.MOVE, Flag.LOOK);
@@ -26,7 +26,7 @@ final class FaceWallGoal extends JourneyGoal {
                 .map(this::lookTowards)
                 .filter(hit -> hit.getType() == HitResult.Type.BLOCK)
                 .min(Comparator.comparingDouble(hit -> hit.getLocation().distanceToSqr(mob.getEyePosition())));
-        wall = nearest.map(HitResult::getLocation).orElse(null);
+        towardsWall = nearest.map(hit -> hit.getDirection().getOpposite().getUnitVec3()).orElse(null);
         return nearest.map(this::inFrontOf);
     }
 
@@ -43,11 +43,14 @@ final class FaceWallGoal extends JourneyGoal {
 
     @Override
     boolean canGoOn() {
-        return wall != null;
+        return towardsWall != null;
     }
 
     @Override
     void act() {
-        mob.getLookControl().setLookAt(wall);
+        mob.getLookControl().setLookAt(mob.getEyePosition().add(towardsWall));
+        if (mob.getNavigation().isDone() && isTimeToDecide()) {
+            travel();
+        }
     }
 }

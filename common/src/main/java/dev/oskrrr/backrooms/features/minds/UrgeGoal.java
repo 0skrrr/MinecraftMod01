@@ -11,7 +11,6 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import java.util.EnumSet;
 import java.util.List;
 
-
 abstract class UrgeGoal extends Goal {
     private static final int TICKS_BETWEEN_LOOKS = 20;
     private static final int LONGEST_TICKS = 600;
