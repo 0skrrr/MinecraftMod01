@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PicturePainterTest {
     private static final int SIDE = 16;
+    private static final int SKIN_WIDTH = 64;
+    private static final int SKIN_HEIGHT = 32;
     private static final int OPAQUE = 0xFF000000;
     private static final long SEED = 42L;
     private static final String NAME = "minecraft:block/test";
@@ -99,6 +101,35 @@ class PicturePainterTest {
     }
 
     @Test
+    void skinsKeepTheirOutline() {
+        Picture vanilla = skin(1);
+        Picture painted = painter.paint(vanilla, NAME, Version.ordinary(300));
+        assertNotEquals(0, differences(vanilla, painted));
+        for (int y = 0; y < SKIN_HEIGHT; y++) {
+            for (int x = 0; x < SKIN_WIDTH; x++) {
+                assertEquals(vanilla.pixel(x, y) & OPAQUE, painted.pixel(x, y) & OPAQUE);
+            }
+        }
+    }
+
+    @Test
+    void colorsOfUnusedSkinNeverShowUp() {
+        Set<Integer> used = visibleColorsOf(skin(1));
+        assertTrue(used.containsAll(visibleColorsOf(painter.paint(skin(1), NAME, Version.ordinary(300)))));
+    }
+
+    @Test
+    void largerSkinsGetTheSamePatches() {
+        Picture small = painter.paint(skin(1), NAME, Version.ordinary(100));
+        Picture large = painter.paint(skin(4), NAME, Version.ordinary(100));
+        for (int y = 0; y < SKIN_HEIGHT; y++) {
+            for (int x = 0; x < SKIN_WIDTH; x++) {
+                assertEquals(small.pixel(x, y), large.pixel(4 * x + 1, 4 * y + 2));
+            }
+        }
+    }
+
+    @Test
     void pictureStopsChangingBelowTheDeepestMutatingLayer() {
         int deepest = MutationEngine.DEEPEST_MUTATING_LAYER;
         assertEquals(0, differences(paint(deepest), paint(Integer.MAX_VALUE)));
@@ -111,6 +142,21 @@ class PicturePainterTest {
     private static Picture colorful(int side) {
         int[] pixels = IntStream.range(0, side * side).map(index -> OPAQUE | index * 0x010307).toArray();
         return new Picture(pixels, side, side, side);
+    }
+
+    private static Picture skin(int scale) {
+        int width = SKIN_WIDTH * scale;
+        int[] pixels = IntStream.range(0, width * SKIN_HEIGHT * scale).map(index -> {
+            int x = index % width / scale;
+            int y = index / width / scale;
+            boolean isUsed = x < SKIN_WIDTH / 2 || y >= SKIN_HEIGHT / 2;
+            return (isUsed ? OPAQUE : 0) | y * SKIN_WIDTH + x;
+        }).toArray();
+        return Picture.ofSkin(pixels, width, scale);
+    }
+
+    private static Set<Integer> visibleColorsOf(Picture picture) {
+        return new HashSet<>(IntStream.of(pixelsOf(picture)).filter(pixel -> (pixel & OPAQUE) != 0).boxed().toList());
     }
 
     private static Picture enlarged(Picture picture, int scale) {

@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.mixin.dna.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.oskrrr.backrooms.features.dna.Picture;
 import dev.oskrrr.backrooms.features.dna.client.PaintableSprite;
+import dev.oskrrr.backrooms.features.dna.client.Pictures;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
@@ -72,12 +73,6 @@ public class SpriteContentsMixin implements PaintableSprite {
 
     @Override
     public SpriteContents backrooms$repaintedAs(Picture picture) {
-        NativeImage image = new NativeImage(picture.width(), picture.height(), false);
-        for (int y = 0; y < picture.height(); y++) {
-            for (int x = 0; x < picture.width(); x++) {
-                image.setPixel(x, y, picture.pixel(x, y));
-            }
-        }
-        return new SpriteContents(name, new FrameSize(width, height), image, backrooms$animation, additionalMetadata, backrooms$texture);
+        return new SpriteContents(name, new FrameSize(width, height), Pictures.imageOf(picture), backrooms$animation, additionalMetadata, backrooms$texture);
     }
 }

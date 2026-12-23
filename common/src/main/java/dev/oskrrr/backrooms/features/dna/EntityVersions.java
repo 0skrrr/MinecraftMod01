@@ -40,8 +40,8 @@ public final class EntityVersions {
             CreatureRules after = LayerCreatures.rulesOf(creature);
             after.shapeBody(creature);
             CreatureBehaviours.changeMind(creature, after.mind());
-            CreatureSync.onChanged(creature);
         }
+        CreatureSync.onChanged(entity);
     }
 
     public static void giveFromItem(Entity entity, ItemStack item) {

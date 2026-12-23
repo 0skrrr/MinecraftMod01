@@ -52,7 +52,7 @@ Models from other mods that use NeoForge's extra vertex normals, vertex colours 
 
 ## Known limits
 
-- Things drawn with entity textures don't change yet: chests, beds, signs, banners, shulker boxes, shields and worn armour.
+- Some things drawn with entity textures don't change yet: chests, beds, signs, banners, shulker boxes and shields. Creatures and worn armour do, see [DNA for how creatures look](dna-looks.md).
 - Blocks held by endermen, in minecarts and in block displays look vanilla.
 - A block brought from another layer shows the ordinary look of the layer while it falls or is pushed, because clients aren't told its version until it lands.
 - Shapes and models don't change.
