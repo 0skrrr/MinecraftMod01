@@ -84,4 +84,4 @@ Walls can only be lost or avoided, because every creature refuses them already.
 - Goals that only one kind of mob has, such as a bee's flowers, a squid's fleeing or an enderman's freezing, belong to no drive and always stay.
 - Slimes, magma cubes, ghasts, phantoms and bats can lose drives but don't get urges, because they don't walk along paths. Squids and shulkers get them but can hardly follow them.
 - Wide mobs, such as cows and pigs, can open doors but don't fit through them.
-- What a mob does to you when it hits or touches you doesn't change yet.
+- What a mob does to you when it hits or touches you is part of [DNA for contact](dna-contact.md).
