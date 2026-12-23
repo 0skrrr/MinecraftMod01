@@ -45,7 +45,7 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
         Gene<EntityType<?>> voice = Gene.fromLibrary("creature.voice", voices.size(), _ -> Gene.AS_USUAL);
         Gene<EntityType<?>> drops = Gene.fromLibrary(
                 "creature.drops", lootTables.size(), type -> type.getDefaultLootTable().isPresent() ? Gene.AS_USUAL : Gene.ABSENT);
-        List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops), MindGenes.ALL.stream())
+        List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops), MindGenes.ALL.stream(), ContactGenes.ALL.stream())
                 .flatMap(Function.identity())
                 .toList();
         return new CreatureGenes(new Species<>(genes, creatures), voice, voices, drops, lootTables);

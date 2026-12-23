@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class BlockActions {
@@ -15,12 +16,12 @@ final class BlockActions {
     }
 
     static void crumble(Encounter encounter, double chance) {
-        BlockPos pos = encounter.pos();
-        if (encounter.level() instanceof ServerLevel level
+        if (encounter.cause() instanceof Cause.OfBlock(_, BlockPos pos, BlockState state)
+                && encounter.level() instanceof ServerLevel level
                 && encounter.entity() instanceof Player player
                 && player.mayBuild()
                 && player.mayInteract(level, pos)
-                && encounter.state().getDestroySpeed(level, pos) >= 0.0F
+                && state.getDestroySpeed(level, pos) >= 0.0F
                 && level.getRandom().nextDouble() < chance) {
             level.destroyBlock(pos, true, player);
         }
@@ -30,6 +31,6 @@ final class BlockActions {
         LivingEntity entity = encounter.entity();
         Vec3 behind = entity.position().subtract(Vec3.directionFromRotation(0.0F, entity.getYRot()).scale(distance));
         encounter.level().playSound(null, behind.x, behind.y, behind.z,
-                encounter.state().getSoundType().getStepSound(), SoundSource.BLOCKS, ECHO_VOLUME, ECHO_PITCH);
+                encounter.cause().footsteps().getStepSound(), SoundSource.BLOCKS, ECHO_VOLUME, ECHO_PITCH);
     }
 }

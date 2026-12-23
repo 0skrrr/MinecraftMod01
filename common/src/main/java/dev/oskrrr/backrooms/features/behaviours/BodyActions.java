@@ -14,7 +14,7 @@ final class BodyActions {
     }
 
     static void hurt(Encounter encounter, double damage) {
-        encounter.entity().hurt(encounter.level().damageSources().generic(), (float) damage);
+        encounter.entity().hurt(encounter.cause().damage(encounter.entity()), (float) damage);
     }
 
     static void ignite(Encounter encounter, double seconds) {
