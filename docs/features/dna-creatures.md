@@ -1,6 +1,6 @@
 # DNA for creatures
 
-Every layer changes the bodies, voices and drops of its mobs, and every entity remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
+Every layer changes the bodies, voices and drops of its mobs, and what goes on in their [minds](dna-minds.md). Every entity also remembers which layer it comes from. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0011](../decisions/0011-creatures-carry-their-version.md).
 
 A "creature" is anything alive except players and the ender dragon, so armor stands count too. Boats, arrows and other entities carry a version but have no genes yet.
 
@@ -75,7 +75,7 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 
 ## Known limits
 
-- What a creature wants, how it finds its way, trades, model parts and textures don't change yet.
+- Trades, model parts and textures don't change yet.
 - Mobs in copied structures and builds aren't copied yet.
 - Layers have no natural mobs. They come from outside, from spawn eggs or from commands.
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.

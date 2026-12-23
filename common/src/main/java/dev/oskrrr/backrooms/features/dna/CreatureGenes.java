@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,7 +25,8 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
     static final BodyGene STRENGTH = BodyGene.proportional("creature.strength", 1.0, 20.0, Attributes.ATTACK_DAMAGE);
     static final BodyGene SIGHT = BodyGene.proportional("creature.sight", 8.0, 64.0, Attributes.FOLLOW_RANGE);
     static final BodyGene STEADINESS = BodyGene.added("creature.steadiness", 0.0, 1.0, Attributes.KNOCKBACK_RESISTANCE);
-    static final List<BodyGene> BODY = List.of(SIZE, SPEED, HEALTH, STRENGTH, SIGHT, STEADINESS);
+    static final BodyGene CLIMBING = BodyGene.invented("creature.climbing", 0.0, 2.5, Attributes.STEP_HEIGHT);
+    static final List<BodyGene> BODY = List.of(SIZE, SPEED, HEALTH, STRENGTH, SIGHT, STEADINESS, CLIMBING);
     static final Gene<EntityType<?>> PITCH = Gene.<EntityType<?>>decimal("creature.pitch", -1.0, 1.0, _ -> 0.0).neverBorrowed();
 
     private static final Set<EntityType<?>> UNTOUCHED = Set.of(EntityType.PLAYER, EntityType.ENDER_DRAGON);
@@ -43,7 +45,9 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
         Gene<EntityType<?>> voice = Gene.fromLibrary("creature.voice", voices.size(), _ -> Gene.AS_USUAL);
         Gene<EntityType<?>> drops = Gene.fromLibrary(
                 "creature.drops", lootTables.size(), type -> type.getDefaultLootTable().isPresent() ? Gene.AS_USUAL : Gene.ABSENT);
-        List<Gene<EntityType<?>>> genes = Stream.concat(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops)).toList();
+        List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops), MindGenes.ALL.stream())
+                .flatMap(Function.identity())
+                .toList();
         return new CreatureGenes(new Species<>(genes, creatures), voice, voices, drops, lootTables);
     }
 }

@@ -29,6 +29,11 @@ record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, At
                 List.of(attribute), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (vanilla, mutated) -> mutated / vanilla - 1.0);
     }
 
+    static BodyGene invented(String name, double min, double max, Holder<Attribute> attribute) {
+        BodyGene borrowed = added(name, min, max, attribute);
+        return new BodyGene(borrowed.gene().neverBorrowed(), borrowed.attributes(), borrowed.operation(), borrowed.amount());
+    }
+
     static BodyGene added(String name, double min, double max, Holder<Attribute> attribute) {
         return new BodyGene(
                 Gene.decimal(name, min, max, type -> vanillaValue(type, attribute)),

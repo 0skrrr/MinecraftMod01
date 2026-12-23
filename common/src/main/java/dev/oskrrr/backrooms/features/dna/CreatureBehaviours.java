@@ -1,8 +1,11 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.minds.Mind;
+import dev.oskrrr.backrooms.features.minds.MindedMob;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Optional;
@@ -15,6 +18,16 @@ public final class CreatureBehaviours {
         CreatureRules rules = LayerCreatures.rulesOf(creature);
         if (!rules.body().isEmpty()) {
             rules.shapeBody(creature);
+        }
+    }
+
+    public static void wakeNewborn(Mob mob) {
+        changeMind(mob, LayerCreatures.rulesOf(mob).mind());
+    }
+
+    static void changeMind(LivingEntity creature, Mind mind) {
+        if (creature instanceof MindedMob mob && !mind.equals(mob.backrooms$mind())) {
+            mob.backrooms$useMind(mind);
         }
     }
 
