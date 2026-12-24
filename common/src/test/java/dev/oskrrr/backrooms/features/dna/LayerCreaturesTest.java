@@ -168,6 +168,23 @@ class LayerCreaturesTest {
     }
 
     @Test
+    void footstepsAreKeptLostOrBorrowed() {
+        CreatureGenes genes = CreatureGenes.vanilla();
+        double spider = genes.footsteps().valueOf(SoundEvents.SPIDER_STEP);
+        assertEquals(Optional.of(SoundEvents.SPIDER_STEP), with(EntityType.COW, genes.steps(), spider).footsteps().piece());
+        assertTrue(with(EntityType.COW, genes.steps(), Gene.NOTHING).footsteps().isNothing());
+        assertEquals(spider, takenOver(genes.steps(), EntityType.VILLAGER, EntityType.SPIDER));
+        assertEquals(Gene.AS_USUAL, takenOver(genes.steps(), EntityType.VILLAGER, EntityType.PILLAGER));
+        assertTrue(Double.isNaN(takenOver(genes.steps(), EntityType.COW, EntityType.VILLAGER)));
+    }
+
+    @Test
+    void silenceIsShorterOrLonger() {
+        assertEquals(4.0, with(EntityType.COW, CreatureGenes.SILENCE, 2.0).silence());
+        assertEquals(0.25, with(EntityType.COW, CreatureGenes.SILENCE, -2.0).silence());
+    }
+
+    @Test
     void dropsAreKeptLostOrBorrowed() {
         Optional<ResourceKey<LootTable>> own = EntityType.COW.getDefaultLootTable();
         Gene<EntityType<?>> drops = CreatureGenes.vanilla().drops();

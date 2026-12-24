@@ -1,6 +1,6 @@
 # DNA and versions
 
-Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), what mobs want in [DNA for minds](dna-minds.md), what they do when used in [DNA for using creatures](dna-use.md), what traders offer in [DNA for trades](dna-trades.md), what creatures give away in [DNA for bartering and gifts](dna-gifts.md), and how they look in [DNA for how creatures look](dna-looks.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md) and, for the way gaps are filled, in [decision 0018](../decisions/0018-gaps-are-filled-by-guessing-the-original.md).
+Every layer changes a few facts about the blocks and items in it. This page covers numbers and versions. Pictures are described in [DNA for textures](dna-textures.md), what blocks do in [DNA for behaviour](dna-behaviour.md), how fire burns and fluids flow in [DNA for fire and fluids](dna-fire-and-fluids.md), the bodies of mobs in [DNA for creatures](dna-creatures.md), what mobs want in [DNA for minds](dna-minds.md), what they do when used in [DNA for using creatures](dna-use.md), what traders offer in [DNA for trades](dna-trades.md), what creatures give away in [DNA for bartering and gifts](dna-gifts.md), how they look in [DNA for how creatures look](dna-looks.md), what everything sounds like in [DNA for sounds](dna-sounds.md), and the rules of the place itself in [DNA for world rules](dna-world-rules.md). The reasons are in [decision 0006](../decisions/0006-dna-for-facts-and-versions.md) and, for the way gaps are filled, in [decision 0018](../decisions/0018-gaps-are-filled-by-guessing-the-original.md).
 
 ## Genes
 
@@ -50,6 +50,7 @@ Clues say what kind of thing something is. Birch planks have the words `birch` a
 | Block | Its class in the game's code, the sound it breaks with |
 | Item | Its class in the game's code |
 | Creature | Its category, such as monster or animal |
+| Place | The sky, skylight, ceiling and time of its dimension |
 | Recipe | Its station |
 | Trade, gift, fire, fluid | None |
 
@@ -161,6 +162,7 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 | `LayerElements` | The changed fire and fluids of one version |
 | `LayerItems` | Gives items their version and numbers |
 | `LayerCreatures`, `EntityVersions` | The changed creatures of one version, and the version of every entity |
+| `WorldRules` | The changed rules of a layer itself |
 | `CopiedData` | Finds the items and creatures in the saved data of a copied block or mob |
 | `BlockNotes`, `WorldNotes` | The noted versions of one dimension, and the saved file with all of them |
 | `NoteTracker` | Notes, moves and forgets versions when blocks change |

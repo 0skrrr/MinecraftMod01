@@ -16,6 +16,8 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 | Steadiness | How hard it is to push | 0 to 1 |
 | Voice | Which creature it sounds like | Any creature with a full voice, or silence |
 | Pitch | How high its voice is | Half to double |
+| Footsteps | What its steps [sound](dna-sounds.md) like | Any creature's steps, or silence |
+| Silence | How long it is quiet between two cries | A quarter to four times |
 | Drops | What it leaves when it dies | Any creature's loot table, or nothing |
 
 Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar creatures. A donkey that lost its size is measured by a horse or a mule.
@@ -28,7 +30,7 @@ Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessi
 A few things follow from this:
 
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
-- **A voice is the ambient, hurt and death sound.** Footsteps and warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
+- **A voice is the ambient, hurt and death sound.** Warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some tables give nothing to another creature. A table that a data pack or command gave to one creature is left alone.
 - **What shearing gives** doesn't change yet.
 

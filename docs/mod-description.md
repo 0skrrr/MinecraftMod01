@@ -239,11 +239,15 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 
 ## Sound and picture
 
+**Decided**
+
+- Sounds and lights mutate like everything else: the sounds of blocks, mobs and items, and the way lamps shine.
+- There is no VHS look. Other mods already do that.
+
 **Proposed**
 
 - No music. Only room tone, light hum and distant noises made from vanilla sounds, damaged by the mutation engine too.
-- An optional VHS look for found-footage fans, off by default.
-- Flickering lights and VHS effects each get their own off switch for photosensitive players. Important sounds have subtitles.
+- Flickering lights get an off switch for photosensitive players. Important sounds have subtitles.
 
 ## Multiplayer
 
@@ -299,7 +303,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 6. **DNA for behaviour:** blocks first, then fire and fluids, then entities, then world rules.
 7. **Hybrid crafting:** mix items from different layers. Before this step, mixed ingredients don't craft anything.
 8. **Inventions:** new blocks, items and creatures in the spare slots.
-9. **Atmosphere:** sound, lights and the optional VHS look.
+9. **Atmosphere:** sounds and lights.
 
 ## Open questions
 

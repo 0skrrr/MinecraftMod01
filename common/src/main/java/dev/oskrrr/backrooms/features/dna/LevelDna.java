@@ -9,6 +9,7 @@ import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
@@ -25,7 +26,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public final class LevelDna {
-    public static final LevelDna VANILLA = new LevelDna(Layers.OVERWORLD, 0L);
+    public static final LevelDna VANILLA = new LevelDna(Layers.OVERWORLD, 0L, RegistryAccess.EMPTY);
 
     private static final int REMEMBERED_VERSIONS = 256;
 
@@ -42,6 +43,8 @@ public final class LevelDna {
     private final Supplier<MutationEngine<EntityType<?>>> creatureEngine;
     private final Supplier<LayerCreatures> ordinaryCreatures;
     private final Supplier<LayerItems> items;
+    private final Supplier<WorldRules> worldRules;
+    private final SoundDna sounds;
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
@@ -59,7 +62,7 @@ public final class LevelDna {
     private @Nullable TradeVersions trades;
     private @Nullable GiftVersions gifts;
 
-    private LevelDna(int layer, long seed) {
+    private LevelDna(int layer, long seed, HolderLookup.Provider registries) {
         this.layer = layer;
         this.seed = seed;
         this.ordinary = Version.ordinary(layer);
@@ -73,10 +76,12 @@ public final class LevelDna {
         this.creatureEngine = Suppliers.memoize(() -> engine(CreatureGenes.vanilla().species(), seed));
         this.ordinaryCreatures = Suppliers.memoize(() -> mutatedCreatures(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
+        this.sounds = new SoundDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        this.worldRules = Suppliers.memoize(() -> worldRulesOf(PlaceGenes.readVanilla(registries)));
     }
 
-    public static LevelDna create(ResourceKey<Level> dimension, long seed) {
-        return new LevelDna(LayerKeys.numberOf(dimension).orElse(Layers.OVERWORLD), seed);
+    public static LevelDna create(ResourceKey<Level> dimension, long seed, HolderLookup.Provider registries) {
+        return new LevelDna(LayerKeys.numberOf(dimension).orElse(Layers.OVERWORLD), seed, registries);
     }
 
     public static LevelDna of(BlockGetter blocks) {
@@ -132,6 +137,14 @@ public final class LevelDna {
                 Stream.of(ordinaryBlocks.get()),
                 notes.versionsIn(chunk).stream().map(broughtBlocks::getUnchecked)).toList();
         return state -> versions.stream().anyMatch(blocks -> blocks.lightEmission(state, state.getLightEmission()) != 0);
+    }
+
+    WorldRules worldRules() {
+        return isMutated() ? worldRules.get() : WorldRules.VANILLA;
+    }
+
+    SoundDna sounds() {
+        return sounds;
     }
 
     public LayerItems items() {
@@ -194,6 +207,10 @@ public final class LevelDna {
         return version.equals(Version.VANILLA)
                 ? LayerCreatures.VANILLA
                 : LayerCreatures.of(CreatureGenes.vanilla(), creatureEngine.get().dnaOf(version));
+    }
+
+    private WorldRules worldRulesOf(PlaceGenes places) {
+        return places.layer() == null ? WorldRules.VANILLA : WorldRules.of(places, engine(places.species(), seed).dnaOf(ordinary));
     }
 
     private static <T> MutationEngine<T> engine(Species<T> species, long seed) {
