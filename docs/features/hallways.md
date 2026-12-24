@@ -14,7 +14,7 @@ Bedrock closes the layer at y -64 and y 319. Dark oak planks fill the space betw
 
 Everything except the [staircases](#staircases) and drops is made of the woodland mansion's own structure pieces: corridor floors, carpets, walls, doors and 40 kinds of rooms. The mod reads them from the player's copy of the game when a layer loads, so its jar contains no Mojang files, and a data pack that changes the mansion changes the hallways too.
 
-There are no mobs, and the chests are empty. The Overworld's structures are copied into the hallways too, see [Copied structures](copies.md).
+There are no mobs, and the chests in the mansion rooms are empty. Some corners hold a block or a chest with something the layer [invented](inventions.md). The Overworld's structures are copied into the hallways too, see [Copied structures](copies.md).
 
 ## Passages
 

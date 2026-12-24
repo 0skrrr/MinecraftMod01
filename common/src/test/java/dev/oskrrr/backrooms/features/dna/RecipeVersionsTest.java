@@ -3,6 +3,8 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
+import dev.oskrrr.backrooms.features.inventions.ItemInvention;
+import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -40,6 +42,7 @@ import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -85,7 +88,7 @@ class RecipeVersionsTest {
         SimpleJsonResourceReloadListener.scanDirectory(data, FileToIdConverter.registry(Registries.RECIPE), ops, Recipe.CODEC, recipes);
         vanilla = new ArrayList<>();
         recipes.forEach((id, recipe) -> vanilla.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe)));
-        items = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, MutationEngine.DEFAULT_MUTATION_CHANCE), VERSION);
+        items = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, MutationEngine.DEFAULT_MUTATION_CHANCE), VERSION, _ -> LayerInventions.NONE);
         calm = recipes(SEED, NEVER);
         mutating = recipes(SEED, MutationEngine.DEFAULT_MUTATION_CHANCE);
     }
@@ -159,7 +162,7 @@ class RecipeVersionsTest {
 
     @Test
     void smithingGivesTheNewItemItsOwnNumbersAndKeepsTheRest() {
-        LayerItems wild = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, 1.0), VERSION);
+        LayerItems wild = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, 1.0), VERSION, _ -> LayerInventions.NONE);
         ItemStack sword = wild.withVersion(new ItemStack(Items.DIAMOND_SWORD), FIFTH);
         sword.set(DataComponents.REPAIR_COST, 7);
         SmithingRecipeInput input = new SmithingRecipeInput(
@@ -270,6 +273,19 @@ class RecipeVersionsTest {
         ItemStack box = versioned(Items.SHULKER_BOX, version);
         box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 7))));
         return box;
+    }
+
+    @Test
+    void inventionsAreCraftedWithoutDestroyingStoredItems() {
+        ItemInvention invention = new ItemInvention(Items.BUNDLE, Blocks.CACTUS, Optional.empty(), Optional.empty(), Optional.empty());
+        LayerInventions inventions = new LayerInventions(Map.of(), Map.of(Items.PAPER, invention));
+        LayerItems inventive = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, NEVER), VERSION, _ -> inventions);
+        ItemStack cactus = versioned(Items.CACTUS, FIFTH);
+        CraftingInput empty = grid(2, 1, cactus, versioned(Items.BUNDLE, FIFTH));
+        CraftingInput full = grid(2, 1, cactus, fullBundle(FIFTH));
+        assertTrue(calm.find(RecipeType.CRAFTING, empty, null, inventive).orElseThrow().value().assemble(empty).is(Items.PAPER));
+        assertTrue(calm.find(RecipeType.CRAFTING, full, null, inventive).isEmpty());
+        assertTrue(craft(calm, empty).isEmpty());
     }
 
     private static ItemStack fullBundle(Version version) {

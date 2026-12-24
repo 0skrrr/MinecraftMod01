@@ -1,10 +1,12 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.BlockInvention;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Map;
 import java.util.Optional;
 
 public final class LayerBlocks {
@@ -16,7 +18,7 @@ public final class LayerBlocks {
         this.changed = changed;
     }
 
-    static LayerBlocks of(Species<Block> species, Dna<Block> dna) {
+    static LayerBlocks of(Species<Block> species, Dna<Block> dna, Map<Block, BlockInvention> inventions) {
         Dna<Block> vanilla = new Dna<>(species, species.vanilla());
         Reference2ObjectMap<Block, ChangedFacts> changed = new Reference2ObjectOpenHashMap<>();
         for (Block block : species.things()) {
@@ -25,6 +27,7 @@ public final class LayerBlocks {
                 changed.put(block, facts);
             }
         }
+        inventions.forEach((slot, invention) -> changed.put(slot, ChangedFacts.takenFrom(invention.material(), dna)));
         return new LayerBlocks(changed);
     }
 
@@ -78,6 +81,21 @@ public final class LayerBlocks {
                     changed(block, BlockGenes.JUMP_FACTOR, vanilla, dna),
                     changed(block, BlockGenes.LIGHT_EMISSION, vanilla, dna)
                             .map(brightest -> new Light(BlockGenes.brightestLight(block), brightest.intValue())));
+        }
+
+        private static ChangedFacts takenFrom(Block material, Dna<Block> dna) {
+            return new ChangedFacts(
+                    left(material, BlockGenes.HARDNESS, dna),
+                    left(material, BlockGenes.EXPLOSION_RESISTANCE, dna),
+                    left(material, BlockGenes.FRICTION, dna),
+                    left(material, BlockGenes.SPEED_FACTOR, dna),
+                    left(material, BlockGenes.JUMP_FACTOR, dna),
+                    left(material, BlockGenes.LIGHT_EMISSION, dna).map(brightest -> new Light(0, brightest.intValue())));
+        }
+
+        private static Optional<Float> left(Block material, Gene<Block> gene, Dna<Block> dna) {
+            double value = dna.valueOf(material, gene);
+            return Double.isNaN(value) ? Optional.empty() : Optional.of((float) value);
         }
 
         private static Optional<Float> changed(Block block, Gene<Block> gene, Dna<Block> vanilla, Dna<Block> dna) {

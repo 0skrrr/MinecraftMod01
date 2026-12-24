@@ -72,10 +72,13 @@ public final class SoundBehaviours {
     }
 
     private static BlockSounds soundsAt(LevelDna dna, BlockPos pos, BlockState state) {
-        return dna.sounds().of(state.getBlock(), dna.versionAt(pos));
+        Version version = dna.versionAt(pos);
+        return dna.sounds().of(dna.inventionsOf(version).materialOf(state.getBlock()), version);
     }
 
     private static ItemSounds soundsOf(Level level, ItemStack item) {
-        return LevelDna.of(level).sounds().of(item.getItem(), ItemVersions.of(item));
+        LevelDna dna = LevelDna.of(level);
+        Version version = ItemVersions.of(item);
+        return dna.sounds().of(dna.inventionsOf(version).donorOf(item.getItem()), version);
     }
 }

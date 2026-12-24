@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms;
 
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.features.inventions.InventionCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftSpawner;
 import dev.oskrrr.backrooms.shared.services.NeoForgeNetworkHelper;
@@ -54,6 +55,7 @@ public class Backrooms {
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
         RiftCommand.register(event.getDispatcher());
+        InventionCommand.register(event.getDispatcher());
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {

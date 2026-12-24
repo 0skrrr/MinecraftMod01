@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms;
 
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.features.inventions.InventionCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftSpawner;
 import dev.oskrrr.backrooms.shared.services.Services;
@@ -17,6 +18,7 @@ public class Backrooms implements ModInitializer {
         Services.SPAWN_PLACEMENTS.applySpawnPlacements(SpawnPlacements::register);
         Services.ATTRIBUTES.applyEntityAttributeRegistrations(FabricDefaultAttributeRegistry::register);
         CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> RiftCommand.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> InventionCommand.register(dispatcher));
         ServerTickEvents.END_LEVEL_TICK.register(RiftSpawner::tick);
         ServerTickEvents.END_SERVER_TICK.register(Layers::tick);
     }

@@ -21,14 +21,16 @@ final class HallwayBuilder {
     private final ChunkBlocks blocks;
     private final HallBuilder halls;
     private final CellTest openGaps;
+    private final HallwayFinds finds;
 
-    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, OverworldGround ground, CellTest openGaps) {
+    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, OverworldGround ground, CellTest openGaps, HallwayFinds finds) {
         this.chunk = chunk;
         this.pieces = pieces;
         this.map = map;
         this.blocks = new ChunkBlocks(chunk);
         this.halls = new HallBuilder(blocks, map, ground);
         this.openGaps = openGaps;
+        this.finds = finds;
     }
 
     void build(List<StructureBlockInfo> copiedBlocks) {
@@ -68,6 +70,19 @@ final class HallwayBuilder {
         if (use == CellUse.HALL) {
             map.hallAt(cellX, storey, cellZ).ifPresent(site -> halls.addLadders(site, cellX, storey, cellZ));
         }
+        if (use == CellUse.HALLWAY && hasQuietCorners(cellX, storey, cellZ)) {
+            finds.in(cellX, storey, cellZ).filter(find -> isFree(origin.offset(find.pos()))).ifPresent(find -> blocks.place(List.of(find), origin));
+        }
+    }
+
+    private boolean hasQuietCorners(int cellX, int storey, int cellZ) {
+        StoreyPlan plan = map.planAt(cellX, storey, cellZ);
+        CellPos cell = HallwayMap.withinRegion(cellX, cellZ);
+        return plan.isCorridor(cell) || RoomShape.isOrdinary(plan.roomAt(cell).piece());
+    }
+
+    private boolean isFree(BlockPos pos) {
+        return blocks.get(pos).isAir() && blocks.get(pos.below()).isSolidRender();
     }
 
     private void buildHall(int cellX, int storey, int cellZ) {
