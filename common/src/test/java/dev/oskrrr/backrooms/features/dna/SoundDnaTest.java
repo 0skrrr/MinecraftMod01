@@ -156,6 +156,16 @@ class SoundDnaTest {
     }
 
     @Test
+    void deepLayersAreStillNoisy() {
+        SoundDna sounds = new SoundDna(7L, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        Version deep = Version.ordinary(300);
+        double silent = BlockSoundGenes.vanilla().species().things().stream()
+                .mapToInt(block -> SoundLibrary.isSilent(sounds.of(block, deep).surface(block.defaultBlockState().getSoundType()).getStepSound()) ? 1 : 0)
+                .average().orElseThrow();
+        assertTrue(silent > 0.0 && silent < 0.3, "share of silent blocks: " + silent);
+    }
+
+    @Test
     void everyMutationIsARealSound() {
         SoundDna sounds = new SoundDna(3L, ALWAYS);
         IntStream.rangeClosed(1, 3).mapToObj(Version::ordinary).forEach(version -> {

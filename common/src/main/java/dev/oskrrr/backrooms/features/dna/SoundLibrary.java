@@ -9,6 +9,8 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 record SoundLibrary(List<SoundEvent> sounds) {
+    static final double CHANCE_OF_SILENCE = 0.1;
+
     static SoundLibrary of(Stream<SoundEvent> sounds) {
         return new SoundLibrary(sounds
                 .filter(sound -> !isSilent(sound))
@@ -18,7 +20,7 @@ record SoundLibrary(List<SoundEvent> sounds) {
     }
 
     <T> Gene<T> gene(String name, ToDoubleFunction<T> vanilla) {
-        return Gene.fromLibrary(name, sounds.size(), vanilla, vanilla);
+        return Gene.fromLibrary(name, sounds.size(), vanilla, vanilla).imaginedAsNothing(CHANCE_OF_SILENCE);
     }
 
     double valueOf(SoundEvent sound) {

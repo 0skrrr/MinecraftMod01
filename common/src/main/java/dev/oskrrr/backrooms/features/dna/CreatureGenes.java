@@ -54,8 +54,9 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
                 "creature.drops", lootTables.size(), type -> type.getDefaultLootTable().isPresent() ? Gene.AS_USUAL : Gene.ABSENT,
                 type -> type.getDefaultLootTable().map(table -> Gene.valueOfPiece(lootTables.indexOf(table))).orElse(Gene.ABSENT));
         SoundLibrary footsteps = SoundLibrary.of(creatures.values().stream().map(CreatureGenes::ownFootsteps).flatMap(Optional::stream));
-        Gene<EntityType<?>> steps = Gene.fromLibrary("creature.steps", footsteps.sounds().size(), _ -> Gene.AS_USUAL,
-                type -> ownFootsteps(type).map(footsteps::valueOf).orElse(FOOTSTEPS_OF_THE_GROUND));
+        Gene<EntityType<?>> steps = Gene.<EntityType<?>>fromLibrary("creature.steps", footsteps.sounds().size(), _ -> Gene.AS_USUAL,
+                type -> ownFootsteps(type).map(footsteps::valueOf).orElse(FOOTSTEPS_OF_THE_GROUND))
+                .imaginedAsNothing(SoundLibrary.CHANCE_OF_SILENCE);
         List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops, steps, SILENCE), MindGenes.ALL.stream(), ContactGenes.ALL.stream())
                 .flatMap(Function.identity())
                 .toList();

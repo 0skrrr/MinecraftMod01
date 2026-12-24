@@ -35,7 +35,8 @@ record BlockSoundGenes(
             surface.put(kind, library.gene("block.sound." + kind.lowerCaseName(), block -> library.valueOf(kind.of(surfaceOf(block)))));
         }
         List<NoiseFamily> families = NoiseFamily.allMatching(NoiseFamily.OF_BLOCKS);
-        Gene<Block> noise = Gene.fromLibrary("block.sound.noise", families.size(), _ -> Gene.AS_USUAL, block -> Gene.codeOf(block.getClass().getName()));
+        Gene<Block> noise = Gene.<Block>fromLibrary("block.sound.noise", families.size(), _ -> Gene.AS_USUAL, block -> Gene.codeOf(block.getClass().getName()))
+                .imaginedAsNothing(SoundLibrary.CHANCE_OF_SILENCE);
         List<Gene<Block>> genes = Stream.of(surface.values(), List.of(PITCH, noise)).flatMap(Collection::stream).toList();
         return new BlockSoundGenes(new Species<>(genes, blocks, block -> List.of(block.getClass().getName())), libraries, surface, noise, families);
     }

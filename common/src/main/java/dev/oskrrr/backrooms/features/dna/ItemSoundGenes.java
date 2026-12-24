@@ -30,8 +30,10 @@ record ItemSoundGenes(
         for (ItemSound kind : ItemSound.values()) {
             own.put(kind, library.gene("item.sound." + kind.lowerCaseName(), item -> soundOf(item, kind).map(library::valueOf).orElse(Gene.ABSENT)));
         }
-        Gene<Item> strike = Gene.fromLibrary("item.sound.strike", library.sounds().size(), _ -> Gene.AS_USUAL);
-        Gene<Item> noise = Gene.fromLibrary("item.sound.noise", families.size(), _ -> Gene.AS_USUAL, item -> Gene.codeOf(item.getClass().getName()));
+        Gene<Item> strike = Gene.<Item>fromLibrary("item.sound.strike", library.sounds().size(), _ -> Gene.AS_USUAL)
+                .imaginedAsNothing(SoundLibrary.CHANCE_OF_SILENCE);
+        Gene<Item> noise = Gene.<Item>fromLibrary("item.sound.noise", families.size(), _ -> Gene.AS_USUAL, item -> Gene.codeOf(item.getClass().getName()))
+                .imaginedAsNothing(SoundLibrary.CHANCE_OF_SILENCE);
         List<Gene<Item>> genes = Stream.of(own.values(), List.of(strike, noise, PITCH)).flatMap(Collection::stream).toList();
         return new ItemSoundGenes(new Species<>(genes, items, item -> List.of(item.getClass().getName())), library, own, strike, noise, families);
     }
