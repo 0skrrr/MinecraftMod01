@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.CreatureInvention;
 import dev.oskrrr.backrooms.features.minds.Attitude;
 import dev.oskrrr.backrooms.features.minds.Drive;
 import dev.oskrrr.backrooms.features.minds.Mind;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -50,12 +52,12 @@ class LayerCreaturesTest {
         Species<EntityType<?>> species = genes.species();
         double[] values = species.vanilla().clone();
         values[species.slot(species.indexOf(type), species.indexOf(gene))] = value;
-        return LayerCreatures.of(genes, new Dna<>(species, values)).rulesOf(type);
+        return LayerCreatures.of(genes, new Dna<>(species, values), Map.of()).rulesOf(type);
     }
 
     private static Map<EntityType<?>, CreatureRules> mutated(int layer, double chance) {
         CreatureGenes genes = CreatureGenes.vanilla();
-        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer))).rules();
+        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules();
     }
 
     private static double valueWith(CreatureRules rules, EntityType<? extends LivingEntity> type, Holder<Attribute> attribute) {
@@ -76,7 +78,7 @@ class LayerCreaturesTest {
     @Test
     void untouchedCreaturesFollowTheGame() {
         CreatureGenes genes = CreatureGenes.vanilla();
-        LayerCreatures.of(genes, new Dna<>(genes.species(), genes.species().vanilla())).rules()
+        LayerCreatures.of(genes, new Dna<>(genes.species(), genes.species().vanilla()), Map.of()).rules()
                 .forEach((type, rules) -> assertEquals(CreatureRules.VANILLA, rules, type.toString()));
     }
 
@@ -155,7 +157,7 @@ class LayerCreaturesTest {
     @Test
     void lostVoiceIsSilentButWarningsStay() {
         CreatureRules creeper = with(EntityType.CREEPER, CreatureGenes.vanilla().voice(), Gene.NOTHING);
-        assertEquals(Optional.empty(), say(creeper, SoundEvents.CREEPER_HURT));
+        assertEquals(Optional.empty(), say(creeper, SoundEvents.ZOMBIE_HURT));
         assertEquals(Optional.of(new Utterance(SoundEvents.CREEPER_PRIMED, PITCH)), say(creeper, SoundEvents.CREEPER_PRIMED));
         assertEquals(Optional.of(new Utterance(SoundEvents.SHEEP_STEP, PITCH)), say(creeper, SoundEvents.SHEEP_STEP));
     }
@@ -240,5 +242,31 @@ class LayerCreaturesTest {
         long shallow = changedGenesIn(1);
         long deep = changedGenesIn(100);
         assertTrue(shallow > 0 && shallow < deep / 10, shallow + " in layer 1, " + deep + " in layer 100");
+    }
+
+    @Test
+    void inventedCreaturesTakeTheirTraitsFromTheirAncestors() {
+        CreatureRules rules = invented(EntityType.IRON_GOLEM, EntityType.COW);
+        assertEquals(100.0, valueWith(rules, EntityType.PIG, Attributes.MAX_HEALTH), EXACT);
+        assertEquals(1.0, valueWith(rules, EntityType.PIG, Attributes.KNOCKBACK_RESISTANCE), EXACT);
+        assertEquals(EntityType.COW.getDefaultLootTable(), rules.lootTable(Optional.empty()));
+        assertEquals(new Utterance(SoundEvents.ZOMBIE_HURT, 2.0F), say(rules, SoundEvents.GENERIC_HURT).orElseThrow());
+        assertEquals(Map.of(Drive.HUNT, Urge.HOP), rules.mind().urges());
+    }
+
+    @Test
+    void inventedCreaturesAreNeverTooStrong() {
+        CreatureRules rules = invented(EntityType.WARDEN, EntityType.COW);
+        assertEquals(100.0, valueWith(rules, EntityType.PIG, Attributes.MAX_HEALTH), EXACT);
+        assertEquals(0.3, valueWith(invented(EntityType.COD, EntityType.COW), EntityType.PIG, Attributes.MOVEMENT_SPEED), EXACT);
+    }
+
+    private static CreatureRules invented(EntityType<?> donor, EntityType<?> drops) {
+        CreatureInvention invention = new CreatureInvention(
+                EntityType.CHICKEN, Blocks.CACTUS, donor, EntityType.ZOMBIE, 2.0, drops, Map.of(Drive.HUNT, Urge.HOP),
+                Optional.empty(), Optional.empty(), Optional.empty());
+        CreatureGenes genes = CreatureGenes.vanilla();
+        Dna<EntityType<?>> vanilla = new Dna<>(genes.species(), genes.species().vanilla());
+        return LayerCreatures.of(genes, vanilla, Map.of(EntityType.PIG, invention)).rulesOf(EntityType.PIG);
     }
 }

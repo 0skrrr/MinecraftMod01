@@ -14,9 +14,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 public final class InventionCommand {
     private static final String LAYER = "layer";
@@ -37,7 +39,9 @@ public final class InventionCommand {
         CommandSourceStack source = context.getSource();
         Version version = Version.ordinary(layer);
         LayerInventions inventions = LevelDna.of(source.getLevel()).inventionsOf(version);
-        List<Component> names = inventions.slots().map(slot -> linkTo(slot, inventions, version)).toList();
+        List<Component> names = Stream.concat(
+                inventions.slots().map(slot -> linkTo(slot, inventions, version)),
+                inventions.creatures().entrySet().stream().map(creature -> linkTo(creature.getKey(), creature.getValue(), version))).toList();
         source.sendSuccess(() -> names.isEmpty()
                 ? Component.translatable("backrooms.inventions.command.none", layer)
                 : Component.translatable("backrooms.inventions.command.list", layer, ComponentUtils.formatList(names, name -> name)), false);
@@ -46,7 +50,16 @@ public final class InventionCommand {
 
     private static Component linkTo(Item slot, LayerInventions inventions, Version version) {
         String give = "/give @s %s[%s=\"%s\"]".formatted(BuiltInRegistries.ITEM.getKey(slot), Constants.id("version"), version);
-        return ComponentUtils.wrapInSquareBrackets(inventions.of(slot).orElseThrow().name())
-                .withStyle(style -> style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent.SuggestCommand(give)));
+        return link(inventions.of(slot).orElseThrow().name(), ChatFormatting.GREEN, give);
+    }
+
+    private static Component linkTo(EntityType<?> slot, CreatureInvention creature, Version version) {
+        String summon = "/summon %s ~ ~ ~ {\"%s\":\"%s\"}".formatted(BuiltInRegistries.ENTITY_TYPE.getKey(slot), Constants.id("version"), version);
+        return link(creature.name(), ChatFormatting.YELLOW, summon);
+    }
+
+    private static Component link(Component name, ChatFormatting colour, String command) {
+        return ComponentUtils.wrapInSquareBrackets(name)
+                .withStyle(style -> style.withColor(colour).withClickEvent(new ClickEvent.SuggestCommand(command)));
     }
 }

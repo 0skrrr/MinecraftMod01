@@ -1,8 +1,11 @@
 package dev.oskrrr.backrooms.features.inventions;
 
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.features.dna.Voice;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DebugStickItem;
 import net.minecraft.world.item.Item;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -41,11 +45,20 @@ final class Ancestors {
     private static final List<Class<? extends Item>> NOT_A_SHAPE = List.of(
             BlockItem.class, ShieldItem.class, TridentItem.class, SpawnEggItem.class, DebugStickItem.class);
 
+    private static final Set<EntityType<?>> NOT_AN_ANCESTOR = Set.of(
+            EntityType.PLAYER, EntityType.MANNEQUIN, EntityType.ARMOR_STAND, EntityType.ENDER_DRAGON);
+    private static final float WIDEST_BODY = 2.0F;
+    private static final float TALLEST_BODY = 3.0F;
+
     private static final Supplier<List<Block>> SOLID_SHAPES = Suppliers.memoize(() -> blocks(Ancestors::isSolidShape));
     private static final Supplier<List<Block>> LOOSE_SHAPES = Suppliers.memoize(() -> blocks(Ancestors::isLooseShape));
     private static final Supplier<List<Item>> ITEM_SHAPES = Suppliers.memoize(() -> items(Ancestors::isItemShape));
     private static final Map<SoundType, List<Block>> MATERIALS = new ConcurrentHashMap<>();
     private static final Map<Talent, List<Item>> DONORS = new ConcurrentHashMap<>();
+
+    private static final Supplier<List<EntityType<?>>> CREATURES = Suppliers.memoize(() -> creatures(_ -> true));
+    private static final Supplier<List<EntityType<?>>> BODIES = Suppliers.memoize(() -> creatures(Ancestors::fitsInHallways));
+    private static final Supplier<List<EntityType<?>>> VOICES = Suppliers.memoize(() -> creatures(Voice::isKnownOf));
 
     private Ancestors() {
     }
@@ -72,6 +85,26 @@ final class Ancestors {
 
     static List<Item> donorsOf(Talent talent) {
         return DONORS.computeIfAbsent(talent, wanted -> items(item -> wanted.isTalentOf(item.components())));
+    }
+
+    static List<EntityType<?>> creatures() {
+        return CREATURES.get();
+    }
+
+    static List<EntityType<?>> bodies() {
+        return BODIES.get();
+    }
+
+    static List<EntityType<?>> voices() {
+        return VOICES.get();
+    }
+
+    private static List<EntityType<?>> creatures(Predicate<EntityType<?>> filter) {
+        List<EntityType<InventedCreature>> slots = InventionSlots.creatures();
+        return BuiltInRegistries.ENTITY_TYPE.stream()
+                .filter(type -> DefaultAttributes.hasSupplier(type) && !NOT_AN_ANCESTOR.contains(type) && !slots.contains(type) && filter.test(type))
+                .sorted(Comparator.comparing(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()))
+                .toList();
     }
 
     private static List<Block> blocks(Predicate<Block> filter) {
@@ -109,6 +142,10 @@ final class Ancestors {
 
     private static boolean isBreakable(Block block) {
         return block.defaultBlockState().getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) >= 0.0F;
+    }
+
+    private static boolean fitsInHallways(EntityType<?> type) {
+        return type.getWidth() <= WIDEST_BODY && type.getHeight() <= TALLEST_BODY;
     }
 
     private static boolean isItemShape(Item item) {

@@ -1,6 +1,6 @@
 # 0022 — Inventions grow from vanilla ancestors
 
-**Status: accepted for blocks and items (issue #60).**
+**Status: accepted (issue #60).**
 
 ## Context
 
@@ -16,13 +16,16 @@ Layers that no longer recognise things should invent new blocks, items and recip
 - **The ancestors are the recipe.** A player who looks at the thing and reads its name can work out how to make it.
 - **Pictures are recoloured on the client** while the game runs, from the player's own resource packs. The mod ships no picture.
 
+- **Creatures are one kind of mob in the code.** It has its own simple brain and borrows everything else: the body from one mob, the numbers, voice and drops from others. On the client a stand-in of the body's kind is drawn in its place.
+
 ## Alternatives considered
 
+- **Creatures that really are the mob they look like,** with other numbers. That is what [mutated mobs](0011-creatures-carry-their-version.md) already are, and their goals can't be mixed freely.
 - **Registering blocks and items while the world runs.** Registries are frozen, and every client would have to be told. The [dimensions](0003-dimensions-at-runtime.md) already need this trick and it is the most fragile part of the mod.
 - **One slot that stores what it is in its data.** A single block with a block entity could be anything, but thousands of block entities are slow, and hiding neighbours would never work.
 - **Random recipes.** Nobody could find them without a list, and the mod explains nothing in the game.
 - **Names of made-up syllables.** They would hide the recipe and could form rude words.
-- **More slots.** 16 of each fill up slowly and still give deep layers more than anyone will find on one visit. Adding slots later is safe, removing them isn't.
+- **More slots.** 16 blocks, 16 items and 8 creatures fill up slowly and still give deep layers more than anyone will find on one visit. Adding slots later is safe, removing them isn't.
 
 ## Consequences
 

@@ -28,6 +28,7 @@ public final class CreatureLooks {
 
     private static @Nullable DrawnCreature drawn;
     private static Version skin = Version.VANILLA;
+    private static @Nullable Dye dye;
 
     private CreatureLooks() {
     }
@@ -39,26 +40,40 @@ public final class CreatureLooks {
             vanilla.run();
             return;
         }
-        drawn = new DrawnCreature(state.entityType, version, LevelDna.of(level).seed());
+        DrawnCreature outer = drawn;
+        DrawnCreature current = new DrawnCreature(state.entityType, version, LevelDna.of(level).seed());
+        drawn = current;
         try {
-            drawInSkin(version, vanilla);
+            drawInSkin(version, dye, vanilla);
         } finally {
-            drawn.letGo();
-            drawn = null;
+            current.letGo();
+            drawn = outer;
         }
     }
 
     public static void drawWorn(ItemStack item, Runnable vanilla) {
-        drawInSkin(ItemVersions.of(item), vanilla);
+        drawInSkin(ItemVersions.of(item), null, vanilla);
     }
 
-    private static void drawInSkin(Version version, Runnable vanilla) {
-        Version before = skin;
+    public static void drawInColoursOf(Look look, EntityRenderState state, Runnable vanilla) {
+        dye = look.dye();
+        try {
+            draw(state, vanilla);
+        } finally {
+            dye = null;
+        }
+    }
+
+    private static void drawInSkin(Version version, @Nullable Dye colours, Runnable vanilla) {
+        Version skinBefore = skin;
+        Dye dyeBefore = dye;
         skin = version;
+        dye = colours;
         try {
             vanilla.run();
         } finally {
-            skin = before;
+            skin = skinBefore;
+            dye = dyeBefore;
         }
     }
 
@@ -75,7 +90,7 @@ public final class CreatureLooks {
     public static RenderType paint(Model<?> model, RenderType type) {
         BlockGetter level = Minecraft.getInstance().level;
         boolean isUnchanged = level == null || skin.equals(Version.VANILLA) || !(model instanceof EntityModel<?>);
-        return isUnchanged ? type : PaintedSkins.paint(type, skin, LevelDna.of(level).seed());
+        return isUnchanged ? type : PaintedSkins.paint(type, new Paint(skin, LevelDna.of(level).seed(), dye));
     }
 
     static BodyShape shapeOf(Anatomy anatomy, Version version, long seed) {

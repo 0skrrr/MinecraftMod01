@@ -1,17 +1,18 @@
 # Inventions
 
-Layers don't only get things wrong. The deeper you go, the more they make up: blocks and items that never existed. Versions and the seed are described in [DNA and versions](dna.md). The reasons are in [decision 0022](../decisions/0022-inventions-grow-from-vanilla-ancestors.md).
+Layers don't only get things wrong. The deeper you go, the more they make up: blocks, items and creatures that never existed. Versions and the seed are described in [DNA and versions](dna.md). The reasons are in [decision 0022](../decisions/0022-inventions-grow-from-vanilla-ancestors.md).
 
 ## Slots
 
-Minecraft can't register new blocks or items while a world runs, so the mod registers empty slots at startup. A layer puts its own inventions into them. The same slot is a cactus-coloured stair in one layer and something else in another, so a slot only means something together with its version.
+Minecraft can't register new blocks, items or creatures while a world runs, so the mod registers empty slots at startup. A layer puts its own inventions into them. The same slot is a cactus-coloured stair in one layer and something else in another, so a slot only means something together with its version.
 
 | Slots | Kinds |
 |---|---|
 | 16 blocks | Two for each of 8 sounds: wood, stone, metal, glass, wool, grass, sand and gravel. One of the two is a full block, the other can have any shape |
 | 16 items | All alike |
+| 8 creatures | All alike |
 
-A slot without an invention is called "Nothing" and looks like dark oak planks. You only see one by using commands.
+A slot without an invention is called "Nothing" and looks like dark oak planks. You only see one by using commands. An empty creature slot vanishes at once.
 
 ## How a layer invents something
 
@@ -38,11 +39,27 @@ Everything is taken from things the game already has, as the invention's own ver
 - Blocks turn towards the player when placed. They always drop themselves, however they are broken.
 - Shapes that are two blocks high, beds, fluids and things drawn as entities, such as chests and shields, are never a shape. Neither are spawn eggs and the debug stick.
 
+## Creatures
+
+| Trait | Where it comes from |
+|---|---|
+| Body | The model and hitbox of one mob, at most 2 blocks wide and 3 blocks high |
+| Colours | A solid block. The name is made the same way: "Green Concrete Horse" |
+| Numbers | A donor: health, speed, strength, sight, steadiness and step height of any mob, as that version knows it. Health stays below 100, strength below 20 and speed below a brisk walk |
+| Voice | The ambient, hurt and death sound of another mob, at half to double the pitch |
+| Drops | The loot of another mob, as that version knows it |
+| Wishes | Three [urges](dna-minds.md), at the priorities of fear, hunting and company. Otherwise it strolls around |
+| [Contact](dna-contact.md) | What happens when it hits you, when you touch it and when you [use](dna-use.md) it. Each is nothing in half of the cases |
+
+- **All creatures walk on the ground.** One with the body of a fish or a bat does too.
+- They are kept when you leave, like pets, and never spawn by themselves.
+- The limbs are [mutated](dna-looks.md) the same way as those of the mob whose body it has.
+
 ## Where you find them
 
 | Where | What |
 |---|---|
-| Hallways | About 1 in 16 corridors and rooms has something in a corner. Two times out of three it is an invented block, otherwise a chest with 1 to 3 pieces of an invented item. Nothing is there if the layer has no invention of that kind |
+| Hallways | About 1 in 16 corridors and rooms has something in a corner. Two times out of three it is an invented block, otherwise a chest with 1 to 3 pieces of an invented item. About 1 in 320 has an invented creature. Nothing is there if the layer has no invention of that kind |
 | Crafting | The shape and the colours together, anywhere in the grid: a bucket and a cactus of layer 30 make layer 30's Cactus Bucket. A recipe the layer already has wins. Ingredients of different layers make a [hybrid](hybrids.md) |
 
 Like all recipes, it belongs to the ingredients and not to the place. Ingredients that [store items](dna-recipes.md) are safe here too.
@@ -51,7 +68,7 @@ Layers generated before this change have none in their hallways.
 
 ## Commands
 
-`/backrooms inventions [layer]` lists what a layer has invented. Click a name to get the command that gives it to you. Game masters only.
+`/backrooms inventions [layer]` lists what a layer has invented. Click a green name to get the command that gives it to you, or a yellow one to get the command that summons it. Game masters only.
 
 ## How it looks
 
@@ -66,12 +83,15 @@ After that the picture is [mutated](dna-textures.md) like any other of that vers
 | `Imagination`, `Idea`, `Trait` | Which slots have an idea in a version, and the raw numbers of its traits |
 | `InventionSlots` | Registers the slots |
 | `Ancestors` | What inventions can grow from: all shapes, colours, materials and donors |
-| `BlockInvention`, `ItemInvention`, `Talent` | What an idea means for a slot |
+| `BlockInvention`, `ItemInvention`, `Talent`, `CreatureInvention` | What an idea means for a slot |
 | `LayerInventions` | All inventions of one version. `LevelDna.inventionsOf` remembers them |
-| `InventedBlock`, `InventedBlockItem`, `InventedItem` | The registered things. They ask their version what they are |
+| `InventedBlock`, `InventedBlockItem`, `InventedItem`, `InventedCreature` | The registered things. They ask their version what they are |
 | `InventionRecipe` | Makes an invention from its shape and colours |
-| `HallwayFinds` | Places blocks and chests in the hallways |
+| `InventedRules` | Turns a creature's traits into the same rules a mutated mob has |
+| `HallwayFinds` | Places blocks, chests and creatures in the hallways |
 | `Palette`, `InventedLooks` | Recolours pictures, and draws a slot with its ancestor's model |
+
+**A creature is drawn as its body.** `InventedCreatureRenderer` keeps one mob of that kind per creature, which is never in the world. It copies the position, the rotation and the walk, and lets the game draw that mob in the new colours. So every mob's own model, layers and animations work, except those that only play for its own actions.
 
 `LayerBlocks` and `LayerBehaviours` treat an invention like a block with changed numbers and behaviours, so everything that asks for hardness, light or what happens when you step on something works without knowing about inventions. The slots themselves are not part of any species: nothing mutates them, and nothing guesses from them.
 
@@ -82,4 +102,6 @@ An invented stack carries its name, model and talent as vanilla components. A st
 - A block has one state besides its direction, so an invented fence doesn't connect and an invented trapdoor doesn't open.
 - Clients and server have to know the same blocks and items. Adding or removing a mod changes what layers invent, also in existing worlds.
 - Worn inventions look like the donor's armour on the body, without the new colours.
-- Creatures are not invented yet.
+- An invented creature can't be bred, tamed, ridden or put in a bucket, whatever its body looks like.
+- Animations that belong to an action of the mob, such as a frog's tongue, don't play.
+- A creature shows its body's own colours for a moment when a player first sees its kind, like all [painted skins](dna-looks.md).

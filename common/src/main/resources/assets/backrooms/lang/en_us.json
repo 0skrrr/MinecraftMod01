@@ -4,5 +4,13 @@
   "backrooms.inventions.name": "%s %s",
   "backrooms.inventions.nothing": "Nothing",
   "backrooms.rifts.command.noRoom": "A rift needs open air in front of it and solid blocks on both sides of the seam",
-  "backrooms.rifts.command.placed": "Placed a rift at %s, %s, %s"
+  "backrooms.rifts.command.placed": "Placed a rift at %s, %s, %s",
+  "entity.backrooms.invented_creature_1": "Nothing",
+  "entity.backrooms.invented_creature_2": "Nothing",
+  "entity.backrooms.invented_creature_3": "Nothing",
+  "entity.backrooms.invented_creature_4": "Nothing",
+  "entity.backrooms.invented_creature_5": "Nothing",
+  "entity.backrooms.invented_creature_6": "Nothing",
+  "entity.backrooms.invented_creature_7": "Nothing",
+  "entity.backrooms.invented_creature_8": "Nothing"
 }

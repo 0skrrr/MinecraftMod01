@@ -5,6 +5,7 @@ import dev.oskrrr.backrooms.features.dna.Imagination;
 import dev.oskrrr.backrooms.features.dna.Version;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,14 +19,15 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
-public record LayerInventions(Map<Block, BlockInvention> blocks, Map<Item, ItemInvention> items) {
-    public static final LayerInventions NONE = new LayerInventions(Map.of(), Map.of());
+public record LayerInventions(Map<Block, BlockInvention> blocks, Map<Item, ItemInvention> items, Map<EntityType<?>, CreatureInvention> creatures) {
+    public static final LayerInventions NONE = new LayerInventions(Map.of(), Map.of(), Map.of());
 
     public static LayerInventions of(Version version, Imagination imagination) {
         return new LayerInventions(
                 fill(InventionSlots.blocks(), BuiltInRegistries.BLOCK, version, imagination,
                         (block, idea) -> BlockInvention.from(idea, block.defaultBlockState())),
-                fill(InventionSlots.items(), BuiltInRegistries.ITEM, version, imagination, (_, idea) -> ItemInvention.from(idea)));
+                fill(InventionSlots.items(), BuiltInRegistries.ITEM, version, imagination, (_, idea) -> ItemInvention.from(idea)),
+                fill(InventionSlots.creatures(), BuiltInRegistries.ENTITY_TYPE, version, imagination, (_, idea) -> CreatureInvention.from(idea)));
     }
 
     private static <T, S extends T, I> Map<T, I> fill(
@@ -42,6 +44,10 @@ public record LayerInventions(Map<Block, BlockInvention> blocks, Map<Item, ItemI
 
     public Optional<ItemInvention> thingOf(Item slot) {
         return Optional.ofNullable(items.get(slot));
+    }
+
+    public Optional<CreatureInvention> creatureOf(EntityType<?> slot) {
+        return Optional.ofNullable(creatures.get(slot));
     }
 
     public Optional<Invention> of(Item slot) {

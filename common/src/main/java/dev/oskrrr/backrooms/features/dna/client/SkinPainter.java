@@ -15,7 +15,9 @@ final class SkinPainter {
     }
 
     private static Optional<NativeImage> paint(SkinKey key, Picture vanilla) {
-        Picture painted = new PicturePainter(key.seed(), SkinLibrary.get()).paint(vanilla, key.texture().toString(), key.version());
+        Paint paint = key.paint();
+        Picture dyed = paint.dye() == null ? vanilla : paint.dye().palette().putOn(vanilla);
+        Picture painted = new PicturePainter(paint.seed(), SkinLibrary.get()).paint(dyed, key.texture().toString(), paint.version());
         return painted == vanilla ? Optional.empty() : Optional.of(Pictures.imageOf(painted));
     }
 }

@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.features.dna.client;
 
-import dev.oskrrr.backrooms.features.dna.Version;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
@@ -18,9 +17,9 @@ public final class PaintedSkins {
     private PaintedSkins() {
     }
 
-    static RenderType paint(RenderType vanilla, Version version, long seed) {
+    static RenderType paint(RenderType vanilla, Paint paint) {
         Optional<Identifier> texture = TexturedType.textureOf(vanilla).filter(SkinLibrary::holds);
-        return texture.map(found -> skinOf(new SkinKey(found, version, seed)).putOn(vanilla)).orElse(vanilla);
+        return texture.map(found -> skinOf(new SkinKey(found, paint)).putOn(vanilla)).orElse(vanilla);
     }
 
     private static PaintedSkin skinOf(SkinKey key) {

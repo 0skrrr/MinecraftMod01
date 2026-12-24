@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -38,12 +39,12 @@ class ContactTest {
         Species<EntityType<?>> species = genes.species();
         double[] values = species.vanilla().clone();
         values[species.slot(species.indexOf(type), species.indexOf(gene))] = value;
-        return LayerCreatures.of(genes, new Dna<>(species, values)).rulesOf(type).contact();
+        return LayerCreatures.of(genes, new Dna<>(species, values), Map.of()).rulesOf(type).contact();
     }
 
     private static Collection<CreatureRules> mutated(int layer, double chance) {
         CreatureGenes genes = CreatureGenes.vanilla();
-        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer))).rules().values();
+        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules().values();
     }
 
     private static double valueOf(List<Action> library, Action action) {

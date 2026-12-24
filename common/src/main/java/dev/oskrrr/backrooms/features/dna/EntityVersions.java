@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +35,7 @@ public final class EntityVersions {
             return;
         }
         CreatureRules before = LayerCreatures.rulesOf(entity);
-        ((VersionedEntity) entity).backrooms$rememberVersion(version);
+        remember(entity, version);
         if (entity instanceof LivingEntity creature) {
             before.releaseBody(creature);
             CreatureRules after = LayerCreatures.rulesOf(creature);
@@ -42,6 +43,13 @@ public final class EntityVersions {
             CreatureBehaviours.changeMind(creature, after.mind());
         }
         CreatureSync.onChanged(entity);
+    }
+
+    static void remember(Entity entity, Version version) {
+        ((VersionedEntity) entity).backrooms$rememberVersion(version);
+        if (entity instanceof Inventable) {
+            entity.refreshDimensions();
+        }
     }
 
     public static void giveFromItem(Entity entity, ItemStack item) {
