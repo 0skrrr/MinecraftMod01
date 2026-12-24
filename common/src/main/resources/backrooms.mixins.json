@@ -39,6 +39,7 @@
     "dna.FluidNumbersMixin",
     "dna.FluidStateMixin",
     "dna.FoodDataMixin",
+    "dna.FoodPropertiesMixin",
     "dna.FootstepMixin",
     "dna.ItemStackSoundMixin",
     "dna.LavaFluidMixin",
