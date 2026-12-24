@@ -6,6 +6,8 @@
     "builds.BlockItemMixin",
     "builds.BucketItemMixin",
     "builds.ChunkMapAccessor",
+    "builds.EntitySectionManagerAccessor",
+    "builds.EntityStorageAccessor",
     "builds.FallingBlockEntityMixin",
     "builds.FireChargeItemMixin",
     "builds.FlintAndSteelItemMixin",
