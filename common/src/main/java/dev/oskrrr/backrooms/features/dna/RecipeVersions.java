@@ -62,16 +62,20 @@ public final class RecipeVersions {
     }
 
     <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
-        return IngredientVersions.shared(input, versionOf).flatMap(version -> {
-            VersionedRecipes recipes = remembered.getUnchecked(version);
-            return recipes.find(type, input, level, items).or(() -> findInvention(input, version, items));
-        });
+        Map<Version, Integer> amounts = IngredientVersions.amountsIn(input, versionOf);
+        List<Version> asked = IngredientVersions.mostCommonFirst(amounts);
+        return Mix.between(amounts).flatMap(result -> firstOf(asked, version -> remembered.getUnchecked(version).<I, T>find(type, input, level, items, result))
+                .or(() -> firstOf(asked, inventor -> findInvention(input, inventor, result, items))));
+    }
+
+    private static <R> Optional<R> firstOf(List<Version> versions, Function<Version, Optional<R>> find) {
+        return versions.stream().flatMap(version -> find.apply(version).stream()).findFirst();
     }
 
     @SuppressWarnings("unchecked")
-    private static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> findInvention(I input, Version version, LayerItems items) {
+    private static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> findInvention(I input, Version inventor, Version result, LayerItems items) {
         return input instanceof CraftingInput grid
-                ? items.inventionFrom(grid, version).filter(recipe -> StoredItems.areKeptBy(recipe.value(), grid)).map(recipe -> (RecipeHolder<T>) recipe)
+                ? items.inventionFrom(grid, inventor, result).filter(recipe -> StoredItems.areKeptBy(recipe.value(), grid)).map(recipe -> (RecipeHolder<T>) recipe)
                 : Optional.empty();
     }
 

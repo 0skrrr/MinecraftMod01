@@ -60,8 +60,8 @@ public final class LayerItems {
         }
     }
 
-    Optional<RecipeHolder<InventionRecipe>> inventionFrom(CraftingInput input, Version version) {
-        return InventionRecipe.matching(input, inventions.apply(version), stack -> crafted(stack, version));
+    Optional<RecipeHolder<InventionRecipe>> inventionFrom(CraftingInput input, Version inventor, Version result) {
+        return InventionRecipe.matching(input, inventions.apply(inventor), stack -> crafted(stack, result));
     }
 
     ItemStack crafted(ItemStack result, Version ingredients) {
@@ -69,8 +69,12 @@ public final class LayerItems {
         return result;
     }
 
+    Version versionOf(ItemStack stack) {
+        return stack.getOrDefault(versionType, Version.VANILLA);
+    }
+
     ItemStack asVanilla(ItemStack stack) {
-        Version version = stack.getOrDefault(versionType, Version.VANILLA);
+        Version version = versionOf(stack);
         ItemStack vanilla = stack.copy();
         if (!version.equals(Version.VANILLA)) {
             change(vanilla, version, Version.VANILLA);
@@ -83,7 +87,7 @@ public final class LayerItems {
         if (stack.isEmpty()) {
             return stack;
         }
-        Version original = stack.getOrDefault(versionType, Version.VANILLA);
+        Version original = versionOf(stack);
         change(stack, original, original.copiedThrough(Math.max(sourceLayer + 1, Layers.FIRST_LAYER), layer));
         stack.limitSize(stack.getMaxStackSize());
         return stack;

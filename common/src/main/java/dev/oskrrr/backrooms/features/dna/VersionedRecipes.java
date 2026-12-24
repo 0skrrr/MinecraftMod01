@@ -38,9 +38,9 @@ final class VersionedRecipes {
         return recipes;
     }
 
-    <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
+    <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items, Version result) {
         return recipes.getRecipesFor(type, input, level)
-                .map(recipe -> versionOf(recipe, items))
+                .map(recipe -> result.equals(version) ? versionOf(recipe, items) : new RecipeHolder<>(recipe.id(), giving(result, recipe.value(), items)))
                 .filter(recipe -> StoredItems.areKeptBy(recipe.value(), input))
                 .findFirst();
     }
@@ -49,20 +49,21 @@ final class VersionedRecipes {
     <T extends Recipe<?>> RecipeHolder<T> versionOf(RecipeHolder<T> recipe, LayerItems items) {
         return (RecipeHolder<T>) usable.computeIfAbsent(recipe.id(), id -> {
             RecipeHolder<?> mutated = recipes.byKey(id);
-            return new RecipeHolder<>(recipe.id(), givingThisVersion(mutated == null ? recipe.value() : mutated.value(), items));
+            return new RecipeHolder<>(recipe.id(), giving(version, mutated == null ? recipe.value() : mutated.value(), items));
         });
     }
 
-    private Recipe<?> givingThisVersion(Recipe<?> recipe, LayerItems items) {
-        return switch (recipe) {
+    @SuppressWarnings("unchecked")
+    private static <T extends Recipe<?>> T giving(Version version, T recipe, LayerItems items) {
+        return (T) switch (recipe) {
             case CraftingRecipe crafting -> new VersionedCrafting(crafting, version, items);
             case SmithingRecipe smithing -> new VersionedSmithing(smithing, version, items);
-            case SingleItemRecipe single -> withVersionedResult(single, items);
+            case SingleItemRecipe single -> withVersionedResult(version, single, items);
             default -> recipe;
         };
     }
 
-    private Recipe<?> withVersionedResult(SingleItemRecipe recipe, LayerItems items) {
+    private static Recipe<?> withVersionedResult(Version version, SingleItemRecipe recipe, LayerItems items) {
         ItemStack result = items.crafted(recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY)), version);
         if (result.isEmpty()) {
             return recipe;

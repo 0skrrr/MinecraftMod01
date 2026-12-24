@@ -99,7 +99,7 @@ A layer imagines when it doesn't recognise the thing any more, or when nothing i
 
 ## Versions
 
-An item's version is stored in the `backrooms:version` component as text, such as `1-31,33`. An item without it is vanilla. A history holds at most 64 runs; after that a copy keeps the version it had.
+An item's version is stored in the `backrooms:version` component as text, such as `1-31,33`. An item without it is vanilla. A history holds at most 64 runs; after that a copy keeps the version it had. Mixing versions makes a [hybrid](hybrids.md), whose version starts with its parents.
 
 | Where an item comes from | Version |
 |---|---|
@@ -107,6 +107,7 @@ An item's version is stored in the `backrooms:version` component as text, such a
 | Dropped, given or sold by a creature | [The creature's](dna-creatures.md#versions) |
 | Carried in from somewhere else | Unchanged |
 | Crafted, smelted or cut from `1-3` ingredients | `1-3`, see [DNA for recipes](dna-recipes.md) |
+| Crafted from different versions | A [hybrid](hybrids.md) of them |
 | A chest in the Overworld, copied by layer 3 | `1-3` |
 | A `1-31` item in a layer 32 chest, copied by layer 33 | `1-31,33` |
 
@@ -155,7 +156,7 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 | `Clues`, `Relatives` | What each thing is recognised by, and which things have most of it in common |
 | `Guesser` | Fills one gap, by guessing or by imagining |
 | `MutationEngine` | Prunes, forgets and fills, and remembers the last 32 versions |
-| `Version` | The list of layers that mutated a thing |
+| `Version` | The list of layers that mutated a thing, and the mix it started from if it is a [hybrid](hybrids.md) |
 | `LevelDna` | The entry point. Each `Level` holds one, computed when first needed |
 | `LayerBlocks` | The changed facts of one version's blocks |
 | `LayerElements` | The changed fire and fluids of one version |

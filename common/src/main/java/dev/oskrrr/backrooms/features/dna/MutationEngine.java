@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 final class MutationEngine<T> {
@@ -15,12 +16,14 @@ final class MutationEngine<T> {
     private final Species<T> species;
     private final long seed;
     private final double mutationChance;
-    private final Cache<Version, Dna<T>> remembered = CacheBuilder.newBuilder().maximumSize(REMEMBERED_VERSIONS).build();
+    private final Generation vanilla;
+    private final Cache<Version, Generation> remembered = CacheBuilder.newBuilder().maximumSize(REMEMBERED_VERSIONS).build();
 
     MutationEngine(Species<T> species, long seed, double mutationChance) {
         this.species = species;
         this.seed = seed;
         this.mutationChance = mutationChance;
+        this.vanilla = new Generation(species.vanilla(), species.clues().remembered());
     }
 
     Species<T> species() {
@@ -28,15 +31,19 @@ final class MutationEngine<T> {
     }
 
     Dna<T> dnaOf(Version version) {
+        return new Dna<>(species, generationOf(version).values());
+    }
+
+    private Generation generationOf(Version version) {
         try {
-            return remembered.get(version, () -> new Dna<>(species, mutate(version).values()));
+            return remembered.get(version, () -> mutate(version));
         } catch (ExecutionException exception) {
             throw new IllegalStateException(exception);
         }
     }
 
     private Generation mutate(Version version) {
-        Generation own = vanilla();
+        Generation own = version.mix().map(this::inherit).orElse(vanilla);
         for (Version.Run run : version.runs()) {
             int last = Math.min(run.last(), DEEPEST_MUTATING_LAYER);
             Generation ordinary = run.first() > last ? own : ordinaryIn(run.first() - 1);
@@ -49,12 +56,22 @@ final class MutationEngine<T> {
         return own;
     }
 
-    private Generation vanilla() {
-        return new Generation(species.vanilla(), species.clues().remembered());
+    private Generation inherit(Mix mix) {
+        Inheritance inheritance = new Inheritance(mix, seed);
+        List<Generation> parents = mix.parents().stream().map(parent -> generationOf(parent.version())).toList();
+        double[] values = new double[vanilla.values().length];
+        for (int slot = 0; slot < values.length; slot++) {
+            values[slot] = parents.get(inheritance.parentOf(species.slotHash(slot))).values()[slot];
+        }
+        long[] memory = new long[vanilla.memory().length];
+        for (int thing = 0; thing < memory.length; thing++) {
+            memory[thing] = parents.get(inheritance.parentOf(species.thingHash(thing))).memory()[thing];
+        }
+        return new Generation(values, memory);
     }
 
     private Generation ordinaryIn(int deepest) {
-        Generation generation = vanilla();
+        Generation generation = vanilla;
         for (int layer = 1; layer <= deepest; layer++) {
             generation = mutate(generation, generation, layer);
         }

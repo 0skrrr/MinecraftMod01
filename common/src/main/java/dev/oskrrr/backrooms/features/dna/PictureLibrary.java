@@ -31,7 +31,8 @@ public final class PictureLibrary {
     }
 
     Memory memoryOf(String name) {
-        return new Memory(places.getOrDefault(name, UNKNOWN));
+        int place = places.getOrDefault(name, UNKNOWN);
+        return new Memory(place, place == UNKNOWN ? 0L : clues.remembered()[place]);
     }
 
     private List<Sketch> relativesOf(int place, Picture picture) {
@@ -50,9 +51,13 @@ public final class PictureLibrary {
         private final int place;
         private long remembered;
 
-        private Memory(int place) {
+        private Memory(int place, long remembered) {
             this.place = place;
-            this.remembered = place == UNKNOWN ? 0L : clues.remembered()[place];
+            this.remembered = remembered;
+        }
+
+        Memory copy() {
+            return new Memory(place, remembered);
         }
 
         void forget(long layerSeed, double chance) {

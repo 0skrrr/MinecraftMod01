@@ -3,7 +3,9 @@ package dev.oskrrr.backrooms.features.dna;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class Imagination {
@@ -25,15 +27,32 @@ public final class Imagination {
     }
 
     public Optional<Idea> ideaFor(String slot, Version version) {
-        long slotHash = DnaRandom.hash(slot);
-        double[] traits = null;
+        return Optional.ofNullable(traitsIn(version, DnaRandom.hash(slot))).map(Imagination::ideaOf);
+    }
+
+    private double @Nullable [] traitsIn(Version version, long slotHash) {
+        double[] traits = version.mix().map(mix -> inherit(mix, slotHash)).orElse(null);
         for (Version.Run run : version.runs()) {
             int last = Math.min(run.last(), MutationEngine.DEEPEST_MUTATING_LAYER);
             for (int layer = run.first(); layer <= last; layer++) {
                 traits = passOn(traits, DnaRandom.combine(DnaRandom.combine(seed, layer), slotHash));
             }
         }
-        return Optional.ofNullable(traits).map(Imagination::ideaOf);
+        return traits;
+    }
+
+    private double @Nullable [] inherit(Mix mix, long slotHash) {
+        List<double[]> parents = mix.parents().stream().map(parent -> traitsIn(parent.version(), slotHash)).toList();
+        if (parents.stream().allMatch(Objects::isNull)) {
+            return null;
+        }
+        Inheritance inheritance = new Inheritance(mix, seed);
+        double[] traits = new double[TRAITS.length];
+        for (int trait = 0; trait < traits.length; trait++) {
+            int parent = inheritance.parentOf(DnaRandom.combine(slotHash, TRAIT_HASHES[trait]), index -> parents.get(index) != null);
+            traits[trait] = parents.get(parent)[trait];
+        }
+        return traits;
     }
 
     private double @Nullable [] passOn(double @Nullable [] above, long layerSeed) {

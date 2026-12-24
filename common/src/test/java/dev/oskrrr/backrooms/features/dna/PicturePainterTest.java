@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -51,6 +52,33 @@ class PicturePainterTest {
         Picture vanilla = colorful(SIDE);
         Picture brought = painter.paint(vanilla, NAME, Version.ordinary(31).copiedThrough(60, 90));
         assertNotEquals(0, differences(paint(90), brought));
+    }
+
+    @Test
+    void hybridsTakeEachPixelFromAParent() {
+        Picture shallow = paint(100);
+        Picture deep = paint(300);
+        Picture hybrid = painter.paint(colorful(SIDE), NAME, hybridOf(Version.ordinary(100), Version.ordinary(300)));
+        for (int y = 0; y < SIDE; y++) {
+            for (int x = 0; x < SIDE; x++) {
+                int pixel = hybrid.pixel(x, y);
+                assertTrue(pixel == shallow.pixel(x, y) || pixel == deep.pixel(x, y));
+            }
+        }
+        assertNotEquals(0, differences(shallow, hybrid));
+        assertNotEquals(0, differences(deep, hybrid));
+    }
+
+    @Test
+    void hybridOfUntouchedPicturesIsUntouched() {
+        Picture vanilla = colorful(SIDE);
+        String untouched = IntStream.range(0, 100).mapToObj(name -> NAME + name)
+                .filter(name -> painter.paint(vanilla, name, Version.ordinary(1)) == vanilla).findFirst().orElseThrow();
+        assertSame(vanilla, painter.paint(vanilla, untouched, hybridOf(Version.ordinary(1), Version.VANILLA)));
+    }
+
+    private static Version hybridOf(Version first, Version second) {
+        return Mix.between(Map.of(first, 1, second, 1)).orElseThrow();
     }
 
     @Test
