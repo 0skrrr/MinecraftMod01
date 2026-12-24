@@ -18,17 +18,22 @@ record CreatureRules(
         Multimap<Holder<Attribute>, AttributeModifier> body,
         Replacement<Voice> voice,
         double pitch,
+        Replacement<SoundEvent> footsteps,
+        double silence,
         Replacement<ResourceKey<LootTable>> drops,
         Mind mind,
         Contact contact
 ) {
-    static final CreatureRules VANILLA = new CreatureRules(ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual(), Mind.VANILLA, Contact.VANILLA);
+    static final CreatureRules VANILLA = new CreatureRules(
+            ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual(), 1.0, Replacement.asUsual(), Mind.VANILLA, Contact.VANILLA);
 
     static CreatureRules of(EntityType<?> type, CreatureGenes genes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
         return new CreatureRules(
                 bodyOf(type, vanilla, dna),
                 Replacement.of(type, genes.voice(), genes.voices(), dna),
                 Math.pow(2.0, dna.valueOf(type, CreatureGenes.PITCH)),
+                Replacement.of(type, genes.steps(), genes.footsteps().sounds(), dna),
+                Math.pow(2.0, dna.valueOf(type, CreatureGenes.SILENCE)),
                 Replacement.of(type, genes.drops(), genes.lootTables(), dna),
                 MindGenes.mindOf(type, dna),
                 Contact.of(type, vanilla, dna));

@@ -44,6 +44,7 @@ public final class LevelDna {
     private final Supplier<LayerCreatures> ordinaryCreatures;
     private final Supplier<LayerItems> items;
     private final Supplier<WorldRules> worldRules;
+    private final SoundDna sounds;
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
@@ -75,6 +76,7 @@ public final class LevelDna {
         this.creatureEngine = Suppliers.memoize(() -> engine(CreatureGenes.vanilla().species(), seed));
         this.ordinaryCreatures = Suppliers.memoize(() -> mutatedCreatures(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
+        this.sounds = new SoundDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         this.worldRules = Suppliers.memoize(() -> worldRulesOf(PlaceGenes.readVanilla(registries)));
     }
 
@@ -139,6 +141,10 @@ public final class LevelDna {
 
     WorldRules worldRules() {
         return isMutated() ? worldRules.get() : WorldRules.VANILLA;
+    }
+
+    SoundDna sounds() {
+        return sounds;
     }
 
     public LayerItems items() {

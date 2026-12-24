@@ -7,12 +7,18 @@
     "dna.BlockLightEngineMixin",
     "dna.ChunkLightUpdateMixin",
     "dna.ExperienceOrbMixin",
+    "dna.FallSoundMixin",
+    "dna.HorseStepSoundMixin",
     "dna.ItemEntityMixin",
     "dna.LeashableMixin",
     "dna.LightEngineAccessor",
-    "dna.LivingEntityMixin"
+    "dna.LivingEntityMixin",
+    "dna.PlaceSoundMixin",
+    "dna.StepSoundMixin"
   ],
   "client": [
+    "dna.client.BreakSoundMixin",
+    "dna.client.HitSoundMixin",
     "dna.client.LevelRendererMixin"
   ],
   "injectors": {
