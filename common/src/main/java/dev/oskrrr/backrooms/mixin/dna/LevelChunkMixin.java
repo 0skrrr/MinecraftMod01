@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.mixin.dna;
 
+import dev.oskrrr.backrooms.features.dna.Lamps;
 import dev.oskrrr.backrooms.features.dna.NoteTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -20,6 +21,8 @@ public class LevelChunkMixin {
 
     @Inject(method = "setBlockState", at = @At("HEAD"))
     private void backrooms$updateVersionOfChangedBlock(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> callback) {
-        NoteTracker.onChanged(level, (LevelChunk) (Object) this, pos, state);
+        LevelChunk chunk = (LevelChunk) (Object) this;
+        Lamps.onChanged(level, pos, chunk.getBlockState(pos), state);
+        NoteTracker.onChanged(level, chunk, pos, state);
     }
 }

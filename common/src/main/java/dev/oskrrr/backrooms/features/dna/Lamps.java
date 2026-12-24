@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
@@ -25,6 +26,7 @@ public final class Lamps {
 
     private final LevelDna dna;
     private final Map<Long, LampChunk> known = new HashMap<>();
+    private final LongSet outdated = new LongOpenHashSet();
     private final Set<Long> dark = ConcurrentHashMap.newKeySet();
 
     Lamps(LevelDna dna) {
@@ -33,6 +35,18 @@ public final class Lamps {
 
     public static void tick(Level level) {
         LevelDna.of(level).lamps().visit(level);
+    }
+
+    public static void onChanged(Level level, BlockPos pos, BlockState oldState, BlockState newState) {
+        if (LampChunk.canBeLamp(oldState) || LampChunk.canBeLamp(newState)) {
+            LevelDna.of(level).lamps().lookAgainIn(ChunkPos.pack(pos));
+        }
+    }
+
+    void lookAgainIn(long chunk) {
+        if (known.containsKey(chunk)) {
+            outdated.add(chunk);
+        }
     }
 
     boolean isDark(BlockPos pos) {
@@ -66,7 +80,8 @@ public final class Lamps {
         if (chunk == null || before == null && !hasChangedLamps(pos)) {
             return;
         }
-        LampChunk after = before == null || before.isOutdated(chunk, tick) ? LampChunk.read(chunk, dna, tick) : before;
+        boolean isOutdated = outdated.remove(pos.pack());
+        LampChunk after = before == null || isOutdated || before.isOld(chunk, tick) ? LampChunk.read(chunk, dna, tick) : before;
         known.put(pos.pack(), after);
         after.timed().forEach(lamp -> shine(level, lamp, before == null || before.chunk() != chunk || !before.hasTimedAt(lamp.pos())));
         if (before != null && before != after) {
@@ -95,6 +110,7 @@ public final class Lamps {
     private boolean isGone(Level level, long pos, LampChunk chunk) {
         boolean isGone = level.getChunkSource().getChunkNow(ChunkPos.getX(pos), ChunkPos.getZ(pos)) != chunk.chunk();
         if (isGone) {
+            outdated.remove(pos);
             chunk.timed().forEach(lamp -> dark.remove(lamp.pos().asLong()));
         }
         return isGone;

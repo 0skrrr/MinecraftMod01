@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -67,6 +68,7 @@ public final class NoteTracker {
         Map<Integer, Version> noted = NoteGroup.ungroup(payload.noted());
         if (payload.isWholeChunk()) {
             LevelDna.of(level).notes().replaceChunk(payload.chunk().pack(), noted);
+            LevelDna.of(level).lamps().lookAgainIn(payload.chunk().pack());
             return;
         }
         payload.forgotten().forEach(spot -> change(level, PlacedBlocks.unpack(payload.chunk(), spot), null));
@@ -111,6 +113,7 @@ public final class NoteTracker {
             return;
         }
         dna.notes().put(pos, after);
+        dna.lamps().lookAgainIn(ChunkPos.pack(pos));
         if (level instanceof ServerLevel serverLevel) {
             dna.changes().record(pos, before, after);
             WorldNotes.of(serverLevel.getServer()).setDirty();

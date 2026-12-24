@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 record LampChunk(LevelChunk chunk, long readAt, List<Lamp> lamps, List<Lamp> timed, LongSet timedSpots) {
     static final int MOST_TIMED = 64;
 
-    private static final int TICKS_UNTIL_OUTDATED = 40;
+    private static final int TICKS_UNTIL_OLD = 600;
 
     static LampChunk read(LevelChunk chunk, LevelDna dna, long tick) {
         List<Lamp> lamps = new ArrayList<>();
@@ -28,7 +28,7 @@ record LampChunk(LevelChunk chunk, long readAt, List<Lamp> lamps, List<Lamp> tim
         return of(chunk, tick, lamps);
     }
 
-    private static boolean canBeLamp(BlockState state) {
+    static boolean canBeLamp(BlockState state) {
         return state.getBlock() instanceof Inventable || state.getLightEmission() > 0 && !LayerElements.isElement(state.getBlock());
     }
 
@@ -38,8 +38,8 @@ record LampChunk(LevelChunk chunk, long readAt, List<Lamp> lamps, List<Lamp> tim
         return new LampChunk(chunk, tick, lamps, timed, spots);
     }
 
-    boolean isOutdated(LevelChunk current, long tick) {
-        return current != chunk || tick - readAt >= TICKS_UNTIL_OUTDATED;
+    boolean isOld(LevelChunk current, long tick) {
+        return current != chunk || tick - readAt >= TICKS_UNTIL_OLD;
     }
 
     boolean hasTimedAt(BlockPos pos) {
