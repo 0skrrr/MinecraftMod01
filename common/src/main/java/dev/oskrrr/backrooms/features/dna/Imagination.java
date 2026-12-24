@@ -1,0 +1,73 @@
+package dev.oskrrr.backrooms.features.dna;
+
+import org.jspecify.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+
+public final class Imagination {
+    private static final long BIRTH = DnaRandom.hash("birth");
+    private static final long SECOND_THOUGHT = DnaRandom.hash("second thought");
+    private static final Trait[] TRAITS = Trait.values();
+    private static final long[] TRAIT_HASHES = hashesOfTraits();
+
+    private final long seed;
+    private final double chance;
+
+    public Imagination(long seed) {
+        this(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+    }
+
+    Imagination(long seed, double chance) {
+        this.seed = seed;
+        this.chance = chance;
+    }
+
+    public Optional<Idea> ideaFor(String slot, Version version) {
+        long slotHash = DnaRandom.hash(slot);
+        double[] traits = null;
+        for (Version.Run run : version.runs()) {
+            int last = Math.min(run.last(), MutationEngine.DEEPEST_MUTATING_LAYER);
+            for (int layer = run.first(); layer <= last; layer++) {
+                traits = passOn(traits, DnaRandom.combine(DnaRandom.combine(seed, layer), slotHash));
+            }
+        }
+        return Optional.ofNullable(traits).map(Imagination::ideaOf);
+    }
+
+    private double @Nullable [] passOn(double @Nullable [] above, long layerSeed) {
+        boolean isNew = above == null;
+        if (isNew && !happens(DnaRandom.combine(layerSeed, BIRTH))) {
+            return null;
+        }
+        double[] traits = isNew ? new double[TRAITS.length] : above;
+        for (int trait = 0; trait < traits.length; trait++) {
+            long traitSeed = DnaRandom.combine(layerSeed, TRAIT_HASHES[trait]);
+            if (isNew || happens(DnaRandom.combine(traitSeed, SECOND_THOUGHT))) {
+                traits[trait] = DnaRandom.toUnit(traitSeed);
+            }
+        }
+        return traits;
+    }
+
+    private boolean happens(long hash) {
+        return DnaRandom.toUnit(hash) < chance;
+    }
+
+    private static Idea ideaOf(double[] values) {
+        Map<Trait, Double> traits = new EnumMap<>(Trait.class);
+        for (Trait trait : TRAITS) {
+            traits.put(trait, values[trait.ordinal()]);
+        }
+        return new Idea(traits);
+    }
+
+    private static long[] hashesOfTraits() {
+        long[] hashes = new long[TRAITS.length];
+        for (Trait trait : TRAITS) {
+            hashes[trait.ordinal()] = DnaRandom.hash(trait.name());
+        }
+        return hashes;
+    }
+}

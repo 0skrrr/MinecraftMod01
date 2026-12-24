@@ -1,9 +1,8 @@
 package dev.oskrrr.backrooms.mixin.dna.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.oskrrr.backrooms.features.dna.ItemVersions;
 import dev.oskrrr.backrooms.features.dna.client.Look;
-import dev.oskrrr.backrooms.features.dna.client.Looks;
+import dev.oskrrr.backrooms.features.inventions.client.InventedLooks;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
@@ -32,11 +31,11 @@ public class CuboidItemModelWrapperMixin {
             @Local(argsOnly = true) ItemStack item,
             @Local ItemStackRenderState.LayerRenderState layer
     ) {
-        Optional<Look> look = Looks.of(ItemVersions.of(item));
+        Optional<Look> look = InventedLooks.of(item);
         if (look.isEmpty()) {
             return quads;
         }
-        output.appendModelIdentityElement(look.get().version());
+        output.appendModelIdentityElement(look.get());
         layer.setParticleMaterial(look.get().paint(properties.particleMaterial()));
         return look.get().paint((List<BakedQuad>) quads);
     }

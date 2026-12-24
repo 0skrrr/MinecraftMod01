@@ -32,6 +32,8 @@ public final class BehaviourLibrary {
     private static final List<Action> ON_CONTACT = join(BY_A_CREATURE, List.of(Action.HURT));
     private static final List<Action> ON_USE_OF_A_CREATURE = join(
             join(BY_A_CREATURE, List.of(Action.HURT, Action.DISARM, Action.GIVE_MILK, Action.CARRY)), MENUS);
+    private static final List<Action> ON_USE_OF_AN_ITEM = join(
+            BY_A_CREATURE.stream().filter(action -> action != Action.THROW_AWAY && action != Action.PULL_CLOSER).toList(), MENUS);
     private static final List<Fuel> FUELS = Arrays.stream(Fuel.values()).toList();
     private static final List<Block> LEFTOVERS = List.of(
             Blocks.SAND, Blocks.GRAVEL, Blocks.CLAY, Blocks.MUD, Blocks.SNOW_BLOCK, Blocks.MOSS_BLOCK,
@@ -66,6 +68,10 @@ public final class BehaviourLibrary {
 
     public static List<Action> actionsOfUsingACreature() {
         return ON_USE_OF_A_CREATURE;
+    }
+
+    public static List<Action> actionsOfUsingAnItem() {
+        return ON_USE_OF_AN_ITEM;
     }
 
     public static List<Fuel> fuels() {

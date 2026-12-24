@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
@@ -20,7 +21,7 @@ record ItemSoundGenes(
 
     static ItemSoundGenes readVanilla() {
         Map<String, Item> items = BuiltInRegistries.ITEM.entrySet().stream()
-                .filter(entry -> entry.getValue() != Items.AIR)
+                .filter(entry -> !(entry.getValue() instanceof Inventable) && entry.getValue() != Items.AIR)
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
         List<NoiseFamily> families = NoiseFamily.allMatching(NoiseFamily.OF_ITEMS);
         SoundLibrary library = SoundLibrary.of(Stream.concat(

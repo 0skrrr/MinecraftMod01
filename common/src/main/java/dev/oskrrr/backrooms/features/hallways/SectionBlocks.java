@@ -33,6 +33,10 @@ final class SectionBlocks {
         blocks[STRATEGY.getIndex(x, y, z)] = paletteIdOf(state);
     }
 
+    BlockState get(int x, int y, int z) {
+        return palette.get(blocks[STRATEGY.getIndex(x, y, z)]);
+    }
+
     PalettedContainer<BlockState> pack() {
         int bitsPerBlock = Math.max(MIN_BITS_PER_BLOCK, Mth.ceillog2(palette.size()));
         long[] packed = new SimpleBitStorage(bitsPerBlock, blocks.length, blocks).getRaw();

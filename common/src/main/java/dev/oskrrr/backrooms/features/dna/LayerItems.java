@@ -1,18 +1,29 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.Inventable;
+import dev.oskrrr.backrooms.features.inventions.Invention;
+import dev.oskrrr.backrooms.features.inventions.InventionRecipe;
+import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+
+import java.util.Optional;
+import java.util.function.Function;
 
 public final class LayerItems {
     private final int layer;
     private final MutationEngine<Item> engine;
     private final DataComponentType<Version> versionType;
+    private final Function<Version, LayerInventions> inventions;
 
-    LayerItems(int layer, MutationEngine<Item> engine, DataComponentType<Version> versionType) {
+    LayerItems(int layer, MutationEngine<Item> engine, DataComponentType<Version> versionType, Function<Version, LayerInventions> inventions) {
+        this.inventions = inventions;
         this.layer = layer;
         this.engine = engine;
         this.versionType = versionType;
@@ -41,6 +52,18 @@ public final class LayerItems {
         return stack;
     }
 
+    public void finishInvention(ItemStack stack) {
+        Version version = stack.getOrDefault(versionType, Version.ordinary(layer));
+        boolean isFinished = stack.hasNonDefault(DataComponents.ITEM_NAME);
+        if (!isFinished && inventions.apply(version).of(stack.getItem()).isPresent()) {
+            invent(stack, version);
+        }
+    }
+
+    Optional<RecipeHolder<InventionRecipe>> inventionFrom(CraftingInput input, Version version) {
+        return InventionRecipe.matching(input, inventions.apply(version), stack -> crafted(stack, version));
+    }
+
     ItemStack crafted(ItemStack result, Version ingredients) {
         withVersion(result, ingredients).limitSize(result.getMaxStackSize());
         return result;
@@ -67,12 +90,23 @@ public final class LayerItems {
     }
 
     private void change(ItemStack stack, Version from, Version to) {
+        if (stack.getItem() instanceof Inventable) {
+            invent(stack, to);
+            return;
+        }
         Dna<Item> before = engine.dnaOf(from);
         Dna<Item> after = engine.dnaOf(to);
         stack.set(versionType, to);
         changeStackSize(stack, before, after);
         changeDurability(stack, before, after);
         changeFood(stack, before, after);
+    }
+
+    private void invent(ItemStack stack, Version version) {
+        stack.set(versionType, version);
+        inventions.apply(version).of(stack.getItem()).ifPresentOrElse(
+                invention -> invention.giveTo(stack, ancestor -> withVersion(ancestor, version)),
+                () -> Invention.reset(stack));
     }
 
     private static void changeStackSize(ItemStack stack, Dna<Item> before, Dna<Item> after) {

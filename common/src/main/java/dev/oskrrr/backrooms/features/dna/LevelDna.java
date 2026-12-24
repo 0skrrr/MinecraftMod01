@@ -5,6 +5,8 @@ import com.google.common.base.Suppliers;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import dev.oskrrr.backrooms.features.inventions.BlockInvention;
+import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
@@ -12,6 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -42,6 +45,7 @@ public final class LevelDna {
     private final Supplier<LayerElements> ordinaryElements;
     private final Supplier<MutationEngine<EntityType<?>>> creatureEngine;
     private final Supplier<LayerCreatures> ordinaryCreatures;
+    private final Imagination imagination;
     private final Supplier<LayerItems> items;
     private final Supplier<WorldRules> worldRules;
     private final SoundDna sounds;
@@ -59,6 +63,9 @@ public final class LevelDna {
     private final LoadingCache<Version, LayerCreatures> broughtCreatures = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::mutatedCreatures));
+    private final LoadingCache<Version, LayerInventions> inventions = CacheBuilder.newBuilder()
+            .maximumSize(REMEMBERED_VERSIONS)
+            .build(CacheLoader.from(this::imagined));
     private final NoteChanges changes = new NoteChanges();
     private volatile BlockNotes notes = new BlockNotes();
     private @Nullable TradeVersions trades;
@@ -77,7 +84,8 @@ public final class LevelDna {
         this.ordinaryElements = Suppliers.memoize(() -> mutatedElements(ordinary));
         this.creatureEngine = Suppliers.memoize(() -> engine(CreatureGenes.vanilla().species(), seed));
         this.ordinaryCreatures = Suppliers.memoize(() -> mutatedCreatures(ordinary));
-        this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
+        this.imagination = new Imagination(seed);
+        this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get(), this::inventionsOf));
         this.sounds = new SoundDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         this.lampDna = new LampDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         this.worldRules = Suppliers.memoize(() -> worldRulesOf(PlaceGenes.readVanilla(registries)));
@@ -121,6 +129,10 @@ public final class LevelDna {
         return version.equals(ordinary) ? ordinaryCreatures.get() : broughtCreatures.getUnchecked(version);
     }
 
+    public LayerInventions inventionsOf(Version version) {
+        return version.equals(Version.VANILLA) ? LayerInventions.NONE : inventions.getUnchecked(version);
+    }
+
     public Version contentVersionAt(BlockPos pos, BlockState state) {
         return LayerElements.isWaterlogged(state) ? ordinary : versionAt(pos);
     }
@@ -133,6 +145,11 @@ public final class LevelDna {
     public @Nullable Version noteForDropsAt(BlockPos pos) {
         Version note = notes.at(pos);
         return note == null ? changes.forgottenAt(pos) : note;
+    }
+
+    public ItemStack inventionAt(BlockPos pos, Block invented) {
+        Version note = noteForDropsAt(pos);
+        return items().withVersion(new ItemStack(invented), note == null ? ordinary : note);
     }
 
     public boolean hasNotesIn(ChunkPos chunk) {
@@ -159,7 +176,9 @@ public final class LevelDna {
     }
 
     LampHabits lampHabitsAt(BlockPos pos, BlockState state) {
-        return lampDna.of(state.getBlock(), versionAt(pos));
+        Version version = versionAt(pos);
+        BlockInvention invention = inventionsOf(version).blocks().get(state.getBlock());
+        return lampDna.of(invention == null ? state.getBlock() : invention.material(), version);
     }
 
     public LayerItems items() {
@@ -200,16 +219,20 @@ public final class LevelDna {
         return changes;
     }
 
+    private LayerInventions imagined(Version version) {
+        return LayerInventions.of(version, imagination);
+    }
+
     private LayerBlocks blocksOf(Version version) {
         return version.equals(Version.VANILLA)
                 ? LayerBlocks.VANILLA
-                : LayerBlocks.of(BlockGenes.species(), blockEngine.get().dnaOf(version));
+                : LayerBlocks.of(BlockGenes.species(), blockEngine.get().dnaOf(version), inventionsOf(version).blocks());
     }
 
     private LayerBehaviours behavioursOf(Version version) {
         return version.equals(Version.VANILLA)
                 ? LayerBehaviours.VANILLA
-                : LayerBehaviours.of(BehaviourGenes.species(), behaviourEngine.get().dnaOf(version));
+                : LayerBehaviours.of(BehaviourGenes.species(), behaviourEngine.get().dnaOf(version), inventionsOf(version).blocks());
     }
 
     private LayerElements mutatedElements(Version version) {

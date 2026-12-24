@@ -6,6 +6,7 @@ import dev.oskrrr.backrooms.features.behaviours.BehaviourLibrary;
 import dev.oskrrr.backrooms.features.behaviours.OwnCode;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import dev.oskrrr.backrooms.features.behaviours.VanillaBehaviours;
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 
@@ -44,6 +45,6 @@ record BehaviourGenes(Trigger trigger, ActionGenes<Block> genes) {
 
     private static boolean canChangeBehaviour(Block block) {
         boolean isBreakable = BlockGenes.hardness(block) >= 0.0F;
-        return isBreakable && !LayerElements.isElement(block) && !block.defaultBlockState().isAir();
+        return isBreakable && !(block instanceof Inventable) && !LayerElements.isElement(block) && !block.defaultBlockState().isAir();
     }
 }

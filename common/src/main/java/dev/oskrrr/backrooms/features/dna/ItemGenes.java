@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,7 +26,7 @@ final class ItemGenes {
 
     static Species<Item> readVanilla() {
         Map<String, Item> items = BuiltInRegistries.ITEM.entrySet().stream()
-                .filter(entry -> entry.getValue() != Items.AIR)
+                .filter(entry -> entry.getValue() != Items.AIR && !(entry.getValue() instanceof Inventable))
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
         return new Species<>(ALL, items, item -> List.of(item.getClass().getName()));
     }

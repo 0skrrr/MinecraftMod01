@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import dev.oskrrr.backrooms.features.behaviours.Behaviour;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
+import dev.oskrrr.backrooms.features.inventions.BlockInvention;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.world.level.block.Block;
 
@@ -18,7 +19,7 @@ final class LayerBehaviours {
         this.changed = changed;
     }
 
-    static LayerBehaviours of(Species<Block> species, Dna<Block> dna) {
+    static LayerBehaviours of(Species<Block> species, Dna<Block> dna, Map<Block, BlockInvention> inventions) {
         Dna<Block> vanilla = new Dna<>(species, species.vanilla());
         Map<Trigger, Map<Block, Optional<Behaviour>>> changed = new EnumMap<>(Trigger.class);
         for (BehaviourGenes genes : BehaviourGenes.ALL) {
@@ -29,6 +30,7 @@ final class LayerBehaviours {
                     blocks.put(block, behaviour);
                 }
             }
+            inventions.forEach((slot, invention) -> blocks.put(slot, Optional.ofNullable(invention.behaviours().get(genes.trigger()))));
             changed.put(genes.trigger(), blocks);
         }
         return new LayerBehaviours(changed);

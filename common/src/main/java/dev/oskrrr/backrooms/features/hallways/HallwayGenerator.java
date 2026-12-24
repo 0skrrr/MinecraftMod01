@@ -75,6 +75,7 @@ public final class HallwayGenerator extends ChunkGenerator {
             .build(CacheLoader.from(this::planSite));
     private volatile Executor serverThread;
     private volatile ServerLevel level;
+    private volatile HallwayFinds finds;
 
     public HallwayGenerator(Holder<Biome> biome, StructureTemplateManager templates, ServerLevel overworld, int layer) {
         super(new FixedBiomeSource(biome));
@@ -93,6 +94,7 @@ public final class HallwayGenerator extends ChunkGenerator {
         WorldGenContext context = ((ChunkMapAccessor) level.getChunkSource().chunkMap).backrooms$worldGenContext();
         this.serverThread = context.mainThreadExecutor();
         this.level = level;
+        this.finds = new HallwayFinds(level, layer);
     }
 
     HallwayMap mapOf(StructureManager structures, ChunkPos chunk) {
@@ -143,7 +145,7 @@ public final class HallwayGenerator extends ChunkGenerator {
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copy -> {
-            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), ground, buildHalls::hasOpenGap).build(copy.blocks());
+            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), ground, buildHalls::hasOpenGap, finds).build(copy.blocks());
             CopiedBlockTicks.schedule(chunk, copy.blocks());
             CopiedMobs.addTo(chunk, copy.mobs());
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));

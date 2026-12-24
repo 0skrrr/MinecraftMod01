@@ -10,6 +10,7 @@ import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -63,8 +64,15 @@ public final class RecipeVersions {
     <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
         return IngredientVersions.shared(input, versionOf).flatMap(version -> {
             VersionedRecipes recipes = remembered.getUnchecked(version);
-            return recipes.find(type, input, level, items);
+            return recipes.find(type, input, level, items).or(() -> findInvention(input, version, items));
         });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> findInvention(I input, Version version, LayerItems items) {
+        return input instanceof CraftingInput grid
+                ? items.inventionFrom(grid, version).filter(recipe -> StoredItems.areKeptBy(recipe.value(), grid)).map(recipe -> (RecipeHolder<T>) recipe)
+                : Optional.empty();
     }
 
     public <T extends Recipe<?>> RecipeHolder<T> versionFor(ItemStack ingredient, RecipeHolder<T> recipe, Level level) {

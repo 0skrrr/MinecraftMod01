@@ -1,8 +1,10 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.ArrayList;
@@ -17,13 +19,17 @@ record LampChunk(LevelChunk chunk, long readAt, List<Lamp> lamps, List<Lamp> tim
     static LampChunk read(LevelChunk chunk, LevelDna dna, long tick) {
         List<Lamp> lamps = new ArrayList<>();
         chunk.findBlocks(
-                state -> state.getLightEmission() > 0 && !LayerElements.isElement(state.getBlock()),
+                LampChunk::canBeLamp,
                 (pos, state) -> {
                     if (dna.blocksAt(pos).lightEmission(state, state.getLightEmission()) > 0) {
                         lamps.add(new Lamp(pos.immutable(), dna.lampHabitsAt(pos, state)));
                     }
                 });
         return of(chunk, tick, lamps);
+    }
+
+    private static boolean canBeLamp(BlockState state) {
+        return state.getBlock() instanceof Inventable || state.getLightEmission() > 0 && !LayerElements.isElement(state.getBlock());
     }
 
     static LampChunk of(LevelChunk chunk, long tick, List<Lamp> lamps) {
