@@ -1,4 +1,6 @@
 {
+  "backrooms.lamps.option.steadyLights": "Steady Lamps",
+  "backrooms.lamps.option.steadyLights.tooltip": "Stops lamps of the Backrooms from flickering, trembling and fading. Hide Sky Flashes does the same.",
   "backrooms.rifts.command.noRoom": "A rift needs open air in front of it and solid blocks on both sides of the seam",
   "backrooms.rifts.command.placed": "Placed a rift at %s, %s, %s"
 }

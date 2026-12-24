@@ -45,6 +45,8 @@ public final class LevelDna {
     private final Supplier<LayerItems> items;
     private final Supplier<WorldRules> worldRules;
     private final SoundDna sounds;
+    private final LampDna lampDna;
+    private final Lamps lamps = new Lamps(this);
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
@@ -77,6 +79,7 @@ public final class LevelDna {
         this.ordinaryCreatures = Suppliers.memoize(() -> mutatedCreatures(ordinary));
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get()));
         this.sounds = new SoundDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        this.lampDna = new LampDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         this.worldRules = Suppliers.memoize(() -> worldRulesOf(PlaceGenes.readVanilla(registries)));
     }
 
@@ -95,6 +98,10 @@ public final class LevelDna {
     public LayerBlocks blocksAt(BlockPos pos) {
         Version note = notes.at(pos);
         return note == null ? ordinaryBlocks.get() : broughtBlocks.getUnchecked(note);
+    }
+
+    public int lightEmissionAt(BlockPos pos, BlockState state, int vanilla) {
+        return lamps.isDark(pos) ? 0 : blocksAt(pos).lightEmission(state, vanilla);
     }
 
     LayerBehaviours behavioursAt(BlockPos pos) {
@@ -145,6 +152,14 @@ public final class LevelDna {
 
     SoundDna sounds() {
         return sounds;
+    }
+
+    public Lamps lamps() {
+        return lamps;
+    }
+
+    LampHabits lampHabitsAt(BlockPos pos, BlockState state) {
+        return lampDna.of(state.getBlock(), versionAt(pos));
     }
 
     public LayerItems items() {
