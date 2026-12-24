@@ -1,4 +1,4 @@
-# 0023 — Lamps colour the eye and switch the world
+# 0024 — Lamps colour the eye and switch the world
 
 **Status: accepted for the lamps slice (issue #61).**
 

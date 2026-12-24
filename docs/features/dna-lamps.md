@@ -1,6 +1,6 @@
 # DNA for lamps
 
-Every layer changes how lamps shine. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0023](../decisions/0023-lamps-colour-the-eye-and-switch-the-world.md).
+Every layer changes how lamps shine. Versions and the way a layer mutates are described in [DNA and versions](dna.md). The reasons for this part are in [decision 0024](../decisions/0024-lamps-colour-the-eye-and-switch-the-world.md).
 
 A lamp is any block that gives light in vanilla, from torches to glowing mushrooms. Fire, lava and other fluids are not lamps: they have [genes of their own](dna-fire-and-fluids.md). An [invented block](inventions.md) that glows shines like its material.
 
