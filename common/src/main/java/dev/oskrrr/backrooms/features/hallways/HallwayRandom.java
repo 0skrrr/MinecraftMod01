@@ -10,7 +10,8 @@ enum HallwayRandom {
     CROSSING_NORTH,
     PASSAGE_SOURCE,
     PASSAGE,
-    INVENTION;
+    INVENTION,
+    INVENTED_CREATURE;
 
     RandomSource at(long seed, int layer, int x, int storey, int z) {
         long hash = HashCommon.murmurHash3(seed + ordinal());

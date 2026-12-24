@@ -25,8 +25,9 @@ public final class CreatureSync {
     }
 
     public static void onReceived(Level level, CreatureVersionPayload payload) {
-        if (level.getEntity(payload.creature()) instanceof VersionedEntity entity) {
-            entity.backrooms$rememberVersion(payload.version());
+        Entity entity = level.getEntity(payload.creature());
+        if (entity != null) {
+            EntityVersions.remember(entity, payload.version());
         }
     }
 

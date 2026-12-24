@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import java.util.function.Supplier;
 
 public interface IClientRegistryHelper {
-    <T extends Entity> void registerEntityRenderer(EntityType<T> entityType, EntityRendererProvider<T> provider);
+    <T extends Entity> void registerEntityRenderer(Supplier<EntityType<T>> entityType, EntityRendererProvider<T> provider);
 
     void registerModelLayer(ModelLayerLocation location, Supplier<LayerDefinition> supplier);
 

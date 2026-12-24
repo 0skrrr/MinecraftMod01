@@ -15,5 +15,11 @@ public enum Trait {
     USE,
     USE_STRENGTH,
     HIT,
-    HIT_STRENGTH
+    HIT_STRENGTH,
+    VOICE,
+    PITCH,
+    DROPS,
+    FIRST_URGE,
+    SECOND_URGE,
+    THIRD_URGE
 }

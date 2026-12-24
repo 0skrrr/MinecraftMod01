@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -103,8 +104,26 @@ class InventionsTest {
     }
 
     @Test
+    void creaturesOnlyTakeBodiesThatFitIntoHallways() {
+        assertTrue(Ancestors.bodies().containsAll(List.of(EntityType.PIG, EntityType.ZOMBIE, EntityType.VILLAGER, EntityType.COD)));
+        assertFalse(Ancestors.bodies().stream().anyMatch(List.of(EntityType.PLAYER, EntityType.ARMOR_STAND, EntityType.GHAST, EntityType.GIANT)::contains));
+        assertFalse(Ancestors.creatures().contains(EntityType.ENDER_DRAGON));
+        assertTrue(Ancestors.voices().contains(EntityType.COW));
+    }
+
+    @Test
+    void anyIdeaBecomesACreature() {
+        for (double value : new double[]{0.0, 0.3, 0.7, ALMOST_ONE}) {
+            CreatureInvention creature = CreatureInvention.from(ideaOf(value));
+            assertTrue(Ancestors.bodies().contains(creature.body()));
+            assertTrue(creature.pitch() >= 0.5 && creature.pitch() <= 2.0);
+            assertEquals(3, creature.urges().size());
+        }
+    }
+
+    @Test
     void shapeAndColoursTogetherMakeTheInvention() {
-        LayerInventions inventions = new LayerInventions(Map.of(), Map.of(Items.PAPER, item(Items.BUCKET, Blocks.CACTUS, Talent.EATEN, Items.BREAD)));
+        LayerInventions inventions = new LayerInventions(Map.of(), Map.of(Items.PAPER, item(Items.BUCKET, Blocks.CACTUS, Talent.EATEN, Items.BREAD)), Map.of());
         assertTrue(craft(inventions, Items.BUCKET, Items.CACTUS).is(Items.PAPER));
         assertTrue(craft(inventions, Items.CACTUS, Items.BUCKET).is(Items.PAPER));
         assertTrue(craft(inventions, Items.BUCKET, Items.BUCKET).isEmpty());

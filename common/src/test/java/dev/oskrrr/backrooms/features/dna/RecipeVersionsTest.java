@@ -345,7 +345,7 @@ class RecipeVersionsTest {
     @Test
     void inventionsAreCraftedWithoutDestroyingStoredItems() {
         ItemInvention invention = new ItemInvention(Items.BUNDLE, Blocks.CACTUS, Optional.empty(), Optional.empty(), Optional.empty());
-        LayerInventions inventions = new LayerInventions(Map.of(), Map.of(Items.PAPER, invention));
+        LayerInventions inventions = new LayerInventions(Map.of(), Map.of(Items.PAPER, invention), Map.of());
         LayerItems inventive = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, NEVER), VERSION, _ -> inventions);
         ItemStack cactus = versioned(Items.CACTUS, FIFTH);
         CraftingInput empty = grid(2, 1, cactus, versioned(Items.BUNDLE, FIFTH));

@@ -27,6 +27,10 @@ public final class Look {
         this.dye = dye;
     }
 
+    @Nullable Dye dye() {
+        return dye;
+    }
+
     public List<BakedQuad> paint(List<BakedQuad> quads) {
         if (quads.isEmpty()) {
             return quads;

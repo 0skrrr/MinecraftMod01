@@ -30,7 +30,10 @@ public final class CopiedMobs {
     }
 
     static CompoundTag unsettled(CompoundTag copy, Mob mob) {
-        EntityDimensions size = mob.getDimensions(Pose.STANDING);
+        return unsettled(copy, mob.getDimensions(Pose.STANDING));
+    }
+
+    public static CompoundTag unsettled(CompoundTag copy, EntityDimensions size) {
         copy.store(NEEDED_SPACE, Vec2.CODEC, new Vec2(size.width(), size.height()));
         copy.putBoolean(PERSISTENT, true);
         return copy;

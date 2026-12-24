@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import dev.oskrrr.backrooms.features.builds.CopiedMobs;
 import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.Site;
 import net.minecraft.core.BlockPos;
@@ -72,6 +73,7 @@ final class HallwayBuilder {
         }
         if (use == CellUse.HALLWAY && hasQuietCorners(cellX, storey, cellZ)) {
             finds.in(cellX, storey, cellZ).filter(find -> isFree(origin.offset(find.pos()))).ifPresent(find -> blocks.place(List.of(find), origin));
+            finds.creatureIn(cellX, storey, cellZ).ifPresent(creature -> CopiedMobs.addTo(chunk, List.of(creature)));
         }
     }
 

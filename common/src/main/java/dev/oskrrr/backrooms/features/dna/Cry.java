@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-enum Cry {
+public enum Cry {
     AMBIENT,
     HURT,
     DEATH;

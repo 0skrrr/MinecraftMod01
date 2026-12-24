@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.features.inventions.InventionSlots;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -44,7 +45,7 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
 
     private static CreatureGenes readVanilla() {
         TreeMap<String, EntityType<?>> creatures = BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
-                .filter(entry -> DefaultAttributes.hasSupplier(entry.getValue()) && !UNTOUCHED.contains(entry.getValue()))
+                .filter(entry -> DefaultAttributes.hasSupplier(entry.getValue()) && !UNTOUCHED.contains(entry.getValue()) && !InventionSlots.creatures().contains(entry.getValue()))
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue, (first, _) -> first, TreeMap::new));
         List<Voice> voices = creatures.values().stream().map(BuiltInRegistries.ENTITY_TYPE::getKey).map(Voice::of).flatMap(Optional::stream).toList();
         List<ResourceKey<LootTable>> lootTables = creatures.values().stream().map(EntityType::getDefaultLootTable).flatMap(Optional::stream).toList();

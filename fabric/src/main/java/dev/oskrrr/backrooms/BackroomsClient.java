@@ -10,9 +10,9 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 public class BackroomsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BackroomsCommonClient.init();
         ServicesClient.CLIENT_REGISTRY.applyModelLayerRegistrations((location, supplier) -> ModelLayerRegistry.registerModelLayer(location, supplier::get));
         ServicesClient.CLIENT_REGISTRY.applyEntityRendererRegistrations(EntityRenderers::register);
-        BackroomsCommonClient.init();
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> RiftRenderer.submit(
                 context.submitNodeCollector(), context.poseStack(), context.levelState().cameraRenderState.pos));
     }
