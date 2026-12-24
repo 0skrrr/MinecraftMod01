@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 record PlaceGenes(Species<Place> species, @Nullable Place layer, Gene<Place> ambience, List<AmbientSounds> ambiences) {
@@ -44,7 +45,8 @@ record PlaceGenes(Species<Place> species, @Nullable Place layer, Gene<Place> amb
                 .filter(sounds -> !sounds.equals(AmbientSounds.EMPTY))
                 .distinct()
                 .toList();
-        Gene<Place> ambience = Gene.fromLibrary("world.ambience", ambiences.size(), place -> ambienceOf(place, ambiences));
+        ToDoubleFunction<Place> vanilla = place -> ambienceOf(place, ambiences);
+        Gene<Place> ambience = Gene.fromLibrary("world.ambience", ambiences.size(), vanilla, vanilla);
         Species<Place> species = new Species<>(Stream.concat(FIXED.stream(), Stream.of(ambience)).toList(), sorted, Place::traits);
         return new PlaceGenes(species, sorted.get(Place.LAYER), ambience, ambiences);
     }

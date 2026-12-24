@@ -56,7 +56,7 @@ NeoForge splits `MappedRegistry.register` into two methods, and only the second 
 
 - **Its own biome.** Biome attributes override dimension attributes, and vanilla's `minecraft:the_void` sets a blue sky colour. Minecraft also mixes that colour into the fog, so with the vanilla biome the dark looks navy instead of black.
 - **A real 1:1 mapping.** `min_y` (-64), `height` (384) and `coordinate_scale` (1.0) match the Overworld exactly.
-- **Dark and silent.** No skylight, no ambient light, no skybox, fixed time and no music. The only light comes from the torches in the hallways.
+- **Dark and silent.** No skylight, no ambient light, no skybox, fixed time and no music. The only light comes from the torches in the hallways. A layer can lose this and guess something else, see [DNA for world rules](dna-world-rules.md).
 
 Both files were based on vanilla's own from the 26.1 jar. In 26.1 most of a dimension type's look lives in the `attributes` map, while day and night cycles come from `default_clock` and `timelines`. Compare them again when updating Minecraft.
 
