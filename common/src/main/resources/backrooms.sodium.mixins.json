@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "dev.oskrrr.backrooms.mixin.dna.sodium",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "ChunkBuilderMeshingTaskMixin",
+    "DefaultFluidRendererMixin",
+    "LevelSliceMixin",
+    "SodiumWorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

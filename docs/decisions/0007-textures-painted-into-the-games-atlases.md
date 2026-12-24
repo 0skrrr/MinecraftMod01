@@ -25,4 +25,4 @@ Every layer damages the pictures of blocks and items, and one room can show bloc
 
 - The blocks atlas grows, with vanilla textures by estimate from 2048×2048 to 4096×2048, which takes about 22 MB more video memory with mip levels.
 - The space is limited to about 1,000 usual block sprites and 570 item sprites. See [DNA for textures](../features/dna-textures.md#limited-space).
-- Renderers that replace Minecraft's own chunk building, such as Sodium, will need their own support.
+- Renderers that replace Minecraft's own chunk building, such as Sodium, need their own support. Sodium has it, see [DNA for textures](../features/dna-textures.md#sodium-and-shader-packs).
