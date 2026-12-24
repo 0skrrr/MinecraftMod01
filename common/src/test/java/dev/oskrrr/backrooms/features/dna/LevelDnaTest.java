@@ -4,6 +4,7 @@ import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -24,8 +25,8 @@ class LevelDnaTest {
     private static final BlockPos HERE = new BlockPos(1, 70, 1);
     private static final BlockPos BROUGHT = HERE.above();
 
-    private final LevelDna overworld = LevelDna.create(Level.OVERWORLD, SEED);
-    private final LevelDna deepLayer = LevelDna.create(LayerKeys.of(DEEP), SEED);
+    private final LevelDna overworld = LevelDna.create(Level.OVERWORLD, SEED, RegistryAccess.EMPTY);
+    private final LevelDna deepLayer = LevelDna.create(LayerKeys.of(DEEP), SEED, RegistryAccess.EMPTY);
 
     @BeforeAll
     static void startMinecraft() {
