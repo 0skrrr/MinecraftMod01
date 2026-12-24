@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.builds;
 
 import dev.oskrrr.backrooms.features.dna.CopiedData;
+import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
@@ -19,6 +20,9 @@ import java.util.stream.Stream;
 
 record MobCopier(BuildSpace space, SourceWorld above) {
     private static final double FAR_AWAY = Double.MAX_VALUE;
+    private static final List<String> TIES = List.of(
+            Entity.TAG_UUID, Entity.TAG_PASSENGERS, Leashable.LEASH_TAG, LivingEntity.TAG_SLEEPING_POS, Entity.TAG_FALL_DISTANCE, Entity.TAG_FIRE);
+    private static final String HEALTH = "Health";
     private static final String MEMORIES = "memories";
     private static final String MEMORY_VALUE = "value";
     private static final String DIMENSION = "dimension";
@@ -26,7 +30,7 @@ record MobCopier(BuildSpace space, SourceWorld above) {
     List<CompoundTag> copy(Stream<CompoundTag> entities) {
         return entities
                 .flatMap(entity -> withPassengers(entity, false))
-                .filter(this::isInBuild)
+                .filter(entity -> above.number() != Layers.OVERWORLD || isInBuild(entity))
                 .flatMap(entity -> copyOf(entity).stream())
                 .toList();
     }
@@ -43,15 +47,23 @@ record MobCopier(BuildSpace space, SourceWorld above) {
     }
 
     private Optional<CompoundTag> copyOf(SavedEntity entity) {
-        CompoundTag copy = CopiedData.mutateIn(withoutTies(entity.data()), above.layer(), above.number());
-        return load(copy)
-                .filter(mob -> entity.isHeld() || isKept(mob))
-                .map(mob -> CopiedMobs.unsettled(copy, mob));
+        CompoundTag data = withoutTies(entity.data());
+        return load(data)
+                .filter(mob -> mob.isAlive() && (entity.isHeld() || isKept(mob)))
+                .flatMap(original -> mutated(data, original.getHealth() / original.getMaxHealth()));
+    }
+
+    private Optional<CompoundTag> mutated(CompoundTag data, float healthLeft) {
+        CompoundTag copy = CopiedData.mutateIn(data, above.layer(), above.number());
+        return load(copy).map(mob -> {
+            copy.putFloat(HEALTH, healthLeft * mob.getMaxHealth());
+            return CopiedMobs.unsettled(copy, mob);
+        });
     }
 
     static CompoundTag withoutTies(CompoundTag original) {
         CompoundTag copy = original.copy();
-        List.of(Entity.TAG_UUID, Entity.TAG_PASSENGERS, Leashable.LEASH_TAG, LivingEntity.TAG_SLEEPING_POS, Entity.TAG_FALL_DISTANCE).forEach(copy::remove);
+        TIES.forEach(copy::remove);
         CompoundTag memories = copy.getCompoundOrEmpty(LivingEntity.TAG_BRAIN).getCompoundOrEmpty(MEMORIES);
         List.copyOf(memories.keySet()).stream()
                 .filter(memory -> memories.getCompoundOrEmpty(memory).getCompoundOrEmpty(MEMORY_VALUE).contains(DIMENSION))

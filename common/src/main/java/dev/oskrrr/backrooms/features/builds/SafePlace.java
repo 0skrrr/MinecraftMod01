@@ -42,8 +42,8 @@ record SafePlace(CollisionGetter world, ChunkPos chunk, double width, double hei
         int floor = HallwayGrid.floorY(storey);
         int start = Mth.floor(wantedY);
         DoubleStream below = IntStream.iterate(start, y -> y >= floor, y -> y - 1).asDoubleStream();
-        DoubleStream above = IntStream.range(start + 1, floor + HallwayGrid.STOREY_HEIGHT).asDoubleStream();
-        return DoubleStream.concat(DoubleStream.of(wantedY), DoubleStream.concat(below, above));
+        DoubleStream above = IntStream.range(start + 3, floor + HallwayGrid.STOREY_HEIGHT).asDoubleStream();
+        return DoubleStream.concat(DoubleStream.of(wantedY, start + 1, start + 2), DoubleStream.concat(below, above));
     }
 
     private boolean isSafe(Vec3 feet) {

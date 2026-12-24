@@ -63,6 +63,13 @@ class SafePlaceTest {
     }
 
     @Test
+    void feetInsideTheFloorAreLiftedOut() {
+        fill(FLOOR - 1, FLOOR - 1, Blocks.OAK_PLANKS);
+        fill(FLOOR + 18, FLOOR + 18, Blocks.OAK_PLANKS);
+        assertEquals(Optional.of(new Vec3(wanted.x, FLOOR + 19, wanted.z)), placeFor(WIDTH, HEIGHT, false, false));
+    }
+
+    @Test
     void isTakenOutOfTheCeiling() {
         fill(FLOOR - 1, FLOOR - 1, Blocks.OAK_PLANKS);
         fill(FLOOR + 11, FLOOR + 20, Blocks.OAK_PLANKS);
