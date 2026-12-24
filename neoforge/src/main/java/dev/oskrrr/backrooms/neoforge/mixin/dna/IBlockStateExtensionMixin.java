@@ -22,7 +22,7 @@ public interface IBlockStateExtensionMixin {
 
     @ModifyReturnValue(method = "getLightEmission", at = @At("RETURN"))
     private int backrooms$useMutatedLight(int vanilla, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos) {
-        return LevelDna.of(level).blocksAt(pos).lightEmission((BlockState) this, vanilla);
+        return LevelDna.of(level).lightEmissionAt(pos, (BlockState) this, vanilla);
     }
 
     @ModifyReturnValue(method = "getSoundType", at = @At("RETURN"))

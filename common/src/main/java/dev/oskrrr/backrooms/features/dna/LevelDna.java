@@ -5,6 +5,7 @@ import com.google.common.base.Suppliers;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import dev.oskrrr.backrooms.features.inventions.BlockInvention;
 import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import dev.oskrrr.backrooms.features.layers.LayerKeys;
 import dev.oskrrr.backrooms.features.layers.Layers;
@@ -48,6 +49,8 @@ public final class LevelDna {
     private final Supplier<LayerItems> items;
     private final Supplier<WorldRules> worldRules;
     private final SoundDna sounds;
+    private final LampDna lampDna;
+    private final Lamps lamps = new Lamps(this);
     private final LoadingCache<Version, LayerBlocks> broughtBlocks = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_VERSIONS)
             .build(CacheLoader.from(this::blocksOf));
@@ -84,6 +87,7 @@ public final class LevelDna {
         this.imagination = new Imagination(seed);
         this.items = Suppliers.memoize(() -> new LayerItems(layer, engine(ItemGenes.readVanilla(), seed), ItemVersions.TYPE.get(), this::inventionsOf));
         this.sounds = new SoundDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
+        this.lampDna = new LampDna(seed, MutationEngine.DEFAULT_MUTATION_CHANCE);
         this.worldRules = Suppliers.memoize(() -> worldRulesOf(PlaceGenes.readVanilla(registries)));
     }
 
@@ -102,6 +106,10 @@ public final class LevelDna {
     public LayerBlocks blocksAt(BlockPos pos) {
         Version note = notes.at(pos);
         return note == null ? ordinaryBlocks.get() : broughtBlocks.getUnchecked(note);
+    }
+
+    public int lightEmissionAt(BlockPos pos, BlockState state, int vanilla) {
+        return lamps.isDark(pos) ? 0 : blocksAt(pos).lightEmission(state, vanilla);
     }
 
     LayerBehaviours behavioursAt(BlockPos pos) {
@@ -161,6 +169,16 @@ public final class LevelDna {
 
     SoundDna sounds() {
         return sounds;
+    }
+
+    public Lamps lamps() {
+        return lamps;
+    }
+
+    LampHabits lampHabitsAt(BlockPos pos, BlockState state) {
+        Version version = versionAt(pos);
+        BlockInvention invention = inventionsOf(version).blocks().get(state.getBlock());
+        return lampDna.of(invention == null ? state.getBlock() : invention.material(), version);
     }
 
     public LayerItems items() {

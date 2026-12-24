@@ -33,6 +33,6 @@ public class BlockLightEngineMixin {
     @Unique
     private int backrooms$lightAt(BlockPos pos, BlockState state, int vanilla) {
         LightChunkGetter chunks = ((LightEngineAccessor) this).backrooms$chunkSource();
-        return LevelDna.of(chunks.getLevel()).blocksAt(pos).lightEmission(state, vanilla);
+        return LevelDna.of(chunks.getLevel()).lightEmissionAt(pos, state, vanilla);
     }
 }

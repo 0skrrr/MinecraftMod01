@@ -1,4 +1,6 @@
 {
+  "backrooms.lamps.option.steadyLights": "Steady Lamps",
+  "backrooms.lamps.option.steadyLights.tooltip": "Stops lamps of the Backrooms from flickering, trembling and fading. Hide Sky Flashes does the same.",
   "backrooms.inventions.command.list": "Layer %s invented: %s",
   "backrooms.inventions.command.none": "Layer %s invented nothing",
   "backrooms.inventions.name": "%s %s",

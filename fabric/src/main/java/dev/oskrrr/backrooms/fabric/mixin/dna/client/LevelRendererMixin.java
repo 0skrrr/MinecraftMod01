@@ -18,6 +18,6 @@ public class LevelRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getLightEmission()I")
     )
     private static int backrooms$useMutatedLight(BlockState state, Operation<Integer> vanilla, @Local(argsOnly = true) BlockAndLightGetter level, @Local(argsOnly = true) BlockPos pos) {
-        return LevelDna.of(level).blocksAt(pos).lightEmission(state, vanilla.call(state));
+        return LevelDna.of(level).lightEmissionAt(pos, state, vanilla.call(state));
     }
 }
