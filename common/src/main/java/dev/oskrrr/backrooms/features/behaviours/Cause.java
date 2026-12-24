@@ -67,4 +67,26 @@ public sealed interface Cause {
             return affected.damageSources().mobAttack(creature);
         }
     }
+
+    record OfItem(LivingEntity user) implements Cause {
+        @Override
+        public boolean isPulseFor(LivingEntity affected) {
+            return true;
+        }
+
+        @Override
+        public boolean isPredictedByClients() {
+            return false;
+        }
+
+        @Override
+        public SoundType footsteps() {
+            return user.getBlockStateOn().getSoundType();
+        }
+
+        @Override
+        public DamageSource damage(LivingEntity affected) {
+            return affected.damageSources().generic();
+        }
+    }
 }

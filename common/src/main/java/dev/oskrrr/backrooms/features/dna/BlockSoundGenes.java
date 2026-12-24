@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -25,7 +26,7 @@ record BlockSoundGenes(
 
     private static BlockSoundGenes readVanilla() {
         Map<String, Block> blocks = BuiltInRegistries.BLOCK.entrySet().stream()
-                .filter(entry -> !entry.getValue().defaultBlockState().isAir())
+                .filter(entry -> !(entry.getValue() instanceof Inventable) && !entry.getValue().defaultBlockState().isAir())
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
         Map<SurfaceSound, SoundLibrary> libraries = new EnumMap<>(SurfaceSound.class);
         Map<SurfaceSound, Gene<Block>> surface = new EnumMap<>(SurfaceSound.class);

@@ -40,6 +40,8 @@ This is how much of the wiped area looks exactly as it did in vanilla, for 200 t
 
 **The other pictures are the vanilla ones,** not those of the layer above. Otherwise painting one texture would mean painting all of its relatives first.
 
+[Inventions](inventions.md#how-it-looks) get the colours of another block first and are painted afterwards.
+
 ## What follows which version
 
 | What is drawn | Version |
@@ -65,6 +67,7 @@ If the space ever fills up, sprites that don't fit look like vanilla, and all ch
 | `Patch`, `CellGrid`, `ColorDistance` | A piece of the grid, the wiped cells, and how alike two colours are |
 | `SpareSprite`, `SpareSpace` | The empty sprite in the atlas, and who gets which spot in it |
 | `PaintedSprites` | The painted sprites of one atlas |
+| `Palette`, `Dye`, `Paint` | The colours of a block, for inventions, and all that decides how a sprite is painted |
 | `AtlasBrush` | Draws them into the atlas on the graphics card |
 | `Look`, `Looks` | The appearance of one version, and the entry point for the mixins |
 | `PaintedModel`, `PaintedPart` | A block model that uses painted sprites |

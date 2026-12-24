@@ -2,11 +2,13 @@ package dev.oskrrr.backrooms.mixin.dna.client;
 
 import dev.oskrrr.backrooms.features.dna.client.Looks;
 import dev.oskrrr.backrooms.features.dna.client.PaintedParticle;
+import dev.oskrrr.backrooms.features.inventions.client.InventedLooks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,8 +30,9 @@ public abstract class TerrainParticleMixin extends SingleQuadParticle implements
             method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V",
             at = @At("TAIL")
     )
-    private void backrooms$paintDust(CallbackInfo callback) {
-        setSprite(sprite);
+    private void backrooms$paintDust(
+            ClientLevel level, double x, double y, double z, double xa, double ya, double za, BlockState state, BlockPos pos, CallbackInfo callback) {
+        setSprite(InventedLooks.dustAt(state, level, pos).orElse(sprite));
     }
 
     @Override

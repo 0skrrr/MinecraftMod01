@@ -30,6 +30,13 @@ final class ChunkBlocks {
                 state);
     }
 
+    BlockState get(BlockPos pos) {
+        return sections[chunk.getSectionIndex(pos.getY())].get(
+                SectionPos.sectionRelative(pos.getX()),
+                SectionPos.sectionRelative(pos.getY()),
+                SectionPos.sectionRelative(pos.getZ()));
+    }
+
     void place(List<StructureBlockInfo> blocks, BlockPos origin) {
         for (StructureBlockInfo block : blocks) {
             BlockPos pos = origin.offset(block.pos());

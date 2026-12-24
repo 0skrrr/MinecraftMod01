@@ -23,6 +23,7 @@ final class MenuActions {
         return switch (encounter.cause()) {
             case Cause.OfBlock(_, BlockPos pos, _) -> ContainerLevelAccess.create(encounter.level(), pos);
             case Cause.OfCreature(LivingEntity creature, _) -> new CreatureAccess(creature);
+            case Cause.OfItem(LivingEntity user) -> new CreatureAccess(user);
         };
     }
 }

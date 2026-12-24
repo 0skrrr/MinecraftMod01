@@ -7,23 +7,24 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.IntStream;
 
 public final class Look {
+    private static final int NOT_TINTED = -1;
+
     private final Version version;
     private final long seed;
+    private final @Nullable Dye dye;
     private final ConcurrentMap<List<BakedQuad>, List<BakedQuad>> painted = new MapMaker().weakKeys().makeMap();
 
-    Look(Version version, long seed) {
+    Look(Version version, long seed, @Nullable Dye dye) {
         this.version = version;
         this.seed = seed;
-    }
-
-    public Version version() {
-        return version;
+        this.dye = dye;
     }
 
     public List<BakedQuad> paint(List<BakedQuad> quads) {
@@ -45,7 +46,7 @@ public final class Look {
     }
 
     public TextureAtlasSprite paint(TextureAtlasSprite sprite) {
-        return Looks.paint(sprite, version, seed);
+        return Looks.paint(sprite, new Paint(version, seed, dye));
     }
 
     private BakedQuad paint(BakedQuad quad) {
@@ -60,11 +61,12 @@ public final class Look {
                 quad.direction(), materialOf(quad, vanilla, sprite));
     }
 
-    private static BakedQuad.MaterialInfo materialOf(BakedQuad quad, TextureAtlasSprite vanilla, TextureAtlasSprite sprite) {
+    private BakedQuad.MaterialInfo materialOf(BakedQuad quad, TextureAtlasSprite vanilla, TextureAtlasSprite sprite) {
         BakedQuad.MaterialInfo material = quad.materialInfo();
         Transparency transparency = material.layer().translucent() ? Transparency.TRANSLUCENT : transparencyOf(quad, vanilla, sprite);
+        int tintIndex = dye == null ? material.tintIndex() : NOT_TINTED;
         return BakedQuad.MaterialInfo.of(
-                new Material.Baked(sprite, false), transparency, material.tintIndex(), material.shade(), material.lightEmission());
+                new Material.Baked(sprite, false), transparency, tintIndex, material.shade(), material.lightEmission());
     }
 
     private static Transparency transparencyOf(BakedQuad quad, TextureAtlasSprite vanilla, TextureAtlasSprite sprite) {
