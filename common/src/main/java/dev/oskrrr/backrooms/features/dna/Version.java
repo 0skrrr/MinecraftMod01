@@ -8,10 +8,9 @@ import net.minecraft.network.codec.StreamCodec;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
-public record Version(List<Run> runs) {
+public record Version(Optional<Mix> mix, List<Run> runs) {
     public static final Version VANILLA = new Version(List.of());
     public static final Codec<Version> CODEC = Codec.STRING.comapFlatMap(Version::parse, Version::toString);
     public static final Codec<Version> NOTE_CODEC = Codec.STRING.comapFlatMap(Version::parseNote, Version::toNote);
@@ -19,15 +18,16 @@ public record Version(List<Run> runs) {
 
     static final int MAX_RUNS = 64;
 
-    private static final String VANILLA_NOTE = "vanilla";
-    private static final String RUN_SEPARATOR = ",";
-    private static final String RANGE_SEPARATOR = "-";
-    private static final String LAYER = "[1-9][0-9]{0,8}";
-    private static final String RUN = LAYER + "(" + RANGE_SEPARATOR + LAYER + ")?";
-    private static final Pattern TEXT = Pattern.compile(RUN + "(" + RUN_SEPARATOR + RUN + "){0," + (MAX_RUNS - 1) + "}");
-
     public Version {
         runs = List.copyOf(runs);
+    }
+
+    Version(List<Run> runs) {
+        this(Optional.empty(), runs);
+    }
+
+    Version(Mix mix) {
+        this(Optional.of(mix), List.of());
     }
 
     public static Version ordinary(int layer) {
@@ -41,46 +41,41 @@ public record Version(List<Run> runs) {
         List<Run> longer = new ArrayList<>(runs);
         if (!runs.isEmpty() && runs.getLast().last() == first - 1) {
             longer.set(runs.size() - 1, new Run(runs.getLast().first(), last));
-        } else if (runs.size() < MAX_RUNS) {
+        } else if (size() < MAX_RUNS) {
             longer.add(new Run(first, last));
         }
-        return new Version(longer);
+        return new Version(mix, longer);
+    }
+
+    int timesMixed() {
+        return mix.map(Mix::times).orElse(0);
+    }
+
+    int size() {
+        return mix.map(Mix::familySize).orElse(0) + runs.size();
+    }
+
+    int sizeInFamily() {
+        return Math.max(1, size());
     }
 
     static DataResult<Version> parse(String text) {
-        if (!TEXT.matcher(text).matches()) {
-            return DataResult.error(() -> "Not a version: " + text);
-        }
-        List<Run> runs = new ArrayList<>();
-        for (String run : text.split(RUN_SEPARATOR)) {
-            String[] ends = run.split(RANGE_SEPARATOR);
-            int first = Integer.parseInt(ends[0]);
-            int last = Integer.parseInt(ends[ends.length - 1]);
-            if (first > last) {
-                return DataResult.error(() -> "Not a version: " + text);
-            }
-            runs.add(new Run(first, last));
-        }
-        return DataResult.success(new Version(runs));
+        return VersionText.read(text);
     }
 
     private static DataResult<Version> parseNote(String text) {
-        return text.equals(VANILLA_NOTE) ? DataResult.success(VANILLA) : parse(text);
+        return text.equals(VersionText.VANILLA) ? DataResult.success(VANILLA) : parse(text);
     }
 
-    private String toNote() {
-        return runs.isEmpty() ? VANILLA_NOTE : toString();
+    String toNote() {
+        return equals(VANILLA) ? VersionText.VANILLA : toString();
     }
 
     @Override
     public String toString() {
-        return runs.stream().map(Run::toString).collect(Collectors.joining(RUN_SEPARATOR));
+        return VersionText.write(this);
     }
 
     public record Run(int first, int last) {
-        @Override
-        public String toString() {
-            return first == last ? Integer.toString(first) : first + RANGE_SEPARATOR + last;
-        }
     }
 }

@@ -43,7 +43,7 @@ Everything is taken from things the game already has, as the invention's own ver
 | Where | What |
 |---|---|
 | Hallways | About 1 in 16 corridors and rooms has something in a corner. Two times out of three it is an invented block, otherwise a chest with 1 to 3 pieces of an invented item. Nothing is there if the layer has no invention of that kind |
-| Crafting | The shape and the colours together, anywhere in the grid: a bucket and a cactus of layer 30 make layer 30's Cactus Bucket. A recipe the layer already has wins |
+| Crafting | The shape and the colours together, anywhere in the grid: a bucket and a cactus of layer 30 make layer 30's Cactus Bucket. A recipe the layer already has wins. Ingredients of different layers make a [hybrid](hybrids.md) |
 
 Like all recipes, it belongs to the ingredients and not to the place. Ingredients that [store items](dna-recipes.md) are safe here too.
 

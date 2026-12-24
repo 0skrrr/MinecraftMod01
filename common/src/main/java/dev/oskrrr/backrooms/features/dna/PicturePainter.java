@@ -18,9 +18,13 @@ public final class PicturePainter {
     }
 
     public Picture paint(Picture vanilla, String name, Version version) {
-        long pictureHash = DnaRandom.combine(DnaRandom.hash(name), PICTURE_GENE);
-        PictureLibrary.Memory memory = library.memoryOf(name);
-        Picture picture = vanilla;
+        return paint(new Painting(vanilla, library.memoryOf(name)), DnaRandom.combine(DnaRandom.hash(name), PICTURE_GENE), version).picture();
+    }
+
+    private Painting paint(Painting vanilla, long pictureHash, Version version) {
+        Painting original = version.mix().map(mix -> inherit(vanilla, pictureHash, mix)).orElse(vanilla);
+        PictureLibrary.Memory memory = original.memory().copy();
+        Picture picture = original.picture();
         for (Version.Run run : version.runs()) {
             int last = Math.min(run.last(), MutationEngine.DEEPEST_MUTATING_LAYER);
             for (int layer = run.first(); layer <= last; layer++) {
@@ -29,7 +33,22 @@ public final class PicturePainter {
                 picture = mutate(picture, memory, layerSeed);
             }
         }
-        return picture;
+        return new Painting(picture, memory);
+    }
+
+    private Painting inherit(Painting vanilla, long pictureHash, Mix mix) {
+        Inheritance inheritance = new Inheritance(mix, seed);
+        List<Painting> parents = mix.parents().stream().map(parent -> paint(vanilla, pictureHash, parent.version())).toList();
+        PictureLibrary.Memory memory = parents.get(inheritance.parentOf(pictureHash)).memory();
+        Picture first = parents.getFirst().picture();
+        if (parents.stream().allMatch(parent -> parent.picture() == first)) {
+            return new Painting(first, memory);
+        }
+        Picture mixed = first.copy();
+        for (int cell = 0; cell < first.columns() * first.rows(); cell++) {
+            mixed.copyCell(parents.get(inheritance.parentOf(DnaRandom.combine(pictureHash, cell))).picture(), cell, cell);
+        }
+        return new Painting(mixed.isInvisible() ? first : mixed, memory);
     }
 
     private Picture mutate(Picture picture, PictureLibrary.Memory memory, long layerSeed) {
@@ -65,5 +84,8 @@ public final class PicturePainter {
             }
         }
         return patches;
+    }
+
+    private record Painting(Picture picture, PictureLibrary.Memory memory) {
     }
 }

@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
@@ -40,6 +41,27 @@ class ImaginationTest {
         Idea later = imagination.ideaFor("slot", Version.ordinary(first + 10)).orElseThrow();
         long kept = born.traits().entrySet().stream().filter(trait -> trait.getValue().equals(later.traits().get(trait.getKey()))).count();
         assertTrue(kept > Trait.values().length / 2, "kept " + kept);
+    }
+
+    @Test
+    void hybridTakesEveryTraitFromAParentWithAnIdea() {
+        Imagination imagination = new Imagination(SEED);
+        Version first = Version.ordinary(300);
+        Version second = Version.VANILLA.copiedThrough(400, 900);
+        Version hybrid = Mix.between(Map.of(first, 1, second, 1, Version.VANILLA, 7)).orElseThrow();
+        Map<Trait, Double> firstTraits = imagination.ideaFor("slot", first).orElseThrow().traits();
+        Map<Trait, Double> secondTraits = imagination.ideaFor("slot", second).orElseThrow().traits();
+        Map<Trait, Double> traits = imagination.ideaFor("slot", hybrid).orElseThrow().traits();
+        traits.forEach((trait, value) -> assertTrue(value.equals(firstTraits.get(trait)) || value.equals(secondTraits.get(trait))));
+        assertNotEquals(firstTraits, traits);
+        assertNotEquals(secondTraits, traits);
+    }
+
+    @Test
+    void hybridWithVanillaKeepsTheWholeIdea() {
+        Imagination imagination = new Imagination(SEED);
+        Version hybrid = Mix.between(Map.of(Version.ordinary(300), 1, Version.VANILLA, 8)).orElseThrow();
+        assertEquals(imagination.ideaFor("slot", Version.ordinary(300)), imagination.ideaFor("slot", hybrid));
     }
 
     @Test
