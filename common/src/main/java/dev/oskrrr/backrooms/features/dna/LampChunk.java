@@ -18,7 +18,11 @@ record LampChunk(LevelChunk chunk, long readAt, List<Lamp> lamps, List<Lamp> tim
         List<Lamp> lamps = new ArrayList<>();
         chunk.findBlocks(
                 state -> state.getLightEmission() > 0 && !LayerElements.isElement(state.getBlock()),
-                (pos, state) -> lamps.add(new Lamp(pos.immutable(), dna.lampHabitsAt(pos, state))));
+                (pos, state) -> {
+                    if (dna.blocksAt(pos).lightEmission(state, state.getLightEmission()) > 0) {
+                        lamps.add(new Lamp(pos.immutable(), dna.lampHabitsAt(pos, state)));
+                    }
+                });
         return of(chunk, tick, lamps);
     }
 

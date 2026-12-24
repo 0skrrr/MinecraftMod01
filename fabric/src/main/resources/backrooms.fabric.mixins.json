@@ -19,7 +19,8 @@
   "client": [
     "dna.client.BreakSoundMixin",
     "dna.client.HitSoundMixin",
-    "dna.client.LevelRendererMixin"
+    "dna.client.LevelRendererMixin",
+    "dna.client.ModelBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
