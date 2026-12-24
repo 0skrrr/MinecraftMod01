@@ -160,7 +160,7 @@ While drops are rolled, a vanilla block's item briefly carries an empty version,
 | `LayerElements` | The changed fire and fluids of one version |
 | `LayerItems` | Gives items their version and numbers |
 | `LayerCreatures`, `EntityVersions` | The changed creatures of one version, and the version of every entity |
-| `CopiedItems` | Finds the items in a copied block entity |
+| `CopiedData` | Finds the items and creatures in the saved data of a copied block or mob |
 | `BlockNotes`, `WorldNotes` | The noted versions of one dimension, and the saved file with all of them |
 | `NoteTracker` | Notes, moves and forgets versions when blocks change |
 | `NoteChanges`, `NoteSync`, `ClientNotes` | Bring the notes to clients |

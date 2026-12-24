@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -10,27 +11,47 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
-public final class CopiedItems {
-    private static final String ITEM_ID = "id";
+public final class CopiedData {
+    private static final String ID = "id";
     private static final String ITEM_COUNT = "count";
+    private static final Set<String> PRICES = Set.of("buy", "buyB");
 
-    private CopiedItems() {
+    private CopiedData() {
     }
 
-    public static @Nullable CompoundTag mutateIn(@Nullable CompoundTag blockEntity, ServerLevel layer, int sourceLayer) {
-        if (blockEntity == null) {
+    public static @Nullable CompoundTag mutateIn(@Nullable CompoundTag original, ServerLevel layer, int sourceLayer) {
+        if (original == null) {
             return null;
         }
         RegistryOps<Tag> ops = layer.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         LayerItems items = LevelDna.of(layer).items();
-        return changeItemsIn(blockEntity.copy(), tag -> changeItem(tag, ops, stack -> items.copiedFrom(sourceLayer, stack)));
+        CompoundTag copy = original.copy();
+        changeCreaturesIn(copy, version -> version.copiedThrough(sourceLayer + 1, Layers.numberOf(layer)));
+        return changeItemsIn(copy, tag -> changeItem(tag, ops, stack -> items.copiedFrom(sourceLayer, stack)));
+    }
+
+    static void changeCreaturesIn(Tag tag, UnaryOperator<Version> change) {
+        if (tag instanceof ListTag list) {
+            list.forEach(value -> changeCreaturesIn(value, change));
+        } else if (tag instanceof CompoundTag compound) {
+            compound.values().forEach(value -> changeCreaturesIn(value, change));
+            if (compound.contains(ID)) {
+                compound.read(EntityVersions.SAVED_VERSION, Version.NOTE_CODEC)
+                        .ifPresent(version -> compound.store(EntityVersions.SAVED_VERSION, Version.NOTE_CODEC, change.apply(version)));
+            }
+        }
     }
 
     static CompoundTag changeItemsIn(CompoundTag tag, UnaryOperator<CompoundTag> change) {
-        tag.values().forEach(value -> visit(value, change));
-        return tag.contains(ITEM_ID) && tag.contains(ITEM_COUNT) ? change.apply(tag) : tag;
+        tag.forEach((name, value) -> {
+            if (!PRICES.contains(name)) {
+                visit(value, change);
+            }
+        });
+        return tag.contains(ID) && tag.contains(ITEM_COUNT) ? change.apply(tag) : tag;
     }
 
     private static void visit(Tag tag, UnaryOperator<CompoundTag> change) {

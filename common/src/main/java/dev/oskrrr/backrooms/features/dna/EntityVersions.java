@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.function.Supplier;
 
 public final class EntityVersions {
-    private static final String SAVED_VERSION = "backrooms:version";
+    static final String SAVED_VERSION = "backrooms:version";
 
     private EntityVersions() {
     }

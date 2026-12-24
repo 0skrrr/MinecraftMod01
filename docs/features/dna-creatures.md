@@ -45,6 +45,7 @@ Every entity carries its version, also when it is the ordinary one of the place 
 | A spawn egg | The item's, or the ordinary version of the place if the egg has none |
 | Goes through a rift, passage or portal, or is saved and loaded | Kept |
 | A bee in a hive, a parrot on a shoulder | Kept |
+| A copy in a [player build](player-builds.md#mobs) | The original's, mutated by the layer that copies it |
 | From before this feature | The ordinary version of the place where it is first loaded |
 
 Whatever a creature drops, lays, gives, sells or gets sheared for has its version too. So does fire it lights, such as with a blaze's fireball.
@@ -76,8 +77,8 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 
 ## Known limits
 
-- Mobs in copied structures and builds aren't copied yet.
-- Layers have no natural mobs. They come from outside, from spawn eggs or from commands.
+- Mobs in copied structures aren't copied yet.
+- Layers have no natural mobs. They come from [player builds](player-builds.md#mobs), from outside, from spawn eggs or from commands.
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.
 - Reinforcements that a zombie calls while a player hits it have the ordinary version of the place.
 - A boat, minecart, armor stand, painting or item frame gives back an item without a version. The same goes for a wither's nether star.

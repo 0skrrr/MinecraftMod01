@@ -58,6 +58,16 @@ public final class WorldBuilds extends SavedData {
         return isOccupied(layer, cellX, storey, cellZ, OccupiedSpots::gaps);
     }
 
+    boolean isPlacedAbove(int layer, BlockPos pos) {
+        return sourceFor(layer, ChunkPos.containing(pos))
+                .filter(source -> source.placed().isPlaced(pos.getX(), pos.getY(), pos.getZ()))
+                .isPresent();
+    }
+
+    boolean hasBuildAbove(int layer, ChunkPos chunk) {
+        return sourceFor(layer, chunk).filter(source -> source.placed().size() > 0).isPresent();
+    }
+
     boolean isPlaced(int layer, BlockPos pos) {
         PlacedBlocksIndex index = byLayer.get(layer);
         return index != null && index.isPlaced(pos);

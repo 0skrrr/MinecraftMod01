@@ -7,6 +7,9 @@ import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.features.builds.BuildReader;
 import dev.oskrrr.backrooms.features.builds.CopiedBlockTicks;
 import dev.oskrrr.backrooms.features.builds.CopiedBuild;
+import dev.oskrrr.backrooms.features.builds.CopiedMobs;
+import dev.oskrrr.backrooms.features.builds.CopiedWorkplaces;
+import dev.oskrrr.backrooms.features.builds.FoundBuild;
 import dev.oskrrr.backrooms.features.builds.WorldBuilds;
 import dev.oskrrr.backrooms.features.copies.CopyRegion;
 import dev.oskrrr.backrooms.features.copies.OverworldGround;
@@ -46,7 +49,6 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import java.util.EnumSet;
@@ -140,20 +142,21 @@ public final class HallwayGenerator extends ChunkGenerator {
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
-        return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copiedBlocks -> {
-            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), ground, buildHalls::hasOpenGap).build(copiedBlocks);
-            CopiedBlockTicks.schedule(chunk, copiedBlocks);
+        return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copy -> {
+            new HallwayBuilder(chunk, this.pieces, mapOf(structureManager, chunk.getPos()), ground, buildHalls::hasOpenGap).build(copy.blocks());
+            CopiedBlockTicks.schedule(chunk, copy.blocks());
+            CopiedMobs.addTo(chunk, copy.mobs());
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
             return chunk;
         }, Util.backgroundExecutor().forName("hallways"));
     }
 
-    private List<StructureBlockInfo> copyBuild(ChunkPos chunk) {
-        List<StructureBlockInfo> blocks = buildReader.readFor(level, chunk);
-        List<BlockPos> copied = blocks.stream().map(StructureBlockInfo::pos).toList();
+    private FoundBuild copyBuild(ChunkPos chunk) {
+        FoundBuild build = buildReader.readFor(level, chunk);
+        List<BlockPos> copied = build.positions();
         builds.recordCopy(layer, chunk, copied, buildHalls.plannedIn(chunk));
         builds.sourceLayerFor(layer, chunk).ifPresent(source -> CopiedNotes.record(level, chunk, copied, source));
-        return blocks;
+        return build;
     }
 
     @Override
@@ -166,6 +169,9 @@ public final class HallwayGenerator extends ChunkGenerator {
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion region) {
+        CopiedMobs.settle(region);
+        ChunkAccess chunk = region.getChunk(region.getCenter().x(), region.getCenter().z());
+        builds.recordOf(layer, region.getCenter()).ifPresent(record -> CopiedWorkplaces.register(level, chunk, record));
     }
 
     @Override
