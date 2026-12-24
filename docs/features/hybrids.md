@@ -1,6 +1,6 @@
 # Hybrids
 
-Ingredients from different layers can be crafted together. The result is a **hybrid**: a [version](dna.md#versions) of its own that takes each piece of its DNA from one of its ingredients. The reasons are in [decision 0022](../decisions/0022-hybrids-are-versions-with-a-family-tree.md).
+Ingredients from different layers can be crafted together. The result is a **hybrid**: a [version](dna.md#versions) of its own that takes each piece of its DNA from one of its ingredients. The reasons are in [decision 0023](../decisions/0023-hybrids-are-versions-with-a-family-tree.md).
 
 ## Making one
 
@@ -24,6 +24,8 @@ Two layer 300 planks and an Overworld stick make a hybrid sword.
 ## Using one
 
 A hybrid behaves like any other version. It can be placed, broken, smelted and mixed again. Nine hybrid ingots make a hybrid block that turns back into the same ingots. A deeper layer that finds one in a build copies it and mutates the copy.
+
+**[Inventions](inventions.md) can be hybrids too.** If the ingredients come from different layers, each of those layers may recognise its own invention in them. A hybrid invention takes each trait from an ancestor that has an idea for that slot, so it never turns into "Nothing".
 
 A hybrid also has recipes of its own, inherited from its parents. That is why a block made of hybrid ingots can be something else entirely.
 
@@ -52,7 +54,7 @@ Text from players in creative mode is checked while it is read. More than 64 ent
 | `VersionText` | Reads and writes versions |
 | `IngredientVersions` | Counts the versions among the ingredients |
 | `RecipeVersions` | Tries the recipes of each version and gives the result its hybrid version |
-| `MutationEngine`, `PicturePainter` | Put DNA and pictures together from the parents before they apply further layers |
+| `MutationEngine`, `PicturePainter`, `Imagination` | Put DNA, pictures and ideas together from the parents before they apply further layers |
 
 What a thing is still [recognised by](dna.md#clues) is inherited as well, so a copy of a hybrid is guessed as well or as badly as its parent.
 

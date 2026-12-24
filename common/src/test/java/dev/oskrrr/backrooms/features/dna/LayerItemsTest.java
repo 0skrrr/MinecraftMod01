@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponentType;
@@ -35,7 +36,7 @@ class LayerItemsTest {
     }
 
     private static LayerItems layer(int number) {
-        return new LayerItems(number, engine, VERSION);
+        return new LayerItems(number, engine, VERSION, _ -> LayerInventions.NONE);
     }
 
     private static int value(Item item, Gene<Item> gene, Version version) {

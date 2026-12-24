@@ -12,7 +12,7 @@ Every layer changes a few recipes. Versions and the way a layer mutates are desc
 | All of one version | That version's recipe, and a result of that version with its numbers |
 | Different versions, or vanilla mixed with a version | A [hybrid](hybrids.md) |
 
-This covers the crafting grid, crafters, furnaces, blast furnaces, smokers, campfires, stonecutters and smithing tables. Fuel isn't an ingredient. What is left in a crafting grid, such as an empty bucket, keeps the version of its own ingredient.
+This covers the crafting grid, crafters, furnaces, blast furnaces, smokers, campfires, stonecutters and smithing tables. Two ingredients that no recipe wants can still make something one of their layers [invented](inventions.md). Fuel isn't an ingredient. What is left in a crafting grid, such as an empty bucket, keeps the version of its own ingredient.
 
 A result is never larger than its version's stack size. If layer 5 planks don't stack, a log gives one.
 

@@ -1,4 +1,4 @@
-# 0022 — Hybrids are versions with a family tree
+# 0023 — Hybrids are versions with a family tree
 
 **Status: accepted for hybrid crafting (issue #59).**
 

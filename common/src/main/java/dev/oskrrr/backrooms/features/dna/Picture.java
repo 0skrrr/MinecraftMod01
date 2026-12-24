@@ -1,5 +1,8 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
+
 public final class Picture {
     private static final int CELLS_PER_SIDE = 16;
     private static final int ALPHA_SHIFT = 24;
@@ -39,6 +42,16 @@ public final class Picture {
 
     public int pixel(int x, int y) {
         return pixels[y * width + x];
+    }
+
+    IntStream visiblePixels() {
+        return IntStream.of(pixels).filter(pixel -> pixel >>> ALPHA_SHIFT != 0);
+    }
+
+    Picture recoloured(IntUnaryOperator colours) {
+        int[] recoloured = IntStream.of(pixels)
+                .map(pixel -> pixel >>> ALPHA_SHIFT == 0 ? pixel : pixel & ALPHA_MASK | colours.applyAsInt(pixel) & ~ALPHA_MASK).toArray();
+        return new Picture(recoloured, width, frameWidth, frameHeight, cellSize, keepsOutline);
     }
 
     int columns() {

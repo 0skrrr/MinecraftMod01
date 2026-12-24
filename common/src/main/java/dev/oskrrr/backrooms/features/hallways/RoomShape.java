@@ -2,7 +2,10 @@ package dev.oskrrr.backrooms.features.hallways;
 
 import net.minecraft.core.Direction;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public enum RoomShape {
     SMALL(1, 1, new CellSide(new CellPos(0, 0), Direction.EAST), List.of(
@@ -18,6 +21,9 @@ public enum RoomShape {
             "2x2_a1", "2x2_a2", "2x2_a3", "2x2_a4",
             "2x2_b1", "2x2_b2", "2x2_b3", "2x2_b4", "2x2_b5"));
 
+    private static final Set<String> ORDINARY_PIECES =
+            Arrays.stream(values()).flatMap(shape -> shape.pieces.stream()).collect(Collectors.toUnmodifiableSet());
+
     private final int width;
     private final int depth;
     private final CellSide door;
@@ -28,6 +34,10 @@ public enum RoomShape {
         this.depth = depth;
         this.door = door;
         this.pieces = pieces;
+    }
+
+    static boolean isOrdinary(String piece) {
+        return ORDINARY_PIECES.contains(piece);
     }
 
     public int width() {

@@ -1,9 +1,9 @@
 package dev.oskrrr.backrooms.features.dna.client;
 
+import dev.oskrrr.backrooms.features.dna.Palette;
 import dev.oskrrr.backrooms.features.dna.Picture;
 import dev.oskrrr.backrooms.features.dna.PictureLibrary;
 import dev.oskrrr.backrooms.features.dna.PicturePainter;
-import dev.oskrrr.backrooms.features.dna.Version;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -37,8 +37,8 @@ public final class PaintedSprites {
         this.space = new SpareSpace(spare.getX() + padding, spare.getY() + padding, spare.contents().width(), spare.contents().height());
     }
 
-    TextureAtlasSprite paint(TextureAtlasSprite vanilla, Version version, long seed) {
-        Key key = new Key(vanilla.contents().name(), version, seed);
+    TextureAtlasSprite paint(TextureAtlasSprite vanilla, Paint paint) {
+        Key key = new Key(vanilla.contents().name(), paint);
         TextureAtlasSprite sprite = known.get(key);
         return sprite == null ? paintNew(key, vanilla) : sprite;
     }
@@ -53,7 +53,9 @@ public final class PaintedSprites {
     private TextureAtlasSprite repaint(Key key, TextureAtlasSprite vanilla) {
         PaintableSprite source = (PaintableSprite) vanilla.contents();
         Picture original = source.backrooms$picture();
-        Picture picture = new PicturePainter(key.seed(), library).paint(original, key.name().toString(), key.version());
+        Paint paint = key.paint();
+        Picture dyed = paint.dye() == null ? original : paint.dye().palette().putOn(original);
+        Picture picture = new PicturePainter(paint.seed(), library).paint(dyed, key.name().toString(), paint.version());
         if (picture == original) {
             return vanilla;
         }
@@ -68,6 +70,11 @@ public final class PaintedSprites {
         waiting.add(sprite);
         hasWaiting = true;
         return sprite;
+    }
+
+    synchronized Optional<Palette> paletteOf(TextureAtlasSprite sprite) {
+        boolean isReadable = !isClosed && atlas.getSprite(sprite.contents().name()) == sprite;
+        return isReadable ? Optional.of(Palette.of(((PaintableSprite) sprite.contents()).backrooms$picture())) : Optional.empty();
     }
 
     private int spotSide(int spriteSide) {
@@ -107,6 +114,6 @@ public final class PaintedSprites {
         isClosed = true;
     }
 
-    private record Key(Identifier name, Version version, long seed) {
+    private record Key(Identifier name, Paint paint) {
     }
 }

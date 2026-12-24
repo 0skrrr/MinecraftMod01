@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.features.inventions.Inventable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -41,7 +42,7 @@ final class BlockGenes {
 
     private static Species<Block> readVanilla() {
         Map<String, Block> blocks = BuiltInRegistries.BLOCK.entrySet().stream()
-                .filter(entry -> !entry.getValue().defaultBlockState().isAir())
+                .filter(entry -> !entry.getValue().defaultBlockState().isAir() && !(entry.getValue() instanceof Inventable))
                 .collect(Collectors.toMap(entry -> entry.getKey().identifier().toString(), Map.Entry::getValue));
         return new Species<>(ALL, blocks, BlockGenes::traits);
     }

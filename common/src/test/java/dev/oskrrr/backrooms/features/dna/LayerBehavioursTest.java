@@ -2,8 +2,10 @@ package dev.oskrrr.backrooms.features.dna;
 
 import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Behaviour;
+import dev.oskrrr.backrooms.features.behaviours.BehaviourLibrary;
 import dev.oskrrr.backrooms.features.behaviours.Trigger;
 import dev.oskrrr.backrooms.features.behaviours.VanillaBehaviours;
+import dev.oskrrr.backrooms.features.inventions.BlockInvention;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
@@ -38,12 +41,12 @@ class LayerBehavioursTest {
         Species<Block> species = BehaviourGenes.species();
         double[] values = species.vanilla().clone();
         values[species.slot(species.indexOf(block), species.indexOf(gene))] = value;
-        return LayerBehaviours.of(species, new Dna<>(species, values));
+        return LayerBehaviours.of(species, new Dna<>(species, values), Map.of());
     }
 
     private static LayerBehaviours mutated(int layer, long seed, double chance) {
         Species<Block> species = BehaviourGenes.species();
-        return LayerBehaviours.of(species, new MutationEngine<>(species, seed, chance).dnaOf(Version.ordinary(layer)));
+        return LayerBehaviours.of(species, new MutationEngine<>(species, seed, chance).dnaOf(Version.ordinary(layer)), Map.of());
     }
 
     private static List<Behaviour> changedIn(LayerBehaviours behaviours, Trigger trigger) {
@@ -81,7 +84,7 @@ class LayerBehavioursTest {
     @Test
     void untouchedBlocksKeepTheGamesOwnCode() {
         Species<Block> species = BehaviourGenes.species();
-        LayerBehaviours same = LayerBehaviours.of(species, new Dna<>(species, species.vanilla()));
+        LayerBehaviours same = LayerBehaviours.of(species, new Dna<>(species, species.vanilla()), Map.of());
         for (Trigger trigger : Trigger.values()) {
             assertEquals(List.of(), changedIn(same, trigger));
         }
@@ -136,7 +139,7 @@ class LayerBehavioursTest {
         int source = species.slot(species.indexOf(mostAlike), gene);
         double[] values = species.vanilla().clone();
         values[slot] = species.takenOverBy(slot, species.understood(source, values[source]));
-        return Double.isNaN(values[slot]) ? Optional.empty() : LayerBehaviours.of(species, new Dna<>(species, values)).changed(trigger, lost);
+        return Double.isNaN(values[slot]) ? Optional.empty() : LayerBehaviours.of(species, new Dna<>(species, values), Map.of()).changed(trigger, lost);
     }
 
     @Test
@@ -186,5 +189,15 @@ class LayerBehavioursTest {
                 assertTrue(deep.changed(trigger, block).isEmpty(), block::toString);
             }
         }
+    }
+
+    @Test
+    void inventionBringsItsOwnBehaviour() {
+        Species<Block> species = BehaviourGenes.species();
+        Behaviour bounce = new Behaviour(BehaviourLibrary.actionsFor(Trigger.STEP).getFirst(), 0.5);
+        BlockInvention invention = new BlockInvention(Blocks.CACTUS, Blocks.DIRT, Blocks.STONE, Map.of(Trigger.STEP, bounce));
+        LayerBehaviours behaviours = LayerBehaviours.of(species, new Dna<>(species, species.vanilla()), Map.of(Blocks.BEDROCK, invention));
+        assertEquals(Optional.of(bounce), behaviours.changed(Trigger.STEP, Blocks.BEDROCK));
+        assertEquals(Optional.empty(), behaviours.changed(Trigger.USE, Blocks.BEDROCK));
     }
 }

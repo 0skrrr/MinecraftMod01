@@ -10,6 +10,7 @@ import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -62,9 +63,20 @@ public final class RecipeVersions {
 
     <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
         Map<Version, Integer> amounts = IngredientVersions.amountsIn(input, versionOf);
-        return Mix.between(amounts).flatMap(result -> IngredientVersions.mostCommonFirst(amounts).stream()
-                .flatMap(version -> remembered.getUnchecked(version).find(type, input, level, items, result).stream())
-                .findFirst());
+        List<Version> asked = IngredientVersions.mostCommonFirst(amounts);
+        return Mix.between(amounts).flatMap(result -> firstOf(asked, version -> remembered.getUnchecked(version).<I, T>find(type, input, level, items, result))
+                .or(() -> firstOf(asked, inventor -> findInvention(input, inventor, result, items))));
+    }
+
+    private static <R> Optional<R> firstOf(List<Version> versions, Function<Version, Optional<R>> find) {
+        return versions.stream().flatMap(version -> find.apply(version).stream()).findFirst();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> findInvention(I input, Version inventor, Version result, LayerItems items) {
+        return input instanceof CraftingInput grid
+                ? items.inventionFrom(grid, inventor, result).filter(recipe -> StoredItems.areKeptBy(recipe.value(), grid)).map(recipe -> (RecipeHolder<T>) recipe)
+                : Optional.empty();
     }
 
     public <T extends Recipe<?>> RecipeHolder<T> versionFor(ItemStack ingredient, RecipeHolder<T> recipe, Level level) {

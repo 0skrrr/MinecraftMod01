@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import java.util.function.IntPredicate;
+
 final class Inheritance {
     private final long[] parents;
     private final int[] shares;
@@ -11,12 +13,16 @@ final class Inheritance {
     }
 
     int parentOf(long piece) {
+        return parentOf(piece, _ -> true);
+    }
+
+    int parentOf(long piece, IntPredicate hasPiece) {
         int first = 0;
         double shortestWait = Double.POSITIVE_INFINITY;
         for (int parent = 0; parent < parents.length; parent++) {
             double left = 1.0 - DnaRandom.toUnit(DnaRandom.combine(parents[parent], piece));
             double wait = -StrictMath.log(left) / shares[parent];
-            if (wait < shortestWait) {
+            if (wait < shortestWait && hasPiece.test(parent)) {
                 shortestWait = wait;
                 first = parent;
             }

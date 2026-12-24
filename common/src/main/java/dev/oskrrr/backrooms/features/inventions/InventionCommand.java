@@ -1,0 +1,52 @@
+package dev.oskrrr.backrooms.features.inventions;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import dev.oskrrr.backrooms.Constants;
+import dev.oskrrr.backrooms.features.dna.LevelDna;
+import dev.oskrrr.backrooms.features.dna.Version;
+import dev.oskrrr.backrooms.features.layers.Layers;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.item.Item;
+
+import java.util.List;
+
+public final class InventionCommand {
+    private static final String LAYER = "layer";
+
+    private InventionCommand() {
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal(Constants.MOD_ID)
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("inventions")
+                        .executes(context -> list(context, Layers.numberOf(context.getSource().getLevel())))
+                        .then(Commands.argument(LAYER, IntegerArgumentType.integer(Layers.FIRST_LAYER))
+                                .executes(context -> list(context, IntegerArgumentType.getInteger(context, LAYER))))));
+    }
+
+    private static int list(CommandContext<CommandSourceStack> context, int layer) {
+        CommandSourceStack source = context.getSource();
+        Version version = Version.ordinary(layer);
+        LayerInventions inventions = LevelDna.of(source.getLevel()).inventionsOf(version);
+        List<Component> names = inventions.slots().map(slot -> linkTo(slot, inventions, version)).toList();
+        source.sendSuccess(() -> names.isEmpty()
+                ? Component.translatable("backrooms.inventions.command.none", layer)
+                : Component.translatable("backrooms.inventions.command.list", layer, ComponentUtils.formatList(names, name -> name)), false);
+        return names.size();
+    }
+
+    private static Component linkTo(Item slot, LayerInventions inventions, Version version) {
+        String give = "/give @s %s[%s=\"%s\"]".formatted(BuiltInRegistries.ITEM.getKey(slot), Constants.id("version"), version);
+        return ComponentUtils.wrapInSquareBrackets(inventions.of(slot).orElseThrow().name())
+                .withStyle(style -> style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent.SuggestCommand(give)));
+    }
+}
