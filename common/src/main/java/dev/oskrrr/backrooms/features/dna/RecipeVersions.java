@@ -61,10 +61,10 @@ public final class RecipeVersions {
     }
 
     <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(RecipeType<T> type, I input, Level level, LayerItems items) {
-        return IngredientVersions.shared(input, versionOf).flatMap(version -> {
-            VersionedRecipes recipes = remembered.getUnchecked(version);
-            return recipes.find(type, input, level, items);
-        });
+        Map<Version, Integer> amounts = IngredientVersions.amountsIn(input, versionOf);
+        return Mix.between(amounts).flatMap(result -> IngredientVersions.mostCommonFirst(amounts).stream()
+                .flatMap(version -> remembered.getUnchecked(version).find(type, input, level, items, result).stream())
+                .findFirst());
     }
 
     public <T extends Recipe<?>> RecipeHolder<T> versionFor(ItemStack ingredient, RecipeHolder<T> recipe, Level level) {

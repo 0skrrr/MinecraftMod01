@@ -26,7 +26,9 @@ record VersionedCrafting(CraftingRecipe recipe, Version version, LayerItems laye
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
         NonNullList<ItemStack> remaining = recipe.getRemainingItems(asVanilla(input));
-        remaining.replaceAll(stack -> layerItems.crafted(stack, version));
+        for (int slot = 0; slot < remaining.size(); slot++) {
+            layerItems.crafted(remaining.get(slot), layerItems.versionOf(input.getItem(slot)));
+        }
         return remaining;
     }
 

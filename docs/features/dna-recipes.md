@@ -10,9 +10,9 @@ Every layer changes a few recipes. Versions and the way a layer mutates are desc
 |---|---|
 | All vanilla | The vanilla recipe and a vanilla item |
 | All of one version | That version's recipe, and a result of that version with its numbers |
-| Different versions, or vanilla mixed with a version | Nothing, until hybrids exist (build step 7) |
+| Different versions, or vanilla mixed with a version | A [hybrid](hybrids.md) |
 
-This covers the crafting grid, crafters, furnaces, blast furnaces, smokers, campfires, stonecutters and smithing tables. Fuel isn't an ingredient. What is left in a crafting grid, such as an empty bucket, keeps the version too.
+This covers the crafting grid, crafters, furnaces, blast furnaces, smokers, campfires, stonecutters and smithing tables. Fuel isn't an ingredient. What is left in a crafting grid, such as an empty bucket, keeps the version of its own ingredient.
 
 A result is never larger than its version's stack size. If layer 5 planks don't stack, a log gives one.
 
@@ -50,7 +50,7 @@ So a recipe "vanishes" when its result or an ingredient is replaced: the old com
 | `VersionedRecipes` | All recipes of one version |
 | `VersionedCrafting`, `VersionedSmithing` | Give results and leftovers the version of the ingredients |
 | `StoredItems` | Skips recipes that would destroy what an ingredient stores |
-| `IngredientVersions` | Finds the version that all ingredients share |
+| `IngredientVersions` | Counts the versions among the ingredients |
 | `RecipeManagerMixin` | Every station looks up recipes in `RecipeManager`, so this one place covers them all |
 | `StonecutterMenuMixin` | The exception: the stonecutter picks from a list instead |
 
@@ -64,7 +64,7 @@ A recipe that can't be read as data keeps its vanilla form, and the log says so.
 
 ## Known limits
 
-- The recipe book shows vanilla recipes and may fill the grid with items of different versions, which make nothing.
+- The recipe book shows vanilla recipes and may fill the grid with items of different versions, which make a hybrid.
 - Shift-clicking an item into a furnace only works for vanilla furnace inputs. Placing it by hand or with a hopper works.
 - Experience from a furnace is always the vanilla recipe's.
 - Containers from other mods that hold items count as full too. They make nothing unless they are in the shulker box or bundle item tag.

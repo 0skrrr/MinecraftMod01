@@ -106,6 +106,29 @@ class MutationEngineTest {
     }
 
     @Test
+    void hybridsInheritEveryValueFromAParent() {
+        MutationEngine<Thing> engine = engine(things, SEED);
+        Version deep = Version.ordinary(300);
+        Dna<Thing> hybrid = engine.dnaOf(Mix.between(Map.of(deep, 2, Version.VANILLA, 1)).orElseThrow());
+        Dna<Thing> parent = engine.dnaOf(deep);
+        List<Thing> changed = things.values().stream().filter(thing -> parent.valueOf(thing, SIZE) != thing.size()).toList();
+        long inherited = changed.stream().filter(thing -> hybrid.valueOf(thing, SIZE) == parent.valueOf(thing, SIZE)).count();
+        assertTrue(things.values().stream().allMatch(
+                thing -> hybrid.valueOf(thing, SIZE) == thing.size() || hybrid.valueOf(thing, SIZE) == parent.valueOf(thing, SIZE)));
+        assertEquals(2.0 / 3.0, (double) inherited / changed.size(), 0.06);
+    }
+
+    @Test
+    void layersMutateHybridsLikeEverythingElse() {
+        MutationEngine<Thing> engine = engine(things, SEED);
+        Version hybrid = Mix.between(Map.of(Version.ordinary(31), 1, Version.VANILLA, 1)).orElseThrow();
+        Dna<Thing> original = engine.dnaOf(hybrid);
+        Dna<Thing> copy = engine.dnaOf(hybrid.copiedThrough(33, 33));
+        long changed = things.values().stream().filter(thing -> original.valueOf(thing, SIZE) != copy.valueOf(thing, SIZE)).count();
+        assertTrue(changed > 0 && changed < THINGS / 20);
+    }
+
+    @Test
     void valueIsInventedWhenNothingIsLeftToBorrow() {
         Species<Thing> species = new Species<>(List.of(SIZE, WEIGHT), things);
         Dna<Thing> dna = new MutationEngine<>(species, SEED, ALWAYS).dnaOf(Version.ordinary(1));

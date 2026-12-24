@@ -22,6 +22,6 @@ Recipes are the last facts of build step 5. The [mod description](../mod-descrip
 
 ## Consequences
 
-- Vanilla sticks don't combine with layer planks until step 7.
+- Vanilla sticks don't combine with layer planks until step 7. Since [decision 0022](0022-hybrids-are-versions-with-a-family-tree.md) they do.
 - Changing recipes in a data pack also changes what layers borrow.
 - Recipes on clients, such as the recipe book, stay vanilla.

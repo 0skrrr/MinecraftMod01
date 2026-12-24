@@ -44,12 +44,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -125,10 +127,73 @@ class RecipeVersionsTest {
     }
 
     @Test
-    void ingredientsOfDifferentVersionsCraftNothing() {
-        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), versioned(Items.OAK_PLANKS, FIFTH))).isPresent());
-        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), versioned(Items.OAK_PLANKS, Version.ordinary(6)))).isEmpty());
-        assertTrue(craft(calm, grid(1, 2, versioned(Items.OAK_PLANKS, FIFTH), new ItemStack(Items.OAK_PLANKS))).isEmpty());
+    void ingredientsOfDifferentVersionsCraftAHybrid() {
+        ItemStack sword = craft(calm, grid(1, 3, versioned(Items.OAK_PLANKS, FIFTH), versioned(Items.OAK_PLANKS, FIFTH), new ItemStack(Items.STICK))).orElseThrow();
+        assertTrue(sword.is(Items.WOODEN_SWORD));
+        assertEquals("(1:6667*1-5|3333*vanilla)", sword.get(VERSION).toString());
+        assertTrue(ItemStack.isSameItemSameComponents(versioned(Items.WOODEN_SWORD, sword.get(VERSION)), sword));
+    }
+
+    @Test
+    void hybridBlocksTurnBackIntoTheSameIngots() {
+        Version hybrid = hybridOf(FIFTH, 5, Version.VANILLA, 4);
+        ItemStack ingot = versioned(Items.IRON_INGOT, hybrid);
+        ItemStack block = craft(calm, grid(3, 3, Collections.nCopies(9, ingot).toArray(ItemStack[]::new))).orElseThrow();
+        assertTrue(ItemStack.isSameItemSameComponents(versioned(Items.IRON_BLOCK, hybrid), block));
+        assertTrue(ItemStack.isSameItemSameComponents(ingot, craft(calm, grid(1, 1, block)).orElseThrow()));
+    }
+
+    @Test
+    void whatWasMixedEightTimesOnlyCraftsWithItself() {
+        Version hybrid = Version.VANILLA;
+        for (int layer = 1; layer <= Mix.MOST_TIMES; layer++) {
+            hybrid = hybridOf(hybrid, 1, Version.ordinary(layer), 1);
+        }
+        ItemStack planks = versioned(Items.OAK_PLANKS, hybrid);
+        assertTrue(craft(calm, grid(1, 2, planks, planks.copy())).isPresent());
+        assertTrue(craft(calm, grid(1, 2, planks, new ItemStack(Items.OAK_PLANKS))).isEmpty());
+    }
+
+    @Test
+    void theLayerWithTheMostIngredientsDecides() {
+        Version deep = Version.ordinary(100);
+        Item disputed = itemWhere(item -> {
+            Optional<Item> normal = threeInARow(item, Version.VANILLA, Version.VANILLA, Version.VANILLA);
+            Optional<Item> strange = threeInARow(item, deep, deep, deep);
+            return normal.isPresent() && strange.isPresent() && !normal.equals(strange);
+        });
+        assertEquals(threeInARow(disputed, deep, deep, deep), threeInARow(disputed, deep, Version.VANILLA, deep));
+        assertEquals(threeInARow(disputed, Version.VANILLA, Version.VANILLA, Version.VANILLA), threeInARow(disputed, Version.VANILLA, deep, Version.VANILLA));
+    }
+
+    @Test
+    void aRecipeOneLayerLostStillWorksThroughAnother() {
+        Version deep = Version.ordinary(300);
+        Item lost = itemWhere(item -> threeInARow(item, Version.VANILLA, Version.VANILLA, Version.VANILLA).isPresent() && threeInARow(item, deep, deep, deep).isEmpty());
+        assertEquals(threeInARow(lost, Version.VANILLA, Version.VANILLA, Version.VANILLA), threeInARow(lost, deep, deep, Version.VANILLA));
+    }
+
+    private static Item itemWhere(Predicate<Item> condition) {
+        return BuiltInRegistries.ITEM.stream().filter(condition).findFirst().orElseThrow();
+    }
+
+    private static Optional<Item> threeInARow(Item item, Version first, Version second, Version third) {
+        return craft(mutating, grid(3, 1, versioned(item, first), versioned(item, second), versioned(item, third))).map(ItemStack::getItem);
+    }
+
+    @Test
+    void leftoversOfAMixKeepTheirOwnVersion() {
+        ItemStack milk = versioned(Items.MILK_BUCKET, FIFTH);
+        ItemStack sugar = new ItemStack(Items.SUGAR);
+        ItemStack wheat = new ItemStack(Items.WHEAT);
+        CraftingInput input = grid(3, 3, milk, new ItemStack(Items.MILK_BUCKET), milk, sugar, new ItemStack(Items.EGG), sugar, wheat, wheat, wheat);
+        List<ItemStack> leftovers = calm.find(RecipeType.CRAFTING, input, null, items).orElseThrow().value().getRemainingItems(input);
+        assertTrue(ItemStack.matches(versioned(Items.BUCKET, FIFTH), leftovers.get(0)));
+        assertTrue(ItemStack.matches(new ItemStack(Items.BUCKET), leftovers.get(1)));
+    }
+
+    private static Version hybridOf(Version first, int firstAmount, Version second, int secondAmount) {
+        return Mix.between(Map.of(first, firstAmount, second, secondAmount)).orElseThrow();
     }
 
     @Test
@@ -240,6 +305,8 @@ class RecipeVersionsTest {
         ItemStack box = fullShulkerBox(FIFTH);
         ItemStack blueBox = craft(calm, grid(2, 1, box, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
         assertTrue(blueBox.is(Items.BLUE_SHULKER_BOX) && hasSameContents(box, blueBox));
+        ItemStack hybridBox = craft(calm, grid(2, 1, box, new ItemStack(Items.BLUE_DYE))).orElseThrow();
+        assertTrue(hybridBox.is(Items.BLUE_SHULKER_BOX) && hasSameContents(box, hybridBox));
         ItemStack bundle = fullBundle(FIFTH);
         ItemStack blueBundle = craft(calm, grid(2, 1, bundle, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
         assertTrue(blueBundle.is(Items.BLUE_BUNDLE) && hasSameContents(bundle, blueBundle));

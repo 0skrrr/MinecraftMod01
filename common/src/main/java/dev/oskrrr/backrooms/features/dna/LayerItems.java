@@ -46,8 +46,12 @@ public final class LayerItems {
         return result;
     }
 
+    Version versionOf(ItemStack stack) {
+        return stack.getOrDefault(versionType, Version.VANILLA);
+    }
+
     ItemStack asVanilla(ItemStack stack) {
-        Version version = stack.getOrDefault(versionType, Version.VANILLA);
+        Version version = versionOf(stack);
         ItemStack vanilla = stack.copy();
         if (!version.equals(Version.VANILLA)) {
             change(vanilla, version, Version.VANILLA);
@@ -60,7 +64,7 @@ public final class LayerItems {
         if (stack.isEmpty()) {
             return stack;
         }
-        Version original = stack.getOrDefault(versionType, Version.VANILLA);
+        Version original = versionOf(stack);
         change(stack, original, original.copiedThrough(Math.max(sourceLayer + 1, Layers.FIRST_LAYER), layer));
         stack.limitSize(stack.getMaxStackSize());
         return stack;
