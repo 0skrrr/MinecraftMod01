@@ -78,6 +78,21 @@ The atlas closes its pictures when resources reload. Painting and closing take t
 
 Models from other mods that use NeoForge's extra vertex normals, vertex colours or model data lose them on a mutated texture. Vanilla models have none.
 
+## Sodium and shader packs
+
+Shader packs need Iris, and Iris needs Sodium. Sodium builds chunks with its own code, so the mixins for Minecraft's chunk building never run. The package `mixin/dna/sodium` has a twin for each of them:
+
+| Mixin | Job | Twin of |
+|---|---|---|
+| `LevelSliceMixin` | Tells the chunk builder which layer it is in | `RenderSectionRegionMixin` |
+| `ChunkBuilderMeshingTaskMixin` | Blocks and invented blocks | `SectionCompilerMixin` |
+| `DefaultFluidRendererMixin` | Water and lava | `FluidRendererMixin` |
+| `SodiumWorldRendererMixin` | Draws waiting sprites into the atlas before the terrain | `SectionRenderDispatcherMixin` |
+
+- **Sodium stays optional.** The mixins have a config of their own, `backrooms.sodium.mixins.json`, in which nothing is required. Without Sodium, the log has four harmless warnings about classes that weren't found.
+- **A new Sodium version can't stop the game from starting** by moving the places where the mixins hook in. Blocks would look vanilla again, so look at them after every Sodium update.
+- **The build only compiles against Sodium.** Nothing of it is in the jar. It uses the oldest version that runs on every Minecraft 26.1 release. The hooks are in the same places in 0.8.9, 0.9.2 and 0.9.4, for both loaders.
+
 ## Known limits
 
 - Some things drawn with entity textures don't change yet: chests, beds, signs, banners, shulker boxes and shields. Creatures and worn armour do, see [DNA for how creatures look](dna-looks.md).
@@ -85,4 +100,5 @@ Models from other mods that use NeoForge's extra vertex normals, vertex colours 
 - A block brought from another layer shows the ordinary look of the layer while it falls or is pushed, because clients aren't told its version until it lands.
 - Shapes and models don't change.
 - The first view of something at layer 10,000 takes about 25 ms per texture. At layer 300 it is 1 to 2 milliseconds.
-- Tested without Sodium or other mods that replace chunk rendering.
+- Other mods that replace chunk rendering, apart from [Sodium](#sodium-and-shader-packs), show vanilla blocks.
+- Lamp colours, flicker and the light colour of a layer don't show with shader packs, because packs such as Bliss and Complementary calculate their own light.
