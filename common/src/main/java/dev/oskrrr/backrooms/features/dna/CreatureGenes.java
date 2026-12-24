@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.common.base.Suppliers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
@@ -18,7 +19,8 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, List<Voice> voices, Gene<EntityType<?>> drops, List<ResourceKey<LootTable>> lootTables) {
+record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, List<Voice> voices, Gene<EntityType<?>> drops, List<ResourceKey<LootTable>> lootTables,
+                     Gene<EntityType<?>> steps, SoundLibrary footsteps) {
     static final BodyGene SIZE = BodyGene.scaled("creature.size", EntityType::getHeight, List.of(Attributes.SCALE));
     static final BodyGene SPEED = BodyGene.scaled(
             "creature.speed", type -> BodyGene.vanillaValue(type, Attributes.MOVEMENT_SPEED), List.of(Attributes.MOVEMENT_SPEED, Attributes.FLYING_SPEED));
@@ -30,6 +32,9 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
     static final List<BodyGene> BODY = List.of(SIZE, SPEED, HEALTH, STRENGTH, SIGHT, STEADINESS, CLIMBING);
     static final Gene<EntityType<?>> PITCH = Gene.<EntityType<?>>decimal("creature.pitch", -1.0, 1.0, _ -> 0.0).neverBorrowed();
 
+    static final Gene<EntityType<?>> SILENCE = Gene.<EntityType<?>>decimal("creature.silence", -2.0, 2.0, _ -> 0.0).neverBorrowed();
+
+    private static final double FOOTSTEPS_OF_THE_GROUND = Gene.codeOf("ground");
     private static final Set<EntityType<?>> UNTOUCHED = Set.of(EntityType.PLAYER, EntityType.ENDER_DRAGON);
     private static final Supplier<CreatureGenes> VANILLA = Suppliers.memoize(CreatureGenes::readVanilla);
 
@@ -48,9 +53,16 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
         Gene<EntityType<?>> drops = Gene.fromLibrary(
                 "creature.drops", lootTables.size(), type -> type.getDefaultLootTable().isPresent() ? Gene.AS_USUAL : Gene.ABSENT,
                 type -> type.getDefaultLootTable().map(table -> Gene.valueOfPiece(lootTables.indexOf(table))).orElse(Gene.ABSENT));
-        List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops), MindGenes.ALL.stream(), ContactGenes.ALL.stream())
+        SoundLibrary footsteps = SoundLibrary.of(creatures.values().stream().map(CreatureGenes::ownFootsteps).flatMap(Optional::stream));
+        Gene<EntityType<?>> steps = Gene.fromLibrary("creature.steps", footsteps.sounds().size(), _ -> Gene.AS_USUAL,
+                type -> ownFootsteps(type).map(footsteps::valueOf).orElse(FOOTSTEPS_OF_THE_GROUND));
+        List<Gene<EntityType<?>>> genes = Stream.of(BODY.stream().map(BodyGene::gene), Stream.of(voice, PITCH, drops, steps, SILENCE), MindGenes.ALL.stream(), ContactGenes.ALL.stream())
                 .flatMap(Function.identity())
                 .toList();
-        return new CreatureGenes(new Species<>(genes, creatures, type -> List.of(type.getCategory().getName())), voice, voices, drops, lootTables);
+        return new CreatureGenes(new Species<>(genes, creatures, type -> List.of(type.getCategory().getName())), voice, voices, drops, lootTables, steps, footsteps);
+    }
+
+    private static Optional<SoundEvent> ownFootsteps(EntityType<?> type) {
+        return BuiltInRegistries.SOUND_EVENT.getOptional(BuiltInRegistries.ENTITY_TYPE.getKey(type).withPath(creature -> "entity." + creature + ".step"));
     }
 }
