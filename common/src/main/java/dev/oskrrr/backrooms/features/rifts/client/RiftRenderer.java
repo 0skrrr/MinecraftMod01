@@ -17,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 public final class RiftRenderer {
     private static final double MAX_VIEW_DISTANCE = 64.0;
     private static final float SURFACE_OFFSET = 0.004F;
-    private static final float HALF_WIDTH = (float) RiftSeam.WIDTH / 2;
     private static final float PIECE_LENGTH = 1.0F / 8.0F;
     private static final Identifier HALLWAY_WALL = Identifier.withDefaultNamespace("textures/block/dark_oak_planks.png");
     private static final RenderType VIEW = RenderTypes.entitySolid(HALLWAY_WALL);
@@ -46,21 +45,19 @@ public final class RiftRenderer {
     private static void drawSeam(PoseStack.Pose pose, VertexConsumer buffer, RiftSeam seam, Vec3 start, Vec3 camera) {
         for (float from = 0; from < seam.length(); from += PIECE_LENGTH) {
             float to = Math.min(from + PIECE_LENGTH, seam.length());
-            drawCorner(pose, buffer, seam, start, camera, from, -HALF_WIDTH);
-            drawCorner(pose, buffer, seam, start, camera, from, HALF_WIDTH);
-            drawCorner(pose, buffer, seam, start, camera, to, HALF_WIDTH);
-            drawCorner(pose, buffer, seam, start, camera, to, -HALF_WIDTH);
+            new SeamPiece(seam, from, to).cornersTowardsViewer()
+                    .forEach(corner -> drawCorner(pose, buffer, seam, start, camera, corner));
         }
     }
 
     private static void drawCorner(PoseStack.Pose pose, VertexConsumer buffer, RiftSeam seam, Vec3 start, Vec3 camera,
-                                   float along, float across) {
+                                   SeamPiece.Corner corner) {
         Direction alongDirection = seam.along().getPositive();
         Direction acrossDirection = seam.across().getPositive();
         Direction face = seam.face();
-        float x = alongDirection.getStepX() * along + acrossDirection.getStepX() * across + face.getStepX() * SURFACE_OFFSET;
-        float y = alongDirection.getStepY() * along + acrossDirection.getStepY() * across + face.getStepY() * SURFACE_OFFSET;
-        float z = alongDirection.getStepZ() * along + acrossDirection.getStepZ() * across + face.getStepZ() * SURFACE_OFFSET;
+        float x = alongDirection.getStepX() * corner.along() + acrossDirection.getStepX() * corner.across() + face.getStepX() * SURFACE_OFFSET;
+        float y = alongDirection.getStepY() * corner.along() + acrossDirection.getStepY() * corner.across() + face.getStepY() * SURFACE_OFFSET;
+        float z = alongDirection.getStepZ() * corner.along() + acrossDirection.getStepZ() * corner.across() + face.getStepZ() * SURFACE_OFFSET;
         Vec2 texture = RiftView.textureAt(start.add(x, y, z), camera, face, seam.along(), seam.across());
         buffer.addVertex(pose, x, y, z)
                 .setColor(DIM_LIGHT)

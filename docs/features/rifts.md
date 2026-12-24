@@ -71,6 +71,7 @@ The seam doesn't show the real target layer. The client doesn't have that world,
 - The texture comes from the player's own game at runtime, so no Mojang file is in the jar.
 - The seam is cut into pieces of 1/8 block, because the texture's position is only exact at the corners.
 - At a grazing angle the wall would move infinitely far away, so the stretch is capped.
+- Minecraft hides the back of a surface, and which side is the back depends on the order of its corners. `SeamPiece` turns the order around for walls facing north or east and for floor rifts along z. Without that, those rifts would work but stay invisible.
 - A real view, with the target layer's own blocks, is proposed in the [mod description](../mod-description.md#rifts).
 
 ### The cut to black
