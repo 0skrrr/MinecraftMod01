@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.inventions;
 
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -18,7 +19,7 @@ enum Talent {
                     || components.has(DataComponents.WEAPON) || components.has(DataComponents.BLOCKS_ATTACKS)),
             DataComponents.MAX_DAMAGE, DataComponents.DAMAGE, DataComponents.ENCHANTABLE, DataComponents.REPAIRABLE, DataComponents.ATTRIBUTE_MODIFIERS,
             DataComponents.TOOL, DataComponents.WEAPON, DataComponents.BLOCKS_ATTACKS, DataComponents.ATTACK_RANGE, DataComponents.DAMAGE_TYPE,
-            DataComponents.PIERCING_WEAPON, DataComponents.KINETIC_WEAPON, DataComponents.SWING_ANIMATION,
+            DataComponents.PIERCING_WEAPON, DataComponents.KINETIC_WEAPON, VanillaThings.ATTACK_ANIMATION,
             DataComponents.MINIMUM_ATTACK_CHARGE, DataComponents.USE_EFFECTS),
     WORN(
             Talent::canBeWorn,

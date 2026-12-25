@@ -12,6 +12,8 @@ neoForge {
     addModdingDependenciesTo(sourceSets.test)
 }
 
+sourceSets.test.java.srcDir "src/minecraft-${minecraft}/test"
+
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
 }
@@ -49,7 +51,7 @@ configurations {
 }
 
 artifacts {
-    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    sourceSets.main.java.srcDirs.findAll { it.exists() }.each { commonJava it }
 
     commonResources(commonResourcesDir) {
         builtBy syncCommonResources

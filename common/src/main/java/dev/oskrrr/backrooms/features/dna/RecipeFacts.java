@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipe;
@@ -66,7 +65,7 @@ final class RecipeFacts {
         if (recipe.value().isSpecial() || !isKnown(recipe.value().getType())) {
             return Optional.empty();
         }
-        return Recipe.CODEC.encodeStart(ops, recipe.value())
+        return RecipeData.CODEC.encodeStart(ops, recipe.value())
                 .resultOrPartial(problem -> Constants.LOG.warn("The recipe {} can't mutate: {}", recipe.id().identifier(), problem))
                 .filter(data -> data.isJsonObject() && data.getAsJsonObject().get(RESULT) instanceof JsonObject)
                 .map(data -> new RecipeFacts(recipe, data.getAsJsonObject()));

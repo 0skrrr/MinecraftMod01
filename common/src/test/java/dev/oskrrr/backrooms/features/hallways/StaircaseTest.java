@@ -54,7 +54,7 @@ class StaircaseTest {
         staircase.forEach(block -> blocks.put(block.pos(), block.state()));
         Set<BlockPos> solid = new HashSet<>();
         blocks.forEach((pos, state) -> {
-            if (state.blocksMotion()) {
+            if (state.isSolid()) {
                 solid.add(pos);
             }
         });

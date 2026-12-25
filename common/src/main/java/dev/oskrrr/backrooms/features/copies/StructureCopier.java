@@ -3,7 +3,6 @@ package dev.oskrrr.backrooms.features.copies;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -42,11 +41,11 @@ public final class StructureCopier {
         }
     }
 
-    public void createReferences(WorldGenLevel level, StructureManager structures, ChunkAccess chunk) {
+    public void createReferences(WorldGenLevel level, ChunkAccess chunk) {
         ChunkPos pos = chunk.getPos();
         ChunkPos.rangeClosed(pos, REFERENCE_DISTANCE).forEach(source ->
                 level.getChunk(source.x(), source.z()).getAllStarts().values().stream()
                         .filter(start -> start.isValid() && Site.mayReach(start, pos))
-                        .forEach(start -> structures.addReferenceForStructure(SectionPos.bottomOf(chunk), start.getStructure(), source.pack(), chunk)));
+                        .forEach(start -> chunk.addReferenceForStructure(start.getStructure(), source.pack())));
     }
 }

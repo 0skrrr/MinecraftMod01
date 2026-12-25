@@ -1,0 +1,87 @@
+package dev.oskrrr.backrooms.shared.game;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.cow.MushroomCow;
+import net.minecraft.world.entity.animal.equine.Donkey;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.animal.equine.Mule;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
+
+public final class VanillaCreatures {
+    public static final EntityType<ArmorStand> ARMOR_STAND = EntityType.ARMOR_STAND;
+    public static final EntityType<Bee> BEE = EntityType.BEE;
+    public static final EntityType<Camel> CAMEL = EntityType.CAMEL;
+    public static final EntityType<CaveSpider> CAVE_SPIDER = EntityType.CAVE_SPIDER;
+    public static final EntityType<Chicken> CHICKEN = EntityType.CHICKEN;
+    public static final EntityType<Cod> COD = EntityType.COD;
+    public static final EntityType<Cow> COW = EntityType.COW;
+    public static final EntityType<Creeper> CREEPER = EntityType.CREEPER;
+    public static final EntityType<Donkey> DONKEY = EntityType.DONKEY;
+    public static final EntityType<EnderDragon> ENDER_DRAGON = EntityType.ENDER_DRAGON;
+    public static final EntityType<Ghast> GHAST = EntityType.GHAST;
+    public static final EntityType<Giant> GIANT = EntityType.GIANT;
+    public static final EntityType<Goat> GOAT = EntityType.GOAT;
+    public static final EntityType<HappyGhast> HAPPY_GHAST = EntityType.HAPPY_GHAST;
+    public static final EntityType<Horse> HORSE = EntityType.HORSE;
+    public static final EntityType<Husk> HUSK = EntityType.HUSK;
+    public static final EntityType<IronGolem> IRON_GOLEM = EntityType.IRON_GOLEM;
+    public static final EntityType<Llama> LLAMA = EntityType.LLAMA;
+    public static final EntityType<MagmaCube> MAGMA_CUBE = EntityType.MAGMA_CUBE;
+    public static final EntityType<Mannequin> MANNEQUIN = EntityType.MANNEQUIN;
+    public static final EntityType<MushroomCow> MOOSHROOM = EntityType.MOOSHROOM;
+    public static final EntityType<Mule> MULE = EntityType.MULE;
+    public static final EntityType<Pig> PIG = EntityType.PIG;
+    public static final EntityType<Pillager> PILLAGER = EntityType.PILLAGER;
+    public static final EntityType<Player> PLAYER = EntityType.PLAYER;
+    public static final EntityType<Pufferfish> PUFFERFISH = EntityType.PUFFERFISH;
+    public static final EntityType<Sheep> SHEEP = EntityType.SHEEP;
+    public static final EntityType<Shulker> SHULKER = EntityType.SHULKER;
+    public static final EntityType<SkeletonHorse> SKELETON_HORSE = EntityType.SKELETON_HORSE;
+    public static final EntityType<Slime> SLIME = EntityType.SLIME;
+    public static final EntityType<Spider> SPIDER = EntityType.SPIDER;
+    public static final EntityType<Strider> STRIDER = EntityType.STRIDER;
+    public static final EntityType<TraderLlama> TRADER_LLAMA = EntityType.TRADER_LLAMA;
+    public static final EntityType<Villager> VILLAGER = EntityType.VILLAGER;
+    public static final EntityType<Warden> WARDEN = EntityType.WARDEN;
+    public static final EntityType<WitherBoss> WITHER = EntityType.WITHER;
+    public static final EntityType<WitherSkeleton> WITHER_SKELETON = EntityType.WITHER_SKELETON;
+    public static final EntityType<Zombie> ZOMBIE = EntityType.ZOMBIE;
+    public static final EntityType<ZombieHorse> ZOMBIE_HORSE = EntityType.ZOMBIE_HORSE;
+
+    private VanillaCreatures() {
+    }
+}

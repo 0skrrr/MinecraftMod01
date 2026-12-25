@@ -91,7 +91,7 @@ Shader packs need Iris, and Iris needs Sodium. Sodium builds chunks with its own
 
 - **Sodium stays optional.** The mixins have a config of their own, `backrooms.sodium.mixins.json`, in which nothing is required. Without Sodium, the log has four harmless warnings about classes that weren't found.
 - **A new Sodium version can't stop the game from starting** by moving the places where the mixins hook in. Blocks would look vanilla again, so look at them after every Sodium update.
-- **The build only compiles against Sodium.** Nothing of it is in the jar. It uses the oldest version that runs on every Minecraft 26.1 release. The hooks are in the same places in 0.8.9, 0.9.2 and 0.9.4, for both loaders.
+- **The build only compiles against Sodium.** Nothing of it is in the jar. For Minecraft 26.1 it uses the oldest version that runs on every release. The hooks are in the same places in 0.8.9, 0.9.2 and 0.9.4, for both loaders. On Minecraft 26.3, Sodium 0.9.4 needs Fabric Loader 0.20.1. With 0.19.3 it crashes at startup, also without this mod.
 
 The colours of lamps and layers take another way, see [DNA for lamps](dna-lamps.md#shader-packs).
 

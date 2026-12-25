@@ -1,33 +1,35 @@
 package dev.oskrrr.backrooms.features.dna.client;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.oskrrr.backrooms.mixin.dna.client.AtlasMipViewsAccessor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.util.Mth;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.util.List;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 public final class AtlasBrush {
     private static final int VERTICES_PER_SPRITE = 6;
 
     private final AtlasSize size;
     private final GpuTextureView[] mipViews;
-    private final int infoSize = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
+    private final int infoSize = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getDeviceInfo().limits().minUniformOffsetAlignment());
 
-    public AtlasBrush(AtlasSize size, GpuTextureView[] mipViews) {
+    public AtlasBrush(AtlasSize size, TextureAtlas atlas) {
         this.size = size;
-        this.mipViews = mipViews;
+        this.mipViews = ((AtlasMipViewsAccessor) atlas).backrooms$mipViews();
     }
 
     public void draw(List<PaintedSprite> sprites) {
@@ -53,7 +55,7 @@ public final class AtlasBrush {
         GpuTexture picture = RenderSystem.getDevice().createTexture(
                 () -> "Painted " + contents.name(),
                 GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
-                TextureFormat.RGBA8, contents.width(), contents.height(), 1, mipViews.length);
+                GpuFormat.RGBA8_UNORM, contents.width(), contents.height(), 1, mipViews.length);
         for (int level = 0; level < mipViews.length; level++) {
             sprite.uploadFirstFrame(picture, level);
         }
@@ -77,13 +79,14 @@ public final class AtlasBrush {
         GpuDevice device = RenderSystem.getDevice();
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
         List<GpuTextureView> views = pictures.stream().map(device::createTextureView).toList();
-        try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "Paint sprites", mipViews[level], OptionalInt.empty())) {
-            pass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
+        try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "Paint sprites", mipViews[level], Optional.empty())) {
+            RenderSystem.bindDefaultUniforms(pass);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT));
             for (int index = 0; index < views.size(); index++) {
                 int place = (index * mipViews.length + level) * infoSize;
-                pass.bindTexture("Sprite", views.get(index), sampler);
+                pass.setUniform("Sprite", views.get(index), sampler);
                 pass.setUniform("SpriteAnimationInfo", infos.slice(place, SpriteContents.UBO_SIZE));
-                pass.draw(0, VERTICES_PER_SPRITE);
+                pass.draw(VERTICES_PER_SPRITE, 1, 0, 0);
             }
         }
         views.forEach(GpuTextureView::close);

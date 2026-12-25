@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +15,7 @@ public enum Fuel {
     TERRACOTTA(BlockTags.TERRACOTTA),
     ICE(BlockTags.ICE),
     STONE_BRICKS(BlockTags.STONE_BRICKS),
-    CONCRETE_POWDER(BlockTags.CONCRETE_POWDER),
+    CONCRETE_POWDER(VanillaThings.CONCRETE_POWDERS),
     WALLS(BlockTags.WALLS),
     COPPER(BlockTags.COPPER);
 

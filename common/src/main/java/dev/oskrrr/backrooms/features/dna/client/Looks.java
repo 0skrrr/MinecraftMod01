@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna.client;
 
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.features.dna.Version;
+import dev.oskrrr.backrooms.shared.game.client.ClientGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -99,7 +100,7 @@ public final class Looks {
         long now = Util.getMillis();
         if (now - lastRebuild >= MILLIS_BETWEEN_REBUILDS) {
             lastRebuild = now;
-            minecraft.levelRenderer.allChanged();
+            ClientGame.redrawWorld(minecraft);
         }
     }
 

@@ -9,12 +9,12 @@ import dev.oskrrr.backrooms.features.dna.ItemVersions;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.features.dna.Version;
 import dev.oskrrr.backrooms.features.dna.VersionedEntity;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +36,7 @@ public final class CreatureLooks {
     public static void draw(EntityRenderState state, Runnable vanilla) {
         BlockGetter level = Minecraft.getInstance().level;
         Version version = ((VersionedEntity) state).backrooms$version();
-        if (level == null || version.equals(Version.VANILLA) || state.entityType == EntityType.ENDER_DRAGON) {
+        if (level == null || version.equals(Version.VANILLA) || state.entityType == VanillaCreatures.ENDER_DRAGON) {
             vanilla.run();
             return;
         }

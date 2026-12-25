@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.inventions;
 
 import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.dna.Voice;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
@@ -46,7 +47,7 @@ final class Ancestors {
             BlockItem.class, ShieldItem.class, TridentItem.class, SpawnEggItem.class, DebugStickItem.class);
 
     private static final Set<EntityType<?>> NOT_AN_ANCESTOR = Set.of(
-            EntityType.PLAYER, EntityType.MANNEQUIN, EntityType.ARMOR_STAND, EntityType.ENDER_DRAGON);
+            VanillaCreatures.PLAYER, VanillaCreatures.MANNEQUIN, VanillaCreatures.ARMOR_STAND, VanillaCreatures.ENDER_DRAGON);
     private static final float WIDEST_BODY = 2.0F;
     private static final float TALLEST_BODY = 3.0F;
 

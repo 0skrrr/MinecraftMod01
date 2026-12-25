@@ -13,6 +13,9 @@ java {
     withJavadocJar()
 }
 
+sourceSets.main.java.srcDir "src/minecraft-${minecraft}/java"
+sourceSets.main.resources.srcDir "src/minecraft-${minecraft}/resources"
+
 repositories {
     mavenCentral()
     exclusiveContent {

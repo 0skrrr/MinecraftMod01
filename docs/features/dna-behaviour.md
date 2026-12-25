@@ -77,11 +77,13 @@ A block follows its own version, so a layer 300 block in the Overworld still beh
 | `BehaviourGenes` | These genes for every trigger of a block |
 | `LayerBehaviours` | The changed behaviours of one version's blocks |
 | `BlockBehaviours` | Called by the mixins. It runs a changed behaviour, or says that the game should run its own |
-| `EntityBehaviourMixin`, `BlockStateBehaviourMixin` | The places where the game steps, lands, touches and uses |
+| `EntityBehaviourMixin`, `EntityBounceMixin`, `BlockStateBehaviourMixin` | The places where the game steps, lands, bounces, touches and uses |
 
 Behaviours have their own `Species` and engine, separate from the numbers. Adding actions therefore never changes a block's hardness.
 
 A player's own computer decides how they move, so launching, slowing, speeding up and bouncing run on both sides. Both compute the same DNA, so no packet is needed. Everything else runs only on the server.
+
+Minecraft 26.3 calculates bounces off floors and walls together. The mod only replaces the upward part there, so a thing still bounces off a wall like in vanilla.
 
 A lookup takes about 20 to 60 ns. The behaviours of layer 300 took up to 190 ms to compute, once, the first time they were needed.
 

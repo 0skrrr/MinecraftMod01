@@ -58,7 +58,7 @@ NeoForge splits `MappedRegistry.register` into two methods, and only the second 
 - **A real 1:1 mapping.** `min_y` (-64), `height` (384) and `coordinate_scale` (1.0) match the Overworld exactly.
 - **Dark and silent.** No skylight, no ambient light, no skybox, fixed time and no music. The only light comes from the torches in the hallways. A layer can lose this and guess something else, see [DNA for world rules](dna-world-rules.md).
 
-Both files were based on vanilla's own from the 26.1 jar. In 26.1 most of a dimension type's look lives in the `attributes` map, while day and night cycles come from `default_clock` and `timelines`. Compare them again when updating Minecraft.
+Both files were based on vanilla's own from the 26.1 jar. `dimension_type/void.json` exists once for each Minecraft version, because 26.3 added straw beds with a rule of their own. In 26.1 most of a dimension type's look lives in the `attributes` map, while day and night cycles come from `default_clock` and `timelines`. Compare them again when updating Minecraft.
 
 ## Trying it out
 

@@ -9,9 +9,6 @@ import net.minecraft.resources.Identifier;
 
 record Gift(JsonObject entry, JsonObject goods, double least, double most, double weight) {
     private static final String ITEM = "name";
-    private static final String CHANGES = "functions";
-    private static final String CHANGE = "function";
-    private static final String CONDITIONS = "conditions";
     private static final String WEIGHT = "weight";
     private static final String SET_COUNT = "minecraft:set_count";
     private static final String COUNT = "count";
@@ -29,14 +26,14 @@ record Gift(JsonObject entry, JsonObject goods, double least, double most, doubl
         JsonArray otherChanges = new JsonArray();
         JsonElement count = null;
         for (JsonElement change : changesOf(entry)) {
-            if (count == null && setsCount(change.getAsJsonObject())) {
+            if (count == null && setsCount(change)) {
                 count = change.getAsJsonObject().get(COUNT);
             } else {
                 otherChanges.add(change);
             }
         }
         if (!otherChanges.isEmpty()) {
-            goods.add(CHANGES, otherChanges);
+            goods.add(LootWords.CHANGES, otherChanges);
         }
         boolean hasUnreadableCount = count == null && otherChanges.toString().contains(SET_COUNT);
         double usualCount = hasUnreadableCount ? Gene.ABSENT : USUAL_COUNT;
@@ -53,7 +50,7 @@ record Gift(JsonObject entry, JsonObject goods, double least, double most, doubl
         boolean hasSameCount = Double.compare(least, newLeast) == 0 && Double.compare(most, newMost) == 0;
         if (!hasSameCount || !goods.equals(newGoods)) {
             changed.add(ITEM, newGoods.get(ITEM));
-            changed.add(CHANGES, changesWithCount(newGoods, newLeast, newMost));
+            changed.add(LootWords.CHANGES, changesWithCount(newGoods, newLeast, newMost));
         }
         if (!Double.isNaN(newWeight)) {
             changed.addProperty(WEIGHT, (int) newWeight);
@@ -77,18 +74,27 @@ record Gift(JsonObject entry, JsonObject goods, double least, double most, doubl
         count.addProperty(LEAST, least);
         count.addProperty(MOST, most);
         JsonObject change = new JsonObject();
-        change.addProperty(CHANGE, SET_COUNT);
+        change.addProperty(LootWords.CHANGE, SET_COUNT);
         change.add(COUNT, count);
         return change;
     }
 
     private static JsonArray changesOf(JsonObject holder) {
-        return holder.has(CHANGES) ? holder.getAsJsonArray(CHANGES) : new JsonArray();
+        JsonElement changes = holder.get(LootWords.CHANGES);
+        if (changes instanceof JsonArray several) {
+            return several;
+        }
+        JsonArray wrapped = new JsonArray();
+        if (changes != null) {
+            wrapped.add(changes);
+        }
+        return wrapped;
     }
 
-    private static boolean setsCount(JsonObject change) {
-        return SET_COUNT.equals(change.get(CHANGE).getAsString())
-                && !change.has(CONDITIONS)
+    private static boolean setsCount(JsonElement element) {
+        return element instanceof JsonObject change
+                && SET_COUNT.equals(change.get(LootWords.CHANGE).getAsString())
+                && !change.has(LootWords.CONDITIONS)
                 && !(change.has(ADDS) && change.get(ADDS).getAsBoolean())
                 && !Double.isNaN(limitOf(change.get(COUNT), LEAST));
     }
