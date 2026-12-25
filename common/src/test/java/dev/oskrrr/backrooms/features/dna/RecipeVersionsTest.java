@@ -1,10 +1,11 @@
-package dev.oskrrr.backrooms.features.dna;
-
-import com.google.gson.JsonElement;
+package dev.oskrrr.backrooms.features.dna;import com.google.gson.JsonElement;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.features.inventions.ItemInvention;
 import dev.oskrrr.backrooms.features.inventions.LayerInventions;
+import dev.oskrrr.backrooms.shared.game.ByName;
+import dev.oskrrr.backrooms.shared.game.VanillaFiles;
+import dev.oskrrr.backrooms.shared.game.VanillaRegistryData;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -14,15 +15,10 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.repository.ServerPacksSource;
-import net.minecraft.server.packs.resources.MultiPackResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Item;
@@ -53,7 +49,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -80,14 +75,12 @@ class RecipeVersionsTest {
     static void loadVanillaRecipes() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        HolderLookup.Provider registries = VanillaRegistries.createLookup();
+        HolderLookup.Provider registries = VanillaRegistryData.all();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(DataComponentInitializers.PendingComponents::apply);
-        MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(ServerPacksSource.createVanillaPackSource()));
         RegistryAccess access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-        TagLoader.loadTagsForExistingRegistries(data, access).forEach(Registry.PendingTags::apply);
+        TagLoader.loadTagsForExistingRegistries(VanillaFiles.all(), access).forEach(Registry.PendingTags::apply);
         ops = access.createSerializationContext(JsonOps.INSTANCE);
-        Map<Identifier, Recipe<?>> recipes = new TreeMap<>();
-        SimpleJsonResourceReloadListener.scanDirectory(data, FileToIdConverter.registry(Registries.RECIPE), ops, Recipe.CODEC, recipes);
+        Map<Identifier, Recipe<?>> recipes = VanillaFiles.read(FileToIdConverter.registry(Registries.RECIPE), ops, RecipeData.CODEC);
         vanilla = new ArrayList<>();
         recipes.forEach((id, recipe) -> vanilla.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe)));
         items = new LayerItems(9, new MutationEngine<>(ItemGenes.readVanilla(), SEED, MutationEngine.DEFAULT_MUTATION_CHANCE), VERSION, _ -> LayerInventions.NONE);
@@ -113,7 +106,7 @@ class RecipeVersionsTest {
 
     private static Map<Identifier, JsonElement> dataIn(RecipeVersions recipes, Version version) {
         return recipes.in(version).values().stream().collect(Collectors.toMap(
-                recipe -> recipe.id().identifier(), recipe -> Recipe.CODEC.encodeStart(ops, recipe.value()).getOrThrow()));
+                recipe -> recipe.id().identifier(), recipe -> RecipeData.CODEC.encodeStart(ops, recipe.value()).getOrThrow()));
     }
 
     private static long changedRecipes(RecipeVersions recipes, Version version) {
@@ -306,13 +299,13 @@ class RecipeVersionsTest {
     @Test
     void dyeingKeepsWhatIsStored() {
         ItemStack box = fullShulkerBox(FIFTH);
-        ItemStack blueBox = craft(calm, grid(2, 1, box, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
-        assertTrue(blueBox.is(Items.BLUE_SHULKER_BOX) && hasSameContents(box, blueBox));
-        ItemStack hybridBox = craft(calm, grid(2, 1, box, new ItemStack(Items.BLUE_DYE))).orElseThrow();
-        assertTrue(hybridBox.is(Items.BLUE_SHULKER_BOX) && hasSameContents(box, hybridBox));
+        ItemStack blueBox = craft(calm, grid(2, 1, box, versioned(ByName.item("blue_dye"), FIFTH))).orElseThrow();
+        assertTrue(blueBox.is(ByName.item("blue_shulker_box")) && hasSameContents(box, blueBox));
+        ItemStack hybridBox = craft(calm, grid(2, 1, box, new ItemStack(ByName.item("blue_dye")))).orElseThrow();
+        assertTrue(hybridBox.is(ByName.item("blue_shulker_box")) && hasSameContents(box, hybridBox));
         ItemStack bundle = fullBundle(FIFTH);
-        ItemStack blueBundle = craft(calm, grid(2, 1, bundle, versioned(Items.BLUE_DYE, FIFTH))).orElseThrow();
-        assertTrue(blueBundle.is(Items.BLUE_BUNDLE) && hasSameContents(bundle, blueBundle));
+        ItemStack blueBundle = craft(calm, grid(2, 1, bundle, versioned(ByName.item("blue_dye"), FIFTH))).orElseThrow();
+        assertTrue(blueBundle.is(ByName.item("blue_bundle")) && hasSameContents(bundle, blueBundle));
     }
 
     @Test

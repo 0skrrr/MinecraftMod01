@@ -20,8 +20,7 @@ final class TradeGenes {
     static final JsonNumber PRICE_SWING = JsonNumber.decimal("trade.price_swing", 0.0, 0.5, 0.0, "reputation_discount");
 
     private static final List<JsonNumber> NUMBERS = List.of(PRICE, EXTRA_PRICE, AMOUNT, USES, EXPERIENCE, PRICE_SWING);
-    private static final String GOODS_CHANGES = "given_item_modifiers";
-    private static final List<String> GOODS_PARTS = List.of(GOODS, GOODS_CHANGES, "double_trade_price_enchantments");
+    private static final List<String> GOODS_PARTS = List.of(GOODS, LootWords.CHANGES_TO_GOODS, "double_trade_price_enchantments");
 
     private final JsonChoice<JsonFacts> wanted;
     private final JsonChoice<JsonFacts> goods;

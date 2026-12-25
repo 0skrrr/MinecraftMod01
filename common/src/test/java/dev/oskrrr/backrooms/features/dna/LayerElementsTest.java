@@ -1,7 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;
-
-import dev.oskrrr.backrooms.features.behaviours.Action;
+package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Fuel;
+import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
@@ -81,7 +80,7 @@ class LayerElementsTest {
 
     @Test
     void fireWithoutFuelBurnsNothing() {
-        BlockState wool = Blocks.WHITE_WOOL.defaultBlockState();
+        BlockState wool = ByName.block("white_wool").defaultBlockState();
         assertEquals(5, FireRules.VANILLA.oddsOf(wool, 5, 30));
         assertEquals(0, fireWith(FireGenes.FUEL, Gene.NOTHING).oddsOf(wool, 5, 30));
     }

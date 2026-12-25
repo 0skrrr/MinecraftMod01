@@ -1,12 +1,10 @@
-package dev.oskrrr.backrooms.features.dna;
-
-import dev.oskrrr.backrooms.features.inventions.LayerInventions;
+package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.inventions.LayerInventions;
+import dev.oskrrr.backrooms.shared.game.VanillaRegistryData;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +28,7 @@ class LayerItemsTest {
     static void startMinecraft() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup())
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistryData.all())
                 .forEach(DataComponentInitializers.PendingComponents::apply);
         engine = new MutationEngine<>(ItemGenes.readVanilla(), SEED, ALWAYS);
     }

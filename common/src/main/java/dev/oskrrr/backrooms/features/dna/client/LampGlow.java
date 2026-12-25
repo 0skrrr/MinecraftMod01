@@ -1,7 +1,6 @@
-package dev.oskrrr.backrooms.features.dna.client;
-
-import dev.oskrrr.backrooms.features.dna.Lamp;
+package dev.oskrrr.backrooms.features.dna.client;import dev.oskrrr.backrooms.features.dna.Lamp;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
+import dev.oskrrr.backrooms.shared.game.client.ClientGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -22,7 +21,7 @@ public final class LampGlow {
             strength = 1.0F;
             return;
         }
-        GlowMix around = mixAround(minecraft.level, minecraft.gameRenderer.getMainCamera().blockPosition());
+        GlowMix around = mixAround(minecraft.level, ClientGame.eyeOf(minecraft));
         shown = shown.towards(around, ADAPTATION);
         strength = SteadyLights.areWanted(minecraft) ? 1.0F : around.strength();
     }

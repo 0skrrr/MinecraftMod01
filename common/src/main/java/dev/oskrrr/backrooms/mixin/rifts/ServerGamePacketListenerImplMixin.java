@@ -18,7 +18,7 @@ public class ServerGamePacketListenerImplMixin {
     private static final String ACCEPTED_MOVE = "Lnet/minecraft/server/level/ServerPlayer;setOnGroundWithMovement(ZZLnet/minecraft/world/phys/Vec3;)V";
 
     @WrapOperation(
-            method = "handleMovePlayer",
+            method = {"handleMovePlayer", "handlePlayerPositionChange"},
             slice = @Slice(from = @At(value = "INVOKE", target = ACCEPTED_MOVE)),
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;doCheckFallDamage(DDDZ)V", ordinal = 0)
     )

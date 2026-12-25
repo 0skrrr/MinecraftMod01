@@ -1,5 +1,4 @@
-package dev.oskrrr.backrooms.features.dna;
-
+package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.shared.game.LootFacts;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -19,7 +18,7 @@ public final class GiftBehaviours {
         if (!GiftVersions.holdsGifts(table)) {
             return vanilla;
         }
-        Entity giver = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        Entity giver = LootFacts.of(context, LootContextParams.THIS_ENTITY);
         Version version = giver == null ? Version.VANILLA : EntityVersions.of(giver);
         if (version.equals(Version.VANILLA)) {
             return vanilla;

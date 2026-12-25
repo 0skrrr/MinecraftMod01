@@ -1,5 +1,4 @@
-package dev.oskrrr.backrooms.features.dna;
-
+package dev.oskrrr.backrooms.features.dna;import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
@@ -7,7 +6,6 @@ import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -15,7 +13,6 @@ import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.TradeSets;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.item.trading.VillagerTrades;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -133,7 +130,7 @@ class TradeVersionsTest {
                 genes.species().indexOf(facts.get(VillagerTrades.LIBRARIAN_1_EMERALD_AND_BOOK_ENCHANTED_BOOK)), genes.species().indexOf(goods))];
         JsonObject changed = dataWith(VillagerTrades.FARMER_1_EMERALD_BREAD, goods, book);
         assertEquals("minecraft:enchanted_book", changed.getAsJsonObject(TradeGenes.GOODS).get("id").getAsString());
-        assertTrue(changed.has("given_item_modifiers"));
+        assertTrue(changed.has(LootWords.CHANGES_TO_GOODS));
         assertTrue(changed.has("double_trade_price_enchantments"));
         assertEquals(count(facts.get(VillagerTrades.FARMER_1_EMERALD_BREAD).data(), TradeGenes.GOODS), count(changed, TradeGenes.GOODS));
     }
@@ -177,9 +174,15 @@ class TradeVersionsTest {
     @Test
     void mutatedStockNeverRollsForever() {
         Optional<Identifier> sequence = Optional.of(Constants.id("sequence"));
-        TradeSet mutated = mutating.offering(DEEP, HolderSet.direct(trades().subList(0, 2)), ConstantValue.exactly(2.0F), sequence);
+        JsonArray offered = new JsonArray();
+        trades().subList(0, 2).forEach(trade -> offered.add(trade.key().identifier().toString()));
+        JsonObject stock = new JsonObject();
+        stock.add(StockGenes.TRADES, offered);
+        stock.addProperty(StockGenes.OFFERS, 2);
+        stock.addProperty("allow_duplicates", true);
+        TradeSet mutated = mutating.offering(DEEP, stock, sequence).getOrThrow();
         assertFalse(mutated.allowDuplicates());
-        assertEquals(2, mutated.getTrades().size());
+        assertEquals(2, TradeStock.tradesOf(mutated).size());
         assertEquals(sequence, mutated.randomSequence());
     }
 

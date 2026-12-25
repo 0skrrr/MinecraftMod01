@@ -1,8 +1,7 @@
-package dev.oskrrr.backrooms.features.dna;
-
-import dev.oskrrr.backrooms.features.behaviours.Action;
+package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Behaviour;
 import dev.oskrrr.backrooms.features.behaviours.BehaviourLibrary;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.EntityType;
@@ -65,35 +64,35 @@ class ContactTest {
 
     @Test
     void creaturesGetActionsTheyNeverHad() {
-        Contact cow = with(EntityType.COW, ContactGenes.TOUCH.action(), valueOf(BehaviourLibrary.actionsOfContact(), Action.TELEPORT));
+        Contact cow = with(VanillaCreatures.COW, ContactGenes.TOUCH.action(), valueOf(BehaviourLibrary.actionsOfContact(), Action.TELEPORT));
         assertEquals(Action.TELEPORT, cow.touch().orElseThrow().action());
         assertTrue(cow.hit().isEmpty());
-        Contact zombie = with(EntityType.ZOMBIE, ContactGenes.HIT.action(), valueOf(BehaviourLibrary.actionsOfAHit(), Action.DISARM));
+        Contact zombie = with(VanillaCreatures.ZOMBIE, ContactGenes.HIT.action(), valueOf(BehaviourLibrary.actionsOfAHit(), Action.DISARM));
         assertEquals(Action.DISARM, zombie.hit().orElseThrow().action());
         assertTrue(zombie.touch().isEmpty());
-        Contact creeper = with(EntityType.CREEPER, ContactGenes.USE.action(), valueOf(BehaviourLibrary.actionsOfUsingACreature(), Action.GIVE_MILK));
+        Contact creeper = with(VanillaCreatures.CREEPER, ContactGenes.USE.action(), valueOf(BehaviourLibrary.actionsOfUsingACreature(), Action.GIVE_MILK));
         assertEquals(Action.GIVE_MILK, creeper.use().orElseThrow().action());
         assertTrue(creeper.hit().isEmpty());
     }
 
     @Test
     void usingACreatureCanBeLost() {
-        assertEquals(Action.NOTHING, with(EntityType.COW, ContactGenes.USE.action(), Gene.NOTHING).use().orElseThrow().action());
+        assertEquals(Action.NOTHING, with(VanillaCreatures.COW, ContactGenes.USE.action(), Gene.NOTHING).use().orElseThrow().action());
     }
 
     @Test
     void poisonCanBeLostOrTuned() {
-        assertEquals(Action.NOTHING, with(EntityType.CAVE_SPIDER, ContactGenes.HIT.action(), Gene.NOTHING).hit().orElseThrow().action());
+        assertEquals(Action.NOTHING, with(VanillaCreatures.CAVE_SPIDER, ContactGenes.HIT.action(), Gene.NOTHING).hit().orElseThrow().action());
         assertEquals(
                 Optional.of(new Behaviour(Action.POISON, STRONG)),
-                with(EntityType.CAVE_SPIDER, ContactGenes.HIT.strength(), STRONG).hit());
+                with(VanillaCreatures.CAVE_SPIDER, ContactGenes.HIT.strength(), STRONG).hit());
     }
 
     @Test
     void strengthSleepsWithoutAnAction() {
-        assertEquals(Contact.VANILLA, with(EntityType.COW, ContactGenes.HIT.strength(), STRONG));
-        assertEquals(Contact.VANILLA, with(EntityType.SLIME, ContactGenes.TOUCH.strength(), STRONG));
-        assertEquals(Contact.VANILLA, with(EntityType.VILLAGER, ContactGenes.USE.strength(), STRONG));
+        assertEquals(Contact.VANILLA, with(VanillaCreatures.COW, ContactGenes.HIT.strength(), STRONG));
+        assertEquals(Contact.VANILLA, with(VanillaCreatures.SLIME, ContactGenes.TOUCH.strength(), STRONG));
+        assertEquals(Contact.VANILLA, with(VanillaCreatures.VILLAGER, ContactGenes.USE.strength(), STRONG));
     }
 
     @Test

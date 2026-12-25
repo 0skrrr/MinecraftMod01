@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.features.inventions;
 
-import com.mojang.serialization.MapCodec;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -9,7 +8,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -21,16 +19,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 import java.util.Optional;
 
-public final class InventedBlock extends HorizontalDirectionalBlock implements Inventable {
-    private static final MapCodec<InventedBlock> CODEC = simpleCodec(InventedBlock::new);
-
+public final class InventedBlock extends TurnedBlock implements Inventable {
     public InventedBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<InventedBlock> codec() {
-        return CODEC;
     }
 
     @Override

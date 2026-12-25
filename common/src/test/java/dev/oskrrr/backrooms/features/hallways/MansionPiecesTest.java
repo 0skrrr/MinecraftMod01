@@ -94,8 +94,8 @@ class MansionPiecesTest {
                 .relative(shape.door().side(), CELL_MIDDLE);
         for (String piece : shape.pieces()) {
             CompoundTag content = read(piece);
-            assertFalse(blockAt(content, doorstep.above()).blocksMotion(), piece);
-            assertFalse(blockAt(content, doorstep.above(2)).blocksMotion(), piece);
+            assertFalse(blockAt(content, doorstep.above()).isSolid(), piece);
+            assertFalse(blockAt(content, doorstep.above(2)).isSolid(), piece);
         }
     }
 

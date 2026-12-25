@@ -1,5 +1,4 @@
-package dev.oskrrr.backrooms.features.behaviours;
-
+package dev.oskrrr.backrooms.features.behaviours;import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -35,33 +34,33 @@ public final class VanillaBehaviours {
             Map.entry(Blocks.ENDER_CHEST, Behaviour.of(Action.OPEN_ENDER_CHEST)));
 
     private static final Map<EntityType<?>, Behaviour> HIT = Map.of(
-            EntityType.BEE, Behaviour.withSetting(Action.POISON, 10.0),
-            EntityType.CAVE_SPIDER, Behaviour.withSetting(Action.POISON, 7.0),
-            EntityType.PUFFERFISH, Behaviour.withSetting(Action.POISON, 6.0),
-            EntityType.HUSK, Behaviour.withSetting(Action.HUNGER, 7.0),
-            EntityType.WITHER_SKELETON, Behaviour.withSetting(Action.WITHER, 10.0),
-            EntityType.WITHER, Behaviour.withSetting(Action.WITHER, 10.0),
-            EntityType.SHULKER, Behaviour.withSetting(Action.LEVITATION, 10.0));
+            VanillaCreatures.BEE, Behaviour.withSetting(Action.POISON, 10.0),
+            VanillaCreatures.CAVE_SPIDER, Behaviour.withSetting(Action.POISON, 7.0),
+            VanillaCreatures.PUFFERFISH, Behaviour.withSetting(Action.POISON, 6.0),
+            VanillaCreatures.HUSK, Behaviour.withSetting(Action.HUNGER, 7.0),
+            VanillaCreatures.WITHER_SKELETON, Behaviour.withSetting(Action.WITHER, 10.0),
+            VanillaCreatures.WITHER, Behaviour.withSetting(Action.WITHER, 10.0),
+            VanillaCreatures.SHULKER, Behaviour.withSetting(Action.LEVITATION, 10.0));
 
     private static final Map<EntityType<?>, Action> TOUCH_OF_A_CREATURE = Map.of(
-            EntityType.SLIME, Action.HURT,
-            EntityType.MAGMA_CUBE, Action.HURT,
-            EntityType.PUFFERFISH, Action.POISON);
+            VanillaCreatures.SLIME, Action.HURT,
+            VanillaCreatures.MAGMA_CUBE, Action.HURT,
+            VanillaCreatures.PUFFERFISH, Action.POISON);
     private static final Map<EntityType<?>, Action> USE_OF_A_CREATURE = Map.ofEntries(
-            Map.entry(EntityType.COW, Action.GIVE_MILK),
-            Map.entry(EntityType.MOOSHROOM, Action.GIVE_MILK),
-            Map.entry(EntityType.GOAT, Action.GIVE_MILK),
-            Map.entry(EntityType.HORSE, Action.CARRY),
-            Map.entry(EntityType.DONKEY, Action.CARRY),
-            Map.entry(EntityType.MULE, Action.CARRY),
-            Map.entry(EntityType.SKELETON_HORSE, Action.CARRY),
-            Map.entry(EntityType.ZOMBIE_HORSE, Action.CARRY),
-            Map.entry(EntityType.CAMEL, Action.CARRY),
-            Map.entry(EntityType.LLAMA, Action.CARRY),
-            Map.entry(EntityType.TRADER_LLAMA, Action.CARRY),
-            Map.entry(EntityType.PIG, Action.CARRY),
-            Map.entry(EntityType.STRIDER, Action.CARRY),
-            Map.entry(EntityType.HAPPY_GHAST, Action.CARRY));
+            Map.entry(VanillaCreatures.COW, Action.GIVE_MILK),
+            Map.entry(VanillaCreatures.MOOSHROOM, Action.GIVE_MILK),
+            Map.entry(VanillaCreatures.GOAT, Action.GIVE_MILK),
+            Map.entry(VanillaCreatures.HORSE, Action.CARRY),
+            Map.entry(VanillaCreatures.DONKEY, Action.CARRY),
+            Map.entry(VanillaCreatures.MULE, Action.CARRY),
+            Map.entry(VanillaCreatures.SKELETON_HORSE, Action.CARRY),
+            Map.entry(VanillaCreatures.ZOMBIE_HORSE, Action.CARRY),
+            Map.entry(VanillaCreatures.CAMEL, Action.CARRY),
+            Map.entry(VanillaCreatures.LLAMA, Action.CARRY),
+            Map.entry(VanillaCreatures.TRADER_LLAMA, Action.CARRY),
+            Map.entry(VanillaCreatures.PIG, Action.CARRY),
+            Map.entry(VanillaCreatures.STRIDER, Action.CARRY),
+            Map.entry(VanillaCreatures.HAPPY_GHAST, Action.CARRY));
 
     private VanillaBehaviours() {
     }

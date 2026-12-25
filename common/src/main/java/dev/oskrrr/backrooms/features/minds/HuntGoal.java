@@ -1,7 +1,5 @@
-package dev.oskrrr.backrooms.features.minds;
-
+package dev.oskrrr.backrooms.features.minds;import dev.oskrrr.backrooms.shared.game.Moves;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -52,7 +50,7 @@ final class HuntGoal extends UrgeGoal {
     }
 
     private void bite(ServerLevel level, LivingEntity victim) {
-        mob.swing(InteractionHand.MAIN_HAND);
+        Moves.swingMainHand(mob);
         if (mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
             mob.doHurtTarget(level, victim);
         } else {

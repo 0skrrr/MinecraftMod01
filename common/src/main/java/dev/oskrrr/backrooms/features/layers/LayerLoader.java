@@ -1,9 +1,8 @@
-package dev.oskrrr.backrooms.features.layers;
-
-import dev.oskrrr.backrooms.Constants;
+package dev.oskrrr.backrooms.features.layers;import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.hallways.HallwayGenerator;
 import dev.oskrrr.backrooms.mixin.layers.MinecraftServerAccessor;
 import dev.oskrrr.backrooms.mixin.layers.ServerLevelAccessor;
+import dev.oskrrr.backrooms.shared.game.ServerGame;
 import dev.oskrrr.backrooms.shared.services.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -85,6 +84,6 @@ final class LayerLoader {
 
     private static HallwayGenerator hallwayGenerator(MinecraftServer server, int layer) {
         Holder<Biome> biome = server.registryAccess().getOrThrow(LAYER_BIOME);
-        return new HallwayGenerator(biome, server.getStructureManager(), server.overworld(), layer);
+        return new HallwayGenerator(biome, ServerGame.templatesOf(server), server.overworld(), layer);
     }
 }

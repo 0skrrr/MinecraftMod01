@@ -1,5 +1,4 @@
-package dev.oskrrr.backrooms.features.dna;
-
+package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -105,7 +104,7 @@ class SoundDnaTest {
         assertEquals(Optional.of("open"), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.CHEST_OPEN));
         assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.WOOD_STEP));
         assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.SHEEP_STEP));
-        assertEquals(Optional.of("strip"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.AXE_STRIP));
+        assertEquals(Optional.of("strip"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, ByName.sound("item.axe.strip")));
         assertEquals(Optional.of("throw"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.ENDER_PEARL_THROW));
         assertEquals(Optional.of("shoot"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.ARROW_SHOOT));
         assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.CHEST_OPEN));
@@ -137,7 +136,7 @@ class SoundDnaTest {
         ItemSounds sword = itemWith(Items.IRON_SWORD, itemGenes.strike(), Gene.NOTHING);
         assertEquals(Optional.empty(), sword.strike(utterance(SoundEvents.PLAYER_ATTACK_STRONG)));
         ItemSounds axe = itemWith(Items.IRON_AXE, itemGenes.noise(), familyOf(itemGenes.families(), "minecraft:item.shears"));
-        assertEquals(Optional.of(utterance(SoundEvents.SHEARS_SNIP)), axe.noise("strip", utterance(SoundEvents.AXE_STRIP)));
+        assertEquals(Optional.of(utterance(SoundEvents.SHEARS_SNIP)), axe.noise("strip", utterance(ByName.sound("item.axe.strip"))));
     }
 
     private static double shareOfRightStepSounds(int layer) {

@@ -273,7 +273,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 
 ## Platforms
 
-**Decided:** Minecraft 26.1 on Fabric, Quilt (through the Fabric jar) and NeoForge. See [decision 0001](decisions/0001-supported-loaders.md).
+**Decided:** Minecraft 26.1 and 26.3 on Fabric, Quilt (through the Fabric jar) and NeoForge, with 26.3 as the most important one. Minecraft 26.4 follows. See [decision 0001](decisions/0001-supported-loaders.md) and [decision 0026](decisions/0026-one-source-tree-for-several-minecraft-versions.md).
 
 ## Not in this mod
 

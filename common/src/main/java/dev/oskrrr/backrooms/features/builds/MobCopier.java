@@ -1,13 +1,10 @@
-package dev.oskrrr.backrooms.features.builds;
-
-import dev.oskrrr.backrooms.features.dna.CopiedData;
+package dev.oskrrr.backrooms.features.builds;import dev.oskrrr.backrooms.features.dna.CopiedData;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.shared.game.SavedCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -76,8 +73,7 @@ record MobCopier(BuildSpace space, SourceWorld above) {
     }
 
     private Optional<Mob> load(CompoundTag entity) {
-        return EntityType.create(
-                        TagValueInput.create(ProblemReporter.DISCARDING, above.layer().registryAccess(), entity), above.layer(), EntitySpawnReason.LOAD)
+        return SavedCreatures.load(TagValueInput.create(ProblemReporter.DISCARDING, above.layer().registryAccess(), entity), above.layer())
                 .filter(Mob.class::isInstance)
                 .map(Mob.class::cast);
     }

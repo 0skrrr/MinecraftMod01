@@ -1,7 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;
-
-import com.google.common.base.Suppliers;
+package dev.oskrrr.backrooms.features.dna;import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.inventions.InventionSlots;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -36,7 +35,7 @@ record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, 
     static final Gene<EntityType<?>> SILENCE = Gene.<EntityType<?>>decimal("creature.silence", -2.0, 2.0, _ -> 0.0).neverBorrowed();
 
     private static final double FOOTSTEPS_OF_THE_GROUND = Gene.codeOf("ground");
-    private static final Set<EntityType<?>> UNTOUCHED = Set.of(EntityType.PLAYER, EntityType.ENDER_DRAGON);
+    private static final Set<EntityType<?>> UNTOUCHED = Set.of(VanillaCreatures.PLAYER, VanillaCreatures.ENDER_DRAGON);
     private static final Supplier<CreatureGenes> VANILLA = Suppliers.memoize(CreatureGenes::readVanilla);
 
     static CreatureGenes vanilla() {

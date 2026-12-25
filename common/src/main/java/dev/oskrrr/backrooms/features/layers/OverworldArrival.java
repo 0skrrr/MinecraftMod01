@@ -1,10 +1,8 @@
-package dev.oskrrr.backrooms.features.layers;
-
+package dev.oskrrr.backrooms.features.layers;import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -47,10 +45,10 @@ final class OverworldArrival {
     private static Optional<Vec3> safeSpotOn(CollisionGetter level, BlockPos surface) {
         if (level.getFluidState(surface.below()).is(FluidTags.WATER)) {
             Vec3 afloat = Vec3.atBottomCenterOf(surface);
-            return Optional.of(afloat).filter(spot -> level.noCollision(EntityType.PLAYER.getDimensions().makeBoundingBox(spot)));
+            return Optional.of(afloat).filter(spot -> level.noCollision(VanillaCreatures.PLAYER.getDimensions().makeBoundingBox(spot)));
         }
         return Stream.of(surface, surface.below())
-                .map(pos -> DismountHelper.findSafeDismountLocation(EntityType.PLAYER, level, pos, AVOID_DANGEROUS_BLOCKS))
+                .map(pos -> DismountHelper.findSafeDismountLocation(VanillaCreatures.PLAYER, level, pos, AVOID_DANGEROUS_BLOCKS))
                 .filter(Objects::nonNull)
                 .findFirst();
     }
