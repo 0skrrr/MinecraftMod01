@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.behaviours;import dev.oskrrr.backrooms.shared.game.VanillaThings;
+package dev.oskrrr.backrooms.features.behaviours;
+
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;

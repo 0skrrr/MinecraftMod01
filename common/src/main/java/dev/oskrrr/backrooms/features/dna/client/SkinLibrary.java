@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna.client;import com.google.common.base.Supplier;
+package dev.oskrrr.backrooms.features.dna.client;
+
+import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.oskrrr.backrooms.Constants;

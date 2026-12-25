@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.behaviours;import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
+package dev.oskrrr.backrooms.features.behaviours;
+
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;

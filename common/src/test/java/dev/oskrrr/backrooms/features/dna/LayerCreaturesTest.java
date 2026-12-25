@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.inventions.CreatureInvention;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.features.inventions.CreatureInvention;
 import dev.oskrrr.backrooms.features.minds.Attitude;
 import dev.oskrrr.backrooms.features.minds.Drive;
 import dev.oskrrr.backrooms.features.minds.Mind;

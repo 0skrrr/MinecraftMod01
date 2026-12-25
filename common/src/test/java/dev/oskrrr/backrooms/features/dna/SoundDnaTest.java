@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.shared.game.ByName;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;

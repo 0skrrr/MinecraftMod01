@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.behaviours;import dev.oskrrr.backrooms.shared.game.ByName;
+package dev.oskrrr.backrooms.features.behaviours;
+
+import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;

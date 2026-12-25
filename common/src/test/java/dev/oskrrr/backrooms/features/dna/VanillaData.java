@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import com.google.gson.JsonElement;
+package dev.oskrrr.backrooms.features.dna;
+
+import com.google.gson.JsonElement;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;

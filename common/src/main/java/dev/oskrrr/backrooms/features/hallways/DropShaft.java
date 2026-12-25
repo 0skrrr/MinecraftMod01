@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.hallways;import dev.oskrrr.backrooms.shared.game.VanillaThings;
+package dev.oskrrr.backrooms.features.hallways;
+
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;

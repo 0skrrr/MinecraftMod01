@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.inventions;import dev.oskrrr.backrooms.shared.game.VanillaThings;
+package dev.oskrrr.backrooms.features.inventions;
+
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;

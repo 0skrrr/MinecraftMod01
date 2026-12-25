@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.shared.game.LootFacts;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.shared.game.LootFacts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.loot.LootContext;

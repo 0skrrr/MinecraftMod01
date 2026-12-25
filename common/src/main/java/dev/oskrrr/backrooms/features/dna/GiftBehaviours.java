@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.shared.game.LootFacts;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.shared.game.LootFacts;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;

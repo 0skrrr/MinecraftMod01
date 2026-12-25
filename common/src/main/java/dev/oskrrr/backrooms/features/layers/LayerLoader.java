@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.layers;import dev.oskrrr.backrooms.Constants;
+package dev.oskrrr.backrooms.features.layers;
+
+import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.hallways.HallwayGenerator;
 import dev.oskrrr.backrooms.mixin.layers.MinecraftServerAccessor;
 import dev.oskrrr.backrooms.mixin.layers.ServerLevelAccessor;

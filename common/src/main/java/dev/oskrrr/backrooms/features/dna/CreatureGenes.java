@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import com.google.common.base.Suppliers;
+package dev.oskrrr.backrooms.features.dna;
+
+import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.inventions.InventionSlots;
 import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.registries.BuiltInRegistries;

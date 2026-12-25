@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.behaviours;import dev.oskrrr.backrooms.shared.game.Moves;
+package dev.oskrrr.backrooms.features.behaviours;
+
+import dev.oskrrr.backrooms.shared.game.Moves;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 

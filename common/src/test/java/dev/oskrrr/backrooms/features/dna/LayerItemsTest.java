@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.inventions.LayerInventions;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.features.inventions.LayerInventions;
 import dev.oskrrr.backrooms.shared.game.VanillaRegistryData;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;

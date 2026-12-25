@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.inventions;import dev.oskrrr.backrooms.features.dna.Idea;
+package dev.oskrrr.backrooms.features.inventions;
+
+import dev.oskrrr.backrooms.features.dna.Idea;
 import dev.oskrrr.backrooms.features.dna.Trait;
 import dev.oskrrr.backrooms.shared.game.ByName;
 import dev.oskrrr.backrooms.shared.game.VanillaCreatures;

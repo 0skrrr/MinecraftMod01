@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna.client;import com.google.common.cache.CacheBuilder;
+package dev.oskrrr.backrooms.features.dna.client;
+
+import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import dev.oskrrr.backrooms.features.dna.Anatomy;

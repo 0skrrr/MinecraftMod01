@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna.client;import dev.oskrrr.backrooms.features.dna.Lamp;
+package dev.oskrrr.backrooms.features.dna.client;
+
+import dev.oskrrr.backrooms.features.dna.Lamp;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.shared.game.client.ClientGame;
 import net.minecraft.client.Minecraft;

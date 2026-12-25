@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.layers;import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
+package dev.oskrrr.backrooms.features.layers;
+
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;

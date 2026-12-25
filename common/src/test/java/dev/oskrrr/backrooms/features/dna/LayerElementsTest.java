@@ -1,4 +1,6 @@
-package dev.oskrrr.backrooms.features.dna;import dev.oskrrr.backrooms.features.behaviours.Action;
+package dev.oskrrr.backrooms.features.dna;
+
+import dev.oskrrr.backrooms.features.behaviours.Action;
 import dev.oskrrr.backrooms.features.behaviours.Fuel;
 import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.SharedConstants;
