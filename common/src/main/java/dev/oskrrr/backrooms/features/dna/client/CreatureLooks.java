@@ -9,15 +9,17 @@ import dev.oskrrr.backrooms.features.dna.ItemVersions;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.features.dna.Version;
 import dev.oskrrr.backrooms.features.dna.VersionedEntity;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 public final class CreatureLooks {
     private static final int REMEMBERED_SHAPES = 1024;
@@ -36,7 +38,7 @@ public final class CreatureLooks {
     public static void draw(EntityRenderState state, Runnable vanilla) {
         BlockGetter level = Minecraft.getInstance().level;
         Version version = ((VersionedEntity) state).backrooms$version();
-        if (level == null || version.equals(Version.VANILLA) || state.entityType == EntityType.ENDER_DRAGON) {
+        if (level == null || version.equals(Version.VANILLA) || state.entityType == VanillaCreatures.ENDER_DRAGON) {
             vanilla.run();
             return;
         }
@@ -44,15 +46,18 @@ public final class CreatureLooks {
         DrawnCreature current = new DrawnCreature(state.entityType, version, LevelDna.of(level).seed());
         drawn = current;
         try {
-            drawInSkin(version, dye, vanilla);
+            drawInSkin(version, dye, () -> {
+                vanilla.run();
+                return state;
+            });
         } finally {
             current.letGo();
             drawn = outer;
         }
     }
 
-    public static void drawWorn(ItemStack item, Runnable vanilla) {
-        drawInSkin(ItemVersions.of(item), null, vanilla);
+    public static <R> R drawWorn(ItemStack item, Supplier<R> vanilla) {
+        return drawInSkin(ItemVersions.of(item), null, vanilla);
     }
 
     public static void drawInColoursOf(Look look, EntityRenderState state, Runnable vanilla) {
@@ -64,13 +69,13 @@ public final class CreatureLooks {
         }
     }
 
-    private static void drawInSkin(Version version, @Nullable Dye colours, Runnable vanilla) {
+    private static <R> R drawInSkin(Version version, @Nullable Dye colours, Supplier<R> vanilla) {
         Version skinBefore = skin;
         Dye dyeBefore = dye;
         skin = version;
         dye = colours;
         try {
-            vanilla.run();
+            return vanilla.get();
         } finally {
             skin = skinBefore;
             dye = dyeBefore;

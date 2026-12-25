@@ -2,20 +2,21 @@ package dev.oskrrr.backrooms.features.inventions;
 
 import dev.oskrrr.backrooms.features.dna.Idea;
 import dev.oskrrr.backrooms.features.dna.Trait;
+import dev.oskrrr.backrooms.shared.game.ByName;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
+import dev.oskrrr.backrooms.shared.game.VanillaRegistryData;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,7 +41,7 @@ class InventionsTest {
     static void startMinecraft() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup())
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistryData.all())
                 .forEach(DataComponentInitializers.PendingComponents::apply);
     }
 
@@ -54,11 +55,11 @@ class InventionsTest {
 
     @Test
     void everyKindOfSlotHasSomethingToStartFrom() {
-        List.of(SoundType.WOOD, SoundType.STONE, SoundType.METAL, SoundType.GLASS, SoundType.WOOL, SoundType.GRASS, SoundType.SAND, SoundType.GRAVEL)
-                .forEach(sound -> assertFalse(Ancestors.materials(sound).isEmpty()));
+        List.of(Blocks.OAK_PLANKS, Blocks.STONE, Blocks.IRON_BLOCK, Blocks.GLASS, ByName.block("white_wool"), Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.GRAVEL)
+                .forEach(slot -> assertFalse(Ancestors.materials(slot).isEmpty()));
         assertTrue(Ancestors.solidShapes().containsAll(List.of(Blocks.STONE, Blocks.FURNACE)));
         assertTrue(Ancestors.looseShapes().containsAll(List.of(Blocks.CACTUS, Blocks.GLASS, Blocks.OAK_FENCE, Blocks.DANDELION)));
-        assertFalse(Ancestors.looseShapes().stream().anyMatch(List.of(Blocks.OAK_DOOR, Blocks.WHITE_BED, Blocks.WATER, Blocks.CHEST)::contains));
+        assertFalse(Ancestors.looseShapes().stream().anyMatch(List.of(Blocks.OAK_DOOR, ByName.block("white_bed"), Blocks.WATER, Blocks.CHEST)::contains));
         assertFalse(Ancestors.solidShapes().contains(Blocks.BEDROCK));
     }
 
@@ -72,7 +73,7 @@ class InventionsTest {
     void anyIdeaBecomesAnInvention() {
         for (double value : new double[]{0.0, 0.3, 0.7, ALMOST_ONE}) {
             BlockInvention block = BlockInvention.from(ideaOf(value), Blocks.STONE.defaultBlockState());
-            assertEquals(SoundType.STONE, block.material().defaultBlockState().getSoundType());
+            assertTrue(Surfaces.haveSameMaterial(Blocks.STONE.defaultBlockState(), block.material().defaultBlockState()));
             assertTrue(block.shape().defaultBlockState().isSolidRender());
             ItemStack stack = new ItemStack(Items.STICK);
             ItemInvention.from(ideaOf(value)).giveTo(stack, UnaryOperator.identity());
@@ -105,10 +106,10 @@ class InventionsTest {
 
     @Test
     void creaturesOnlyTakeBodiesThatFitIntoHallways() {
-        assertTrue(Ancestors.bodies().containsAll(List.of(EntityType.PIG, EntityType.ZOMBIE, EntityType.VILLAGER, EntityType.COD)));
-        assertFalse(Ancestors.bodies().stream().anyMatch(List.of(EntityType.PLAYER, EntityType.ARMOR_STAND, EntityType.GHAST, EntityType.GIANT)::contains));
-        assertFalse(Ancestors.creatures().contains(EntityType.ENDER_DRAGON));
-        assertTrue(Ancestors.voices().contains(EntityType.COW));
+        assertTrue(Ancestors.bodies().containsAll(List.of(VanillaCreatures.PIG, VanillaCreatures.ZOMBIE, VanillaCreatures.VILLAGER, VanillaCreatures.COD)));
+        assertFalse(Ancestors.bodies().stream().anyMatch(List.of(VanillaCreatures.PLAYER, VanillaCreatures.ARMOR_STAND, VanillaCreatures.GHAST, VanillaCreatures.GIANT)::contains));
+        assertFalse(Ancestors.creatures().contains(VanillaCreatures.ENDER_DRAGON));
+        assertTrue(Ancestors.voices().contains(VanillaCreatures.COW));
     }
 
     @Test

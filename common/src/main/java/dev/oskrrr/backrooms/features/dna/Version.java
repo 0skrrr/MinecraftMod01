@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.features.dna;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -14,7 +15,7 @@ public record Version(Optional<Mix> mix, List<Run> runs) {
     public static final Version VANILLA = new Version(List.of());
     public static final Codec<Version> CODEC = Codec.STRING.comapFlatMap(Version::parse, Version::toString);
     public static final Codec<Version> NOTE_CODEC = Codec.STRING.comapFlatMap(Version::parseNote, Version::toNote);
-    public static final StreamCodec<ByteBuf, Version> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, Version> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     static final int MAX_RUNS = 64;
 

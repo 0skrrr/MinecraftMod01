@@ -35,3 +35,17 @@ rootProject.name = 'MinecraftMod01'
 include('common')
 include('fabric')
 include('neoforge')
+
+def chosenMinecraft = providers.gradleProperty('minecraft').get()
+def versionFile = file("versions/${chosenMinecraft}.properties")
+if (!versionFile.exists()) {
+    def known = file('versions').list().sort().collect { it - '.properties' }.join(', ')
+    throw new GradleException("Unknown Minecraft version ${chosenMinecraft}. Known versions: ${known}")
+}
+def versionProperties = new Properties()
+versionFile.withInputStream { versionProperties.load(it) }
+versionProperties.putAll(gradle.startParameter.projectProperties.subMap(versionProperties.keySet()))
+
+gradle.beforeProject { project ->
+    versionProperties.each { key, value -> project.extensions.extraProperties.set(key, value) }
+}

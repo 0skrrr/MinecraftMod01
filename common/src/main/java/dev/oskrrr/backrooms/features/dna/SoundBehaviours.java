@@ -1,12 +1,12 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.shared.game.Surface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -19,8 +19,9 @@ public final class SoundBehaviours {
     private SoundBehaviours() {
     }
 
-    public static SoundType surface(BlockGetter level, BlockPos pos, BlockState state, SoundType vanilla) {
-        return soundsAt(LevelDna.of(level), pos, state).surface(vanilla);
+    static Optional<Surface> mutatedSurface(BlockGetter level, BlockPos pos, BlockState state, Supplier<Surface> vanilla) {
+        BlockSounds sounds = soundsAt(LevelDna.of(level), pos, state);
+        return sounds.isUsualSurface() ? Optional.empty() : Optional.of(sounds.surface(vanilla.get()));
     }
 
     public static Optional<Utterance> noise(Level level, double x, double y, double z, SoundSource source, Utterance vanilla) {

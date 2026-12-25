@@ -5,21 +5,17 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
 
 public final class OverworldGround {
     private static final int REMEMBERED_BIOMES = 65_536;
 
-    private final BiomeSource biomes;
-    private final Climate.Sampler climate;
+    private final OverworldBiomes biomes;
     private final LoadingCache<QuartKey, GroundCover> covers = CacheBuilder.newBuilder()
             .maximumSize(REMEMBERED_BIOMES)
             .build(CacheLoader.from(this::sample));
 
     public OverworldGround(ServerLevel overworld) {
-        this.biomes = overworld.getChunkSource().getGenerator().getBiomeSource();
-        this.climate = overworld.getChunkSource().randomState().sampler();
+        this.biomes = new OverworldBiomes(overworld);
     }
 
     public GroundCover coverAt(int x, int groundY, int z) {
@@ -27,7 +23,7 @@ public final class OverworldGround {
     }
 
     private GroundCover sample(QuartKey key) {
-        return GroundCover.forBiome(biomes.getNoiseBiome(key.x(), key.y(), key.z(), climate)::is);
+        return GroundCover.forBiome(biomes.at(key.x(), key.y(), key.z())::is);
     }
 
     private record QuartKey(int x, int y, int z) {

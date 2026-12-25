@@ -10,6 +10,11 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['26.1', '26.3', '26.4']
+    name: build (Minecraft ${{ matrix.minecraft }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,11 +27,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build Fabric and NeoForge jars
-        run: ./gradlew build --console=plain
+        run: ./gradlew build -Pminecraft=${{ matrix.minecraft }} --console=plain
 
       - uses: actions/upload-artifact@v4
         with:
-          name: backrooms-jars
+          name: backrooms-jars-${{ matrix.minecraft }}
           path: |
             fabric/build/libs/*.jar
             neoforge/build/libs/*.jar

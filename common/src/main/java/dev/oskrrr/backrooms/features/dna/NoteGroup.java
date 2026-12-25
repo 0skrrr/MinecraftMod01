@@ -3,6 +3,7 @@ package dev.oskrrr.backrooms.features.dna;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -18,7 +19,7 @@ record NoteGroup(Version version, List<Integer> blocks) {
                     .fieldOf("blocks").forGetter(NoteGroup::blocks)
     ).apply(instance, NoteGroup::new));
     static final StreamCodec<ByteBuf, NoteGroup> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.fromCodec(Version.NOTE_CODEC), NoteGroup::version,
+            ByteBufCodecs.fromCodec(Version.NOTE_CODEC, NbtAccounter::defaultQuota), NoteGroup::version,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), NoteGroup::blocks,
             NoteGroup::new
     );

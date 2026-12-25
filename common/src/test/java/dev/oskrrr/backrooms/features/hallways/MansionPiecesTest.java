@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import dev.oskrrr.backrooms.shared.game.Templates;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,9 +49,7 @@ class MansionPiecesTest {
     }
 
     private static StructureTemplate load(String piece) throws IOException {
-        StructureTemplate template = new StructureTemplate();
-        template.load(BuiltInRegistries.BLOCK, read(piece));
-        return template;
+        return Templates.load(read(piece));
     }
 
     private static BlockState blockAt(CompoundTag piece, BlockPos pos) {
@@ -94,8 +93,8 @@ class MansionPiecesTest {
                 .relative(shape.door().side(), CELL_MIDDLE);
         for (String piece : shape.pieces()) {
             CompoundTag content = read(piece);
-            assertFalse(blockAt(content, doorstep.above()).blocksMotion(), piece);
-            assertFalse(blockAt(content, doorstep.above(2)).blocksMotion(), piece);
+            assertFalse(blockAt(content, doorstep.above()).isSolid(), piece);
+            assertFalse(blockAt(content, doorstep.above(2)).isSolid(), piece);
         }
     }
 

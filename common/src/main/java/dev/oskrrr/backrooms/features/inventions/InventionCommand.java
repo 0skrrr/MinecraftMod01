@@ -7,6 +7,7 @@ import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.features.dna.Version;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.shared.game.WholeNumbers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -14,6 +15,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
@@ -28,10 +31,10 @@ public final class InventionCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(Constants.MOD_ID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("inventions")
                         .executes(context -> list(context, Layers.numberOf(context.getSource().getLevel())))
-                        .then(Commands.argument(LAYER, IntegerArgumentType.integer(Layers.FIRST_LAYER))
+                        .then(Commands.argument(LAYER, WholeNumbers.from(Layers.FIRST_LAYER))
                                 .executes(context -> list(context, IntegerArgumentType.getInteger(context, LAYER))))));
     }
 

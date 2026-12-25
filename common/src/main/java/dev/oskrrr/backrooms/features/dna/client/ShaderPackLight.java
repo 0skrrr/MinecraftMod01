@@ -1,10 +1,8 @@
 package dev.oskrrr.backrooms.features.dna.client;
 
 import dev.oskrrr.backrooms.features.dna.WorldBehaviours;
+import dev.oskrrr.backrooms.features.dna.WorldColour;
 import net.minecraft.client.renderer.state.LightmapRenderState;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.attribute.EnvironmentAttribute;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3fc;
 
@@ -26,18 +24,15 @@ public final class ShaderPackLight {
     public static void rememberUsual(LightmapRenderState lightmap, Level level) {
         usual = LightColours.of(
                 lightmap,
-                withoutDna(level, EnvironmentAttributes.AMBIENT_LIGHT_COLOR, lightmap.ambientColor),
-                withoutDna(level, EnvironmentAttributes.BLOCK_LIGHT_TINT, lightmap.blockLightTint));
+                withoutDna(level, WorldColour.GLOW, lightmap.ambientColor),
+                withoutDna(level, WorldColour.TORCHES, lightmap.blockLightTint));
     }
 
     public static void rememberShown(LightmapRenderState lightmap) {
         shown = LightColours.of(lightmap);
     }
 
-    private static Vector3fc withoutDna(Level level, EnvironmentAttribute<Integer> attribute, Vector3fc current) {
-        if (!WorldBehaviours.surroundings(level).contains(attribute)) {
-            return current;
-        }
-        return ARGB.vector3fFromRGB24(level.dimensionType().attributes().applyModifier(attribute, attribute.defaultValue()));
+    private static Vector3fc withoutDna(Level level, WorldColour colour, Vector3fc current) {
+        return WorldBehaviours.surroundings(level).contains(colour.attribute()) ? colour.in(level.dimensionType()) : current;
     }
 }

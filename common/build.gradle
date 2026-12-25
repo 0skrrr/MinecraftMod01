@@ -49,7 +49,7 @@ configurations {
 }
 
 artifacts {
-    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    sourceSets.main.java.srcDirs.findAll { it.exists() }.each { commonJava it }
 
     commonResources(commonResourcesDir) {
         builtBy syncCommonResources

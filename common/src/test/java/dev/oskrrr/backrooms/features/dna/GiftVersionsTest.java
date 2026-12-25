@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.oskrrr.backrooms.Constants;
+import dev.oskrrr.backrooms.shared.game.VanillaRegistryData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -65,17 +66,21 @@ class GiftVersionsTest {
     }
 
     private static Gift gift(String entry) {
-        return Gift.read(JsonParser.parseString(entry).getAsJsonObject());
+        return Gift.read(JsonParser.parseString(worded(entry)).getAsJsonObject());
     }
 
     private static JsonObject goods(String goods) {
-        return JsonParser.parseString(goods).getAsJsonObject();
+        return JsonParser.parseString(worded(goods)).getAsJsonObject();
+    }
+
+    private static String worded(String json) {
+        return json.replace("functions:", LootWords.CHANGES + ":").replace("function:", LootWords.CHANGE + ":");
     }
 
     private static GiftVersions fromPack(String pools) {
         JsonObject table = new JsonObject();
         table.addProperty("type", "minecraft:gift");
-        table.add("pools", JsonParser.parseString(pools));
+        table.add("pools", JsonParser.parseString(worded(pools)));
         LootTable parsed = LootTable.DIRECT_CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), table).getOrThrow();
         return new GiftVersions(registries, VanillaData.lookupOf(Map.of(Constants.id("pack"), parsed)), SEED, MutationEngine.DEFAULT_MUTATION_CHANCE);
     }
@@ -137,26 +142,26 @@ class GiftVersionsTest {
                 goods("{name:'minecraft:potion',functions:[{function:'minecraft:set_potion',id:'minecraft:water'}]}"), string.least(), string.most(), 5);
         assertEquals("minecraft:potion", changed.get("name").getAsString());
         assertEquals(5, changed.get("weight").getAsInt());
-        JsonArray changes = changed.getAsJsonArray("functions");
-        assertEquals("minecraft:set_count", changes.get(0).getAsJsonObject().get("function").getAsString());
-        assertEquals("minecraft:set_potion", changes.get(1).getAsJsonObject().get("function").getAsString());
+        JsonArray changes = changed.getAsJsonArray(LootWords.CHANGES);
+        assertEquals("minecraft:set_count", changes.get(0).getAsJsonObject().get(LootWords.CHANGE).getAsString());
+        assertEquals("minecraft:set_potion", changes.get(1).getAsJsonObject().get(LootWords.CHANGE).getAsString());
         assertEquals(1, changes.get(0).getAsJsonObject().getAsJsonObject("count").get("max").getAsInt());
     }
 
     @Test
     void amountsAreInOrderAndWithinOneStack() {
         Gift leather = gift("{type:'minecraft:item',name:'minecraft:leather'}");
-        JsonObject swapped = leather.changedTo(leather.goods(), 12, 4, 1).getAsJsonArray("functions").get(0).getAsJsonObject().getAsJsonObject("count");
+        JsonObject swapped = leather.changedTo(leather.goods(), 12, 4, 1).getAsJsonArray(LootWords.CHANGES).get(0).getAsJsonObject().getAsJsonObject("count");
         assertEquals(4, swapped.get("min").getAsInt());
         assertEquals(12, swapped.get("max").getAsInt());
-        JsonObject pearls = leather.changedTo(goods("{name:'minecraft:ender_pearl'}"), 30, 60, 1).getAsJsonArray("functions").get(0).getAsJsonObject().getAsJsonObject("count");
+        JsonObject pearls = leather.changedTo(goods("{name:'minecraft:ender_pearl'}"), 30, 60, 1).getAsJsonArray(LootWords.CHANGES).get(0).getAsJsonObject().getAsJsonObject("count");
         assertEquals(16, pearls.get("min").getAsInt());
         assertEquals(16, pearls.get("max").getAsInt());
     }
 
     @Test
     void conditionsStayWithTheirPlaceInTheList() {
-        long conditions = giftsIn(Version.VANILLA).stream().filter(entry -> entry.has("conditions")).count();
+        long conditions = giftsIn(Version.VANILLA).stream().filter(entry -> entry.has(LootWords.CONDITIONS)).count();
         assertTrue(conditions > 0);
         JsonArray eggs = mutating.lists().get(CHICKEN).withGifts((_, entry) -> Gift.read(entry).changedTo(goods("{name:'minecraft:obsidian'}"), 1, 1, 1));
         assertTrue(eggs.toString().contains("minecraft:obsidian"));
@@ -169,16 +174,16 @@ class GiftVersionsTest {
         Gift random = gift("{type:'minecraft:item',name:'minecraft:leather',functions:[{function:'minecraft:set_count',count:{type:'minecraft:binomial',n:3,p:0.5}}]}");
         assertTrue(Double.isNaN(random.least()));
         assertTrue(random.goods().toString().contains("minecraft:binomial"));
-        assertEquals(random.entry().get("functions"), random.changedTo(random.goods(), Gene.ABSENT, Gene.ABSENT, 1).get("functions"));
+        assertEquals(random.entry().get(LootWords.CHANGES), random.changedTo(random.goods(), Gene.ABSENT, Gene.ABSENT, 1).get(LootWords.CHANGES));
     }
 
     @Test
     void mapsThatSearchForStructuresStayWithTheirGift() {
         GiftVersions maps = fromPack("""
                 [{rolls:1,entries:[
-                    {type:'minecraft:item',name:'minecraft:map',functions:[{function:'minecraft:exploration_map'}]},
+                    {type:'minecraft:item',name:'minecraft:map',functions:[{function:'minecraft:exploration_map',destination:'STRUCTURES'}]},
                     {type:'minecraft:item',name:'minecraft:dirt'},
-                    {type:'minecraft:item',name:'minecraft:stone'}]}]""");
+                    {type:'minecraft:item',name:'minecraft:stone'}]}]""".replace("STRUCTURES", VanillaRegistryData.MAPPED_STRUCTURES));
         GiftList list = maps.lists().values().iterator().next();
         JsonArray entries = maps.dataIn(Version.ordinary(3000), list).get(0).getAsJsonObject().getAsJsonArray("entries");
         assertTrue(StructureSearch.isIn(entries.get(0)));

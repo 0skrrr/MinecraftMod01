@@ -51,6 +51,7 @@ This is how often a sound is not the vanilla one:
 | `NoiseFamily` | Groups the game's sounds by their name, such as `block.chest.open` and `block.chest.close` |
 | `BlockSoundGenes`, `ItemSoundGenes` | The genes and their vanilla values |
 | `SurfaceSound`, `ItemSound` | The sounds a block or an item has by itself |
+| `Surface`, `Surfaces` | All sounds of one block, read from the game. Since Minecraft 26.4 they are data and can be silent, so there is a `Surfaces` for older versions and one for 26.4 |
 | `BlockSounds`, `ItemSounds` | What changed for one block or item |
 | `SoundDna` | The changed sounds of each version, computed when first heard |
 | `SoundBehaviours` | Called by the mixins |

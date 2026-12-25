@@ -69,8 +69,7 @@ public final class Look {
         BakedQuad.MaterialInfo material = quad.materialInfo();
         Transparency transparency = material.layer().translucent() ? Transparency.TRANSLUCENT : transparencyOf(quad, vanilla, sprite);
         int tintIndex = dye == null ? material.tintIndex() : NOT_TINTED;
-        return BakedQuad.MaterialInfo.of(
-                new Material.Baked(sprite, false), transparency, tintIndex, material.shade(), material.lightEmission());
+        return QuadMaterials.repainted(material, sprite, transparency, tintIndex);
     }
 
     private static Transparency transparencyOf(BakedQuad quad, TextureAtlasSprite vanilla, TextureAtlasSprite sprite) {

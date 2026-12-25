@@ -37,7 +37,7 @@ The engine never looks up the original value. It only knows what is left of the 
 
 Every draw is a hash of the hashed world seed, the layer, the thing's id and the gene's name, so nothing depends on the order things are registered or looked up in.
 
-- **The seed is the hashed one** that Minecraft already sends to every client for biome blending. Clients can compute the same blocks without a packet, and the real seed stays secret.
+- **The seed is the hashed one** that Minecraft makes for biome blending, so the real seed stays secret. The server sends it once, in `WorldSeedPayload`, before a player enters the world. After that, clients compute the same blocks for themselves. Up to Minecraft 26.3 the game sent this number too, but 26.4 stopped, so the mod does it on every version.
 - **Looking at 40 things instead of all** keeps deep layers cheap. Layer 300 takes 40 to 145 ms per kind of thing and layer 10,000 up to a second, once.
 - **Mutation stops below layer 10,000.** Layers there still have their own versions, but the numbers stay those of layer 10,000. Otherwise a command with layer 2,000,000,000 would freeze the server.
 

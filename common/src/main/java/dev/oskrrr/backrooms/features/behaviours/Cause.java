@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.UnaryOperator;
@@ -14,7 +13,7 @@ public sealed interface Cause {
 
     boolean isPredictedByClients();
 
-    SoundType footsteps();
+    BlockState ground();
 
     DamageSource damage(LivingEntity affected);
 
@@ -32,8 +31,8 @@ public sealed interface Cause {
         }
 
         @Override
-        public SoundType footsteps() {
-            return state.getSoundType();
+        public BlockState ground() {
+            return state;
         }
 
         @Override
@@ -58,8 +57,8 @@ public sealed interface Cause {
         }
 
         @Override
-        public SoundType footsteps() {
-            return creature.getBlockStateOn().getSoundType();
+        public BlockState ground() {
+            return creature.getBlockStateOn();
         }
 
         @Override
@@ -80,8 +79,8 @@ public sealed interface Cause {
         }
 
         @Override
-        public SoundType footsteps() {
-            return user.getBlockStateOn().getSoundType();
+        public BlockState ground() {
+            return user.getBlockStateOn();
         }
 
         @Override

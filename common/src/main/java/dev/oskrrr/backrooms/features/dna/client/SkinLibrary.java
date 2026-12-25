@@ -6,9 +6,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.dna.Picture;
 import dev.oskrrr.backrooms.features.dna.PictureLibrary;
+import dev.oskrrr.backrooms.shared.game.client.ClientGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.PngInfo;
@@ -61,7 +61,7 @@ final class SkinLibrary {
     }
 
     private static int pixelSize(Identifier texture, int width) throws IOException {
-        IoSupplier<InputStream> vanilla = Minecraft.getInstance().getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, texture);
+        IoSupplier<InputStream> vanilla = ClientGame.vanillaResource(Minecraft.getInstance(), texture);
         if (vanilla == null) {
             return 1;
         }

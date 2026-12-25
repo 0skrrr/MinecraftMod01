@@ -24,4 +24,9 @@ public final class NeoForgeClientNetworkHelper implements IClientNetworkHelper {
     public <T extends CustomPacketPayload> void registerPayloadHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler) {
         REGISTRATIONS.add(event -> event.register(type, (payload, _) -> handler.accept(payload)));
     }
+
+    @Override
+    public <T extends CustomPacketPayload> void registerJoinPayloadHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler) {
+        registerPayloadHandler(type, handler);
+    }
 }

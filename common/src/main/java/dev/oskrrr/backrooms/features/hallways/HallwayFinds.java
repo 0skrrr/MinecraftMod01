@@ -67,7 +67,8 @@ final class HallwayFinds {
             return Optional.empty();
         }
         Map<EntityType<?>, CreatureInvention> creatures = dna.inventionsOf(dna.ordinary()).creatures();
-        Vec3 middle = HallwayGrid.originOf(cellX, storey, cellZ).offset(HallwayGrid.CELL_SIZE / 2, 1, HallwayGrid.CELL_SIZE / 2).getBottomCenter();
+        Vec3 middle = Vec3.atBottomCenterOf(
+                HallwayGrid.originOf(cellX, storey, cellZ).offset(HallwayGrid.CELL_SIZE / 2, 1, HallwayGrid.CELL_SIZE / 2));
         return pick(List.copyOf(creatures.keySet()), random).map(slot -> creatureAt(middle, slot, creatures.get(slot)));
     }
 

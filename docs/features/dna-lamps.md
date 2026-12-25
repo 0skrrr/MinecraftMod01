@@ -90,7 +90,7 @@ Shader packs calculate their own light and never read Minecraft's lightmap. The 
 - **Blocks, water, creatures, items, particles and signs** get the tint, each corner by the block light and sky light that reach it. Things without block light, such as the sky, clouds and beacon beams, don't, and neither do shadows.
 - **Steady Lamps works here too,** because the tint starts from the finished lightmap.
 - **Iris stays optional.** The mixins have a config of their own, `backrooms.iris.mixins.json`, in which nothing is required. Without Iris, the log has harmless warnings about classes that weren't found.
-- **After an Iris update, look at a coloured lamp with any pack.** A moved hook fails silently and the light looks like the pack made it.
+- **After an Iris update, look at a coloured lamp with any pack.** A moved hook fails silently and the light looks like the pack made it. Iris 1.12 for Minecraft 26.3 collects the colours for a whole frame in one place, so `CommonUniformsMixin` hooks into another method there.
 
 ### What shader packs can't show
 

@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import dev.oskrrr.backrooms.shared.game.Moves;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,9 +50,9 @@ final class MovementActions {
         RandomSource random = entity.getRandom();
         for (int attempt = 0; attempt < TELEPORT_ATTEMPTS; attempt++) {
             double x = entity.getX() + Mth.nextDouble(random, -radius, radius);
-            double y = Mth.clamp(entity.getY() + Mth.nextDouble(random, -radius, radius), level.getMinY(), level.getMaxY());
+            double y = Math.clamp(entity.getY() + Mth.nextDouble(random, -radius, radius), level.getMinY(), level.getMaxY());
             double z = entity.getZ() + Mth.nextDouble(random, -radius, radius);
-            if (hasGroundWithin(radius, level, BlockPos.containing(x, y, z)) && entity.randomTeleport(x, y, z, false)) {
+            if (hasGroundWithin(radius, level, BlockPos.containing(x, y, z)) && Moves.teleport(entity, x, y, z)) {
                 entity.resetFallDistance();
                 level.playSound(null, entity.blockPosition(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS);
                 return;
@@ -60,6 +61,6 @@ final class MovementActions {
     }
 
     private static boolean hasGroundWithin(double depth, Level level, BlockPos pos) {
-        return level.hasChunkAt(pos) && IntStream.rangeClosed(1, Mth.ceil(depth)).anyMatch(down -> level.getBlockState(pos.below(down)).blocksMotion());
+        return level.hasChunkAt(pos) && IntStream.rangeClosed(1, Mth.ceil(depth)).anyMatch(down -> Moves.canTeleportOnto(level.getBlockState(pos.below(down))));
     }
 }

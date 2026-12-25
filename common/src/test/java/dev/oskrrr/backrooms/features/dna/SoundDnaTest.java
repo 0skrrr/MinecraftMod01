@@ -1,5 +1,9 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.shared.game.ByName;
+import dev.oskrrr.backrooms.shared.game.Surface;
+import dev.oskrrr.backrooms.shared.game.SurfaceSound;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -7,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +28,13 @@ class SoundDnaTest {
     private static final float PITCH = 1.0F;
 
     private static ItemSoundGenes itemGenes;
+    private static Surface wood;
 
     @BeforeAll
     static void startMinecraft() {
         VanillaData.registries();
         itemGenes = ItemSoundGenes.readVanilla();
+        wood = Surfaces.of(Blocks.OAK_PLANKS.defaultBlockState());
     }
 
     private static <T> Dna<T> vanilla(Species<T> species) {
@@ -66,24 +71,26 @@ class SoundDnaTest {
         blocks.species().things().forEach(block -> assertEquals(BlockSounds.VANILLA, BlockSounds.of(block, blocks, blockDna, blockDna)));
         Dna<Item> itemDna = vanilla(itemGenes.species());
         itemGenes.species().things().forEach(item -> assertEquals(ItemSounds.VANILLA, ItemSounds.of(item, itemGenes, itemDna, itemDna)));
-        assertSame(SoundType.WOOD, BlockSounds.VANILLA.surface(SoundType.WOOD));
+        assertTrue(BlockSounds.VANILLA.isUsualSurface());
+        assertEquals(wood, BlockSounds.VANILLA.surface(wood));
     }
 
     @Test
     void everySoundOfABlockCanBeLostAlone() {
         BlockSoundGenes genes = BlockSoundGenes.vanilla();
-        double glass = genes.libraries().get(SurfaceSound.STEP).valueOf(SoundEvents.GLASS_STEP);
-        SoundType planks = blockWith(Blocks.OAK_PLANKS, genes.surface().get(SurfaceSound.STEP), glass).surface(SoundType.WOOD);
-        assertEquals(SoundEvents.GLASS_STEP, planks.getStepSound());
-        assertEquals(SoundEvents.WOOD_BREAK, planks.getBreakSound());
-        SoundType silent = blockWith(Blocks.OAK_PLANKS, genes.surface().get(SurfaceSound.BREAK), Gene.NOTHING).surface(SoundType.WOOD);
-        assertEquals(SoundEvents.EMPTY, silent.getBreakSound());
+        SoundEvent glassStep = ByName.sound("block.glass.step");
+        double glass = genes.libraries().get(SurfaceSound.STEP).valueOf(glassStep);
+        Surface planks = blockWith(Blocks.OAK_PLANKS, genes.surface().get(SurfaceSound.STEP), glass).surface(wood);
+        assertEquals(Optional.of(glassStep), planks.sound(SurfaceSound.STEP));
+        assertEquals(Optional.of(ByName.sound("block.wood.break")), planks.sound(SurfaceSound.BREAK));
+        Surface silent = blockWith(Blocks.OAK_PLANKS, genes.surface().get(SurfaceSound.BREAK), Gene.NOTHING).surface(wood);
+        assertEquals(Optional.empty(), silent.sound(SurfaceSound.BREAK));
     }
 
     @Test
     void pitchChangesTheWholeBlock() {
         BlockSounds low = blockWith(Blocks.OAK_DOOR, BlockSoundGenes.PITCH, -1.0);
-        assertEquals(0.5F, low.surface(SoundType.WOOD).getPitch());
+        assertEquals(0.5F, low.surface(wood).pitch());
         assertEquals(Optional.of(new Utterance(SoundEvents.WOODEN_DOOR_OPEN, 0.5F)), low.noise("open", utterance(SoundEvents.WOODEN_DOOR_OPEN)));
     }
 
@@ -103,9 +110,9 @@ class SoundDnaTest {
     @Test
     void onlyNoisesOfBlocksAndItemsAreRecognised() {
         assertEquals(Optional.of("open"), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.CHEST_OPEN));
-        assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.WOOD_STEP));
+        assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, ByName.sound("block.wood.step")));
         assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_BLOCKS, SoundEvents.SHEEP_STEP));
-        assertEquals(Optional.of("strip"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.AXE_STRIP));
+        assertEquals(Optional.of("strip"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, ByName.sound("item.axe.strip")));
         assertEquals(Optional.of("throw"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.ENDER_PEARL_THROW));
         assertEquals(Optional.of("shoot"), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.ARROW_SHOOT));
         assertEquals(Optional.empty(), NoiseFamily.kindOf(NoiseFamily.OF_ITEMS, SoundEvents.CHEST_OPEN));
@@ -131,13 +138,13 @@ class SoundDnaTest {
 
     @Test
     void itemsCanSoundWrong() {
-        double page = itemGenes.library().valueOf(SoundEvents.BOOK_PAGE_TURN);
+        double page = itemGenes.library().valueOf(ByName.sound("item.book.page_turn"));
         ItemSounds apple = itemWith(Items.APPLE, itemGenes.own().get(ItemSound.CONSUME), page);
-        assertEquals(Optional.of(utterance(SoundEvents.BOOK_PAGE_TURN)), apple.own(ItemSound.CONSUME, utterance(SoundEvents.GENERIC_EAT.value())));
+        assertEquals(Optional.of(utterance(ByName.sound("item.book.page_turn"))), apple.own(ItemSound.CONSUME, utterance(SoundEvents.GENERIC_EAT.value())));
         ItemSounds sword = itemWith(Items.IRON_SWORD, itemGenes.strike(), Gene.NOTHING);
         assertEquals(Optional.empty(), sword.strike(utterance(SoundEvents.PLAYER_ATTACK_STRONG)));
         ItemSounds axe = itemWith(Items.IRON_AXE, itemGenes.noise(), familyOf(itemGenes.families(), "minecraft:item.shears"));
-        assertEquals(Optional.of(utterance(SoundEvents.SHEARS_SNIP)), axe.noise("strip", utterance(SoundEvents.AXE_STRIP)));
+        assertEquals(Optional.of(utterance(ByName.sound("item.shears.snip"))), axe.noise("strip", utterance(ByName.sound("item.axe.strip"))));
     }
 
     private static double shareOfRightStepSounds(int layer) {
@@ -160,7 +167,7 @@ class SoundDnaTest {
         SoundDna sounds = new SoundDna(7L, MutationEngine.DEFAULT_MUTATION_CHANCE);
         Version deep = Version.ordinary(300);
         double silent = BlockSoundGenes.vanilla().species().things().stream()
-                .mapToInt(block -> SoundLibrary.isSilent(sounds.of(block, deep).surface(block.defaultBlockState().getSoundType()).getStepSound()) ? 1 : 0)
+                .mapToInt(block -> sounds.of(block, deep).surface(Surfaces.of(block.defaultBlockState())).sound(SurfaceSound.STEP).isEmpty() ? 1 : 0)
                 .average().orElseThrow();
         assertTrue(silent > 0.0 && silent < 0.3, "share of silent blocks: " + silent);
     }
@@ -170,11 +177,9 @@ class SoundDnaTest {
         SoundDna sounds = new SoundDna(3L, ALWAYS);
         IntStream.rangeClosed(1, 3).mapToObj(Version::ordinary).forEach(version -> {
             for (Block block : BuiltInRegistries.BLOCK) {
-                SoundType surface = sounds.of(block, version).surface(block.defaultBlockState().getSoundType());
-                for (SurfaceSound kind : SurfaceSound.values()) {
-                    assertTrue(BuiltInRegistries.SOUND_EVENT.getKey(kind.of(surface)) != null);
-                }
-                assertTrue(surface.getPitch() >= 0.49F && surface.getPitch() <= 2.01F, block + " has pitch " + surface.getPitch());
+                Surface surface = sounds.of(block, version).surface(Surfaces.of(block.defaultBlockState()));
+                surface.sounds().values().forEach(sound -> assertTrue(BuiltInRegistries.SOUND_EVENT.getKey(sound) != null));
+                assertTrue(surface.pitch() >= 0.49F && surface.pitch() <= 2.01F, block + " has pitch " + surface.pitch());
             }
         });
     }

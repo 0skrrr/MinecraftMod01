@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import dev.oskrrr.backrooms.shared.game.ByName;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
@@ -33,14 +34,14 @@ class BehaviourTest {
     void vanillaSettingsAreKept() {
         assertEquals(1.0, vanilla(Blocks.MAGMA_BLOCK, Trigger.STEP).setting(), EXACT);
         assertEquals(0.4, vanilla(Blocks.SLIME_BLOCK, Trigger.STEP).setting(), EXACT);
-        assertEquals(0.66, vanilla(Blocks.RED_BED, Trigger.LAND).setting(), EXACT);
+        assertEquals(0.66, vanilla(ByName.block("red_bed"), Trigger.LAND).setting(), EXACT);
         assertEquals(2.0, vanilla(Blocks.WITHER_ROSE, Trigger.TOUCH).setting(), EXACT);
     }
 
     @Test
     void vanillaSettingsFitTheLibrary() {
         for (Trigger trigger : Trigger.values()) {
-            for (Block block : List.of(Blocks.MAGMA_BLOCK, Blocks.SLIME_BLOCK, Blocks.HAY_BLOCK, Blocks.HONEY_BLOCK, Blocks.RED_BED, Blocks.CACTUS, Blocks.COBWEB, Blocks.WITHER_ROSE, Blocks.ENDER_CHEST)) {
+            for (Block block : List.of(Blocks.MAGMA_BLOCK, Blocks.SLIME_BLOCK, Blocks.HAY_BLOCK, Blocks.HONEY_BLOCK, ByName.block("red_bed"), Blocks.CACTUS, Blocks.COBWEB, Blocks.WITHER_ROSE, Blocks.ENDER_CHEST)) {
                 VanillaBehaviours.of(block, trigger).ifPresent(behaviour -> {
                     assertTrue(BehaviourLibrary.actionsFor(trigger).contains(behaviour.action()));
                     assertTrue(behaviour.strength() >= 0.0 && behaviour.strength() <= 1.0);

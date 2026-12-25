@@ -1,13 +1,13 @@
 package dev.oskrrr.backrooms.features.inventions;
 
 import com.google.common.base.Suppliers;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import dev.oskrrr.backrooms.shared.services.Services;
 import dev.oskrrr.backrooms.shared.services.util.RegistryHandle;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.ArrayList;
@@ -18,9 +18,6 @@ import java.util.function.UnaryOperator;
 public final class InventionSlots {
     static final String DESCRIPTION = "backrooms.inventions.nothing";
 
-    private static final List<SoundType> SOUNDS = List.of(
-            SoundType.WOOD, SoundType.STONE, SoundType.METAL, SoundType.GLASS,
-            SoundType.WOOL, SoundType.GRASS, SoundType.SAND, SoundType.GRAVEL);
     private static final int ITEMS = 16;
     private static final int CREATURES = 8;
     private static final String BLOCK_NAME = "invented_block_";
@@ -38,9 +35,9 @@ public final class InventionSlots {
 
     public static void register() {
         int number = 1;
-        for (SoundType sound : SOUNDS) {
-            registerBlock(number++, properties -> properties.sound(sound));
-            registerBlock(number++, properties -> properties.sound(sound).noOcclusion().dynamicShape().forceSolidOn());
+        for (UnaryOperator<BlockBehaviour.Properties> material : Surfaces.commonMaterials()) {
+            registerBlock(number++, material);
+            registerBlock(number++, properties -> material.apply(properties).noOcclusion().dynamicShape().forceSolidOn());
         }
         for (int item = 1; item <= ITEMS; item++) {
             Services.REGISTRY.registerItem(ITEM_NAME + item, properties -> new InventedItem(properties.overrideDescription(DESCRIPTION)));

@@ -34,6 +34,7 @@ record Costume(LivingEntity body) {
 
     private void imitate(InventedCreature wearer) {
         ((VersionedEntity) body).backrooms$rememberVersion(EntityVersions.of(wearer));
+        body.setId(wearer.getId());
         body.setPos(wearer.position());
         body.xo = wearer.xo;
         body.yo = wearer.yo;

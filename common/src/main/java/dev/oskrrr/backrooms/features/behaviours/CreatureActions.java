@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import dev.oskrrr.backrooms.shared.game.Moves;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +28,7 @@ final class CreatureActions {
     private static void shove(Encounter encounter, double power, double direction) {
         if (encounter.cause() instanceof Cause.OfCreature(LivingEntity creature, _)) {
             Vec3 towardsCreature = creature.position().subtract(encounter.entity().position()).scale(direction);
-            encounter.entity().knockback(power, towardsCreature.x, towardsCreature.z);
+            Moves.knockBack(encounter.entity(), creature, power, towardsCreature);
             encounter.announceMovement();
         }
     }
@@ -41,7 +42,7 @@ final class CreatureActions {
     static void disarm(Encounter encounter, double chance) {
         if (encounter.entity() instanceof ServerPlayer player && player.getRandom().nextDouble() < chance) {
             ItemStack held = player.getInventory().removeFromSelected(true);
-            player.drop(held, true);
+            Moves.throwItem(player, held);
         }
     }
 
