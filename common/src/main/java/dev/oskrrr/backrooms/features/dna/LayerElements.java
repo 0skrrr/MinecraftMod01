@@ -1,11 +1,11 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.shared.game.WorldFacts;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 
 import java.util.Map;
@@ -30,6 +30,6 @@ record LayerElements(Version version, Map<Block, FireRules> fires, Map<Fluid, Fl
     }
 
     FluidRules fluid(Fluid fluid) {
-        return fluids.getOrDefault(fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid, FluidRules.VANILLA);
+        return fluids.getOrDefault(WorldFacts.sourceOf(fluid), FluidRules.VANILLA);
     }
 }

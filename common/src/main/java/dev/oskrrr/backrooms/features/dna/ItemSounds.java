@@ -7,11 +7,11 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-record ItemSounds(Map<ItemSound, SoundEvent> own, Replacement<SoundEvent> strike, Replacement<NoiseFamily> noise, double pitch) {
+record ItemSounds(Map<ItemSound, Optional<SoundEvent>> own, Replacement<SoundEvent> strike, Replacement<NoiseFamily> noise, double pitch) {
     static final ItemSounds VANILLA = new ItemSounds(Map.of(), Replacement.asUsual(), Replacement.asUsual(), 1.0);
 
     static ItemSounds of(Item item, ItemSoundGenes genes, Dna<Item> vanilla, Dna<Item> dna) {
-        Map<ItemSound, SoundEvent> own = new EnumMap<>(ItemSound.class);
+        Map<ItemSound, Optional<SoundEvent>> own = new EnumMap<>(ItemSound.class);
         genes.own().forEach((kind, gene) -> dna.changedFrom(vanilla, item, gene).ifPresent(value -> own.put(kind, genes.library().soundOf(value))));
         return new ItemSounds(
                 own,
@@ -21,8 +21,7 @@ record ItemSounds(Map<ItemSound, SoundEvent> own, Replacement<SoundEvent> strike
     }
 
     Optional<Utterance> own(ItemSound kind, Utterance vanilla) {
-        SoundEvent sound = own.getOrDefault(kind, vanilla.sound());
-        return SoundLibrary.isSilent(sound) ? Optional.empty() : Optional.of(pitched(sound, vanilla));
+        return own.getOrDefault(kind, Optional.of(vanilla.sound())).map(sound -> pitched(sound, vanilla));
     }
 
     Optional<Utterance> strike(Utterance vanilla) {

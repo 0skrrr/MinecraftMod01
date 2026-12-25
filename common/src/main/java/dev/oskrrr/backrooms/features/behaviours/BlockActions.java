@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms.features.behaviours;
 
+import dev.oskrrr.backrooms.shared.game.SurfaceSound;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -30,7 +32,7 @@ final class BlockActions {
     static void echo(Encounter encounter, double distance) {
         LivingEntity entity = encounter.entity();
         Vec3 behind = entity.position().subtract(Vec3.directionFromRotation(0.0F, entity.getYRot()).scale(distance));
-        encounter.level().playSound(null, behind.x, behind.y, behind.z,
-                encounter.cause().footsteps().getStepSound(), SoundSource.BLOCKS, ECHO_VOLUME, ECHO_PITCH);
+        Surfaces.of(encounter.level(), encounter.cause().ground()).sound(SurfaceSound.STEP).ifPresent(footstep ->
+                encounter.level().playSound(null, behind.x, behind.y, behind.z, footstep, SoundSource.BLOCKS, ECHO_VOLUME, ECHO_PITCH));
     }
 }

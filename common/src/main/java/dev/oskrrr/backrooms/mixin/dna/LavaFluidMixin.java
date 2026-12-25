@@ -25,7 +25,7 @@ public class LavaFluidMixin {
     @ModifyReturnValue(method = "canBeReplacedWith", at = @At("RETURN"))
     private boolean backrooms$stayNextToWater(
             boolean canBeReplaced,
-            @Local(argsOnly = true) FluidState fluid,
+            @Local(argsOnly = true, ordinal = 0) FluidState fluid,
             @Local(argsOnly = true) BlockGetter level,
             @Local(argsOnly = true) BlockPos pos
     ) {

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Entity.class)
 public class EntityBehaviourMixin {
     @WrapOperation(
-            method = "applyEffectsFromBlocks(Ljava/util/List;)V",
+            method = {"applyEffectsFromBlocks(Ljava/util/List;)V", "applyEffectsFromBlocks(Ljava/util/List;Z)V"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V")
     )
     private void backrooms$stepOnMutatedBlock(Block block, Level level, BlockPos pos, BlockState state, Entity entity, Operation<Void> vanilla) {

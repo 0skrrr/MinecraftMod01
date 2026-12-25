@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.shared.game.WorldFacts;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
@@ -27,7 +28,7 @@ public record LampHabits(OptionalInt colour, Flicker flicker, ShiningTime time) 
     }
 
     private static int brightest(DyeColor dye) {
-        int colour = ARGB.transparent(dye.getTextureDiffuseColor());
+        int colour = ARGB.transparent(WorldFacts.colourOf(dye));
         int strongest = Math.max(ARGB.red(colour), Math.max(ARGB.green(colour), ARGB.blue(colour)));
         return ARGB.transparent(ARGB.scaleRGB(colour, (float) STRONGEST_CHANNEL / strongest));
     }

@@ -50,7 +50,7 @@ final class MovementActions {
         RandomSource random = entity.getRandom();
         for (int attempt = 0; attempt < TELEPORT_ATTEMPTS; attempt++) {
             double x = entity.getX() + Mth.nextDouble(random, -radius, radius);
-            double y = Mth.clamp(entity.getY() + Mth.nextDouble(random, -radius, radius), level.getMinY(), level.getMaxY());
+            double y = Math.clamp(entity.getY() + Mth.nextDouble(random, -radius, radius), level.getMinY(), level.getMaxY());
             double z = entity.getZ() + Mth.nextDouble(random, -radius, radius);
             if (hasGroundWithin(radius, level, BlockPos.containing(x, y, z)) && Moves.teleport(entity, x, y, z)) {
                 entity.resetFallDistance();

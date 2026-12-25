@@ -3,9 +3,11 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.inventions.Inventable;
+import dev.oskrrr.backrooms.shared.game.Surface;
+import dev.oskrrr.backrooms.shared.game.SurfaceSound;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 
 import java.util.Collection;
 import java.util.EnumMap;
@@ -31,9 +33,9 @@ record BlockSoundGenes(
         Map<SurfaceSound, SoundLibrary> libraries = new EnumMap<>(SurfaceSound.class);
         Map<SurfaceSound, Gene<Block>> surface = new EnumMap<>(SurfaceSound.class);
         for (SurfaceSound kind : SurfaceSound.values()) {
-            SoundLibrary library = SoundLibrary.of(blocks.values().stream().map(block -> kind.of(surfaceOf(block))));
+            SoundLibrary library = SoundLibrary.of(blocks.values().stream().flatMap(block -> surfaceOf(block).sound(kind).stream()));
             libraries.put(kind, library);
-            surface.put(kind, library.gene("block.sound." + kind.lowerCaseName(), block -> library.valueOf(kind.of(surfaceOf(block)))));
+            surface.put(kind, library.gene("block.sound." + kind.lowerCaseName(), block -> surfaceOf(block).sound(kind).map(library::valueOf).orElse((double) Gene.NOTHING)));
         }
         List<NoiseFamily> families = NoiseFamily.allMatching(NoiseFamily.OF_BLOCKS);
         Gene<Block> noise = Gene.<Block>fromLibrary("block.sound.noise", families.size(), _ -> Gene.AS_USUAL, block -> Gene.codeOf(block.getClass().getName()))
@@ -42,11 +44,11 @@ record BlockSoundGenes(
         return new BlockSoundGenes(new Species<>(genes, blocks, block -> List.of(block.getClass().getName())), libraries, surface, noise, families);
     }
 
-    static SoundType surfaceOf(Block block) {
-        return block.defaultBlockState().getSoundType();
+    private static Surface surfaceOf(Block block) {
+        return Surfaces.of(block.defaultBlockState());
     }
 
     private static double pitch(Block block) {
-        return StrictMath.log(surfaceOf(block).getPitch()) / StrictMath.log(2.0);
+        return StrictMath.log(surfaceOf(block).pitch()) / StrictMath.log(2.0);
     }
 }

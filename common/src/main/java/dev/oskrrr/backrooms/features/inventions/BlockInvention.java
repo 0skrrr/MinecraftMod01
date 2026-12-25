@@ -24,7 +24,7 @@ public record BlockInvention(Block shape, Block colours, Block material, Map<Tri
         return new BlockInvention(
                 idea.pick(Trait.SHAPE, slot.canOcclude() ? Ancestors.solidShapes() : Ancestors.looseShapes()),
                 idea.pick(Trait.COLOURS, Ancestors.colours()),
-                idea.pick(Trait.MATERIAL, Ancestors.materials(slot.getSoundType())),
+                idea.pick(Trait.MATERIAL, Ancestors.materials(slot.getBlock())),
                 Maps.immutableEnumMap(behaviours));
     }
 

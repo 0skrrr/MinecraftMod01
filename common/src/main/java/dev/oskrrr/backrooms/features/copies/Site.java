@@ -70,7 +70,7 @@ public final class Site {
         double structureY = PieceGround.blend(pieceGrounds, x, z, terrainY);
         double towardsMiddle = Math.min(1.0, distanceToWall(x, z) / HALL_MARGIN);
         double groundY = Mth.lerp(towardsMiddle, HallwayGrid.floorY(height.entranceStorey()), structureY);
-        return Mth.clamp((int) Math.round(groundY), height.lowestGroundY(), height.ceilingY());
+        return Math.min(Math.max((int) Math.round(groundY), height.lowestGroundY()), height.ceilingY());
     }
 
     private double distanceToWall(int x, int z) {

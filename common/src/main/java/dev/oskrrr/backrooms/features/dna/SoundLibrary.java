@@ -1,10 +1,10 @@
 package dev.oskrrr.backrooms.features.dna;
 
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
@@ -13,7 +13,6 @@ record SoundLibrary(List<SoundEvent> sounds) {
 
     static SoundLibrary of(Stream<SoundEvent> sounds) {
         return new SoundLibrary(sounds
-                .filter(sound -> !isSilent(sound))
                 .distinct()
                 .sorted(Comparator.comparing(sound -> sound.location().toString()))
                 .toList());
@@ -24,14 +23,10 @@ record SoundLibrary(List<SoundEvent> sounds) {
     }
 
     double valueOf(SoundEvent sound) {
-        return isSilent(sound) ? Gene.NOTHING : Gene.valueOfPiece(sounds.indexOf(sound));
+        return Gene.valueOfPiece(sounds.indexOf(sound));
     }
 
-    SoundEvent soundOf(double value) {
-        return Gene.pieceOf(sounds, value).orElse(SoundEvents.EMPTY);
-    }
-
-    static boolean isSilent(SoundEvent sound) {
-        return sound.equals(SoundEvents.EMPTY);
+    Optional<SoundEvent> soundOf(double value) {
+        return Gene.pieceOf(sounds, value);
     }
 }

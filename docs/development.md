@@ -30,20 +30,29 @@ One source tree builds a jar for each supported Minecraft version ([decision 002
 
 CI builds and tests all of them. The jars have the Minecraft version in their name.
 
-Almost all code is the same for every version. What isn't lives next to `src/main`, once for each version, under the same names:
+Almost all code is the same for every version. What isn't lives next to `src/main`, in folders that are named after the versions they fit:
 
 ```
-common/src/minecraft-26.1/   java, resources and test
-common/src/minecraft-26.3/   java, resources and test
+common/src/minecraft-26.1/           only 26.1
+common/src/minecraft-26.1-to-26.3/   26.1 and 26.3
+common/src/minecraft-26.3/           only 26.3
+common/src/minecraft-26.3-to-26.4/   26.3 and 26.4
+common/src/minecraft-26.4/           only 26.4
 ```
 
-`fabric` and `neoforge` have the same folders where they need them.
+Each folder can hold `java`, `resources` and `test`. `fabric` and `neoforge` have the same folders where they need them. `minecraft_folders` in `versions/<version>.properties` lists the folders that belong to a version.
 
-- **Keep these classes small.** `src/main` can't look at the version, so it calls a class that exists in every version folder, such as `VanillaCreatures` or `Moves` in `shared/game`. Put only the call to Minecraft there, and leave the decisions in `src/main`.
+- **Keep these classes small.** `src/main` can't look at the version, so it calls a class that exists once for every version, such as `WorldFacts` or `Moves` in `shared/game`. Put only the call to Minecraft there, and leave the decisions in `src/main`.
 - **A mixin goes there when its target has another shape.** If a method only has a new name, list both names in `method` and keep one mixin.
-- **A changed file has to be changed in every version folder.**
+- **A changed file has to be changed in every folder that has it.**
+- **A file that fits two versions exists once,** in the folder that names both. Split it when a new version needs something else.
 
-To add a version, add `versions/<version>.properties`, copy the newest version folders, build, and work through the errors. Then add it to the matrix in `.github/workflows/build.yml`.
+To add a version:
+
+1. Add `versions/<version>.properties`, with the folders of the version before it.
+2. Build, and work through the errors. Move a class that no longer fits into folders of its own.
+3. Start a server and a client on both loaders, because the build doesn't check mixins.
+4. Add the version to the matrix in `.github/workflows/build.yml`.
 
 ## Common commands
 
