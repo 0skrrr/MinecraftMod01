@@ -1,6 +1,6 @@
 # Backrooms
 
-An endlessly recursive Backrooms mod for Minecraft 26.1, on Fabric, Quilt and NeoForge.
+An endlessly recursive Backrooms mod for Minecraft 26.1, 26.3 and 26.4, on Fabric, Quilt and NeoForge.
 
 Under your world there is another world, and under that one another, without end. Every layer has its own hallways, and it copies villages, monuments and the things players built from the layer above. Every copy is damaged, and something that never saw the original fills in the gaps. One layer down, a door is slightly wrong. Three hundred layers down, nothing works the way you know it.
 
@@ -22,16 +22,19 @@ The mood is inspired by Kane Pixels' Backrooms, but the hallways are not yellow 
 
 ## Install
 
-1. Download the file for your loader from the [releases page](https://github.com/0skrrr/backrooms-releases/releases).
+1. Download the file for your loader and your Minecraft version from the [releases page](https://github.com/0skrrr/backrooms-releases/releases).
 2. Put it in the `mods` folder of your Minecraft installation.
 3. On Fabric and Quilt, also add the [Fabric API](https://modrinth.com/mod/fabric-api).
 
-| Loader | File |
-|---|---|
-| Fabric 0.18.4 or newer, Quilt (not tested yet) | `backrooms-fabric-….jar` |
-| NeoForge 26.1.0.1-beta or newer | `backrooms-neoforge-….jar` |
+The Minecraft version is in the file name, for example `backrooms-fabric-26.3-….jar`. The Fabric file is also the one for Quilt, but nobody has tested it there yet.
 
-The mod needs Minecraft 26.1 and Java 25. To play on a server, install it on the server and on every player's game.
+| Minecraft | Fabric Loader | NeoForge |
+|---|---|---|
+| 26.1 | 0.18.4 or newer | 26.1.0.1-beta or newer |
+| 26.3 | 0.20.1 or newer | 26.3.0.119 or newer |
+| 26.4 | 0.20.1 or newer | 26.4.0.34-beta or newer |
+
+The mod needs Java 25. To play on a server, install the same version of the mod on the server and on every player's game.
 
 **Flickering lights:** some lamps flicker. Turn on **Steady Lamps** in Minecraft's accessibility settings to stop that.
 
@@ -55,7 +58,7 @@ You need JDK 25. If it is missing, Gradle tries to download it.
 ./gradlew build
 ```
 
-The files end up in `fabric/build/libs` and `neoforge/build/libs`. To start the game with the mod, run `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient`. The [development guide](docs/development.md) covers the project layout, tests and updating versions, and [AGENTS.md](AGENTS.md) has the rules for contributing.
+This builds for Minecraft 26.3. For another version, add it to the command, for example `./gradlew build -Pminecraft=26.4`. The files end up in `fabric/build/libs` and `neoforge/build/libs`. To start the game with the mod, run `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient`. The [development guide](docs/development.md) covers the project layout, the Minecraft versions and tests, and [AGENTS.md](AGENTS.md) has the rules for contributing.
 
 ## Licence
 
