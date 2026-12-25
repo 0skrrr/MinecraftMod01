@@ -41,6 +41,7 @@ repositories {
 
 dependencies {
     compileOnly("maven.modrinth:sodium:${sodium_version}") { transitive = false }
+    compileOnly("maven.modrinth:iris:${iris_version}") { transitive = false }
 }
 
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
