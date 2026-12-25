@@ -93,6 +93,8 @@ Shader packs need Iris, and Iris needs Sodium. Sodium builds chunks with its own
 - **A new Sodium version can't stop the game from starting** by moving the places where the mixins hook in. Blocks would look vanilla again, so look at them after every Sodium update.
 - **The build only compiles against Sodium.** Nothing of it is in the jar. It uses the oldest version that runs on every Minecraft 26.1 release. The hooks are in the same places in 0.8.9, 0.9.2 and 0.9.4, for both loaders.
 
+The colours of lamps and layers take another way, see [DNA for lamps](dna-lamps.md#shader-packs).
+
 ## Known limits
 
 - Some things drawn with entity textures don't change yet: chests, beds, signs, banners, shulker boxes and shields. Creatures and worn armour do, see [DNA for how creatures look](dna-looks.md).
@@ -101,4 +103,3 @@ Shader packs need Iris, and Iris needs Sodium. Sodium builds chunks with its own
 - Shapes and models don't change.
 - The first view of something at layer 10,000 takes about 25 ms per texture. At layer 300 it is 1 to 2 milliseconds.
 - Other mods that replace chunk rendering, apart from [Sodium](#sodium-and-shader-packs), show vanilla blocks.
-- Lamp colours, flicker and the light colour of a layer don't show with shader packs, because packs such as Bliss and Complementary calculate their own light.

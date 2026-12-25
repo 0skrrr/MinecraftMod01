@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "dev.oskrrr.backrooms.mixin.dna.iris",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "CommonUniformsMixin",
+    "TransformPatcherMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

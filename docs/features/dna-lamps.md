@@ -62,6 +62,7 @@ This is how many lamps are not like in vanilla:
 | `ShiningTime` | If a lamp is lit at a moment |
 | `Lamps`, `LampChunk` | Knows the lamps near players and switches them |
 | `LampGlow`, `GlowMix` | Mixes the colour and strength of the lamps around the player |
+| `LightColours`, `ShaderPackLight`, `ShaderPackTint` | The same light for [shader packs](#shader-packs) |
 | `SteadyLights` | The setting. It is saved in Minecraft's own `options.txt` |
 
 **Switching.** Server and clients each look at every chunk within 4 chunks of a player, one tenth of them per tick. A lamp that should be out is put into a set, and the light engine is asked to check that block again. `LevelDna.lightEmissionAt` answers 0 for every lamp in the set. Both sides use the same rules, so no packet is needed, and they agree within half a second. Lamps farther away stay as they were.
@@ -73,6 +74,31 @@ This is how many lamps are not like in vanilla:
 **The loaders differ** in how they ask for the light of a block. See [DNA and versions](dna.md).
 
 In layer 160, with 8,900 lamps nearby of which 1,000 switch, this takes about 0.1 ms per tick and up to 1 ms while they switch.
+
+## Shader packs
+
+Shader packs calculate their own light and never read Minecraft's lightmap. The mod therefore tints the colour of every vertex, which all packs multiply with the texture. The reasons are in [decision 0025](../decisions/0025-shader-packs-get-the-light-through-vertex-colours.md). The same tint carries the light of a layer from the [world rules](dna-world-rules.md).
+
+| Part | Job |
+|---|---|
+| `LightColours` | What Minecraft's lightmap is made of: darkness, lamps and sky |
+| `ShaderPackLight` | Remembers these colours with and without the DNA, once per tick |
+| `ShaderPackTint` | Adds the tint to a vertex shader |
+| `TransformPatcherMixin` | Gives every shader that Iris has rewritten to `ShaderPackTint` |
+| `CommonUniformsMixin` | Sends the colours to the graphics card |
+
+- **Blocks, water, creatures, items, particles and signs** get the tint, each corner by the block light and sky light that reach it. Things without block light, such as the sky, clouds and beacon beams, don't, and neither do shadows.
+- **Steady Lamps works here too,** because the tint starts from the finished lightmap.
+- **Iris stays optional.** The mixins have a config of their own, `backrooms.iris.mixins.json`, in which nothing is required. Without Iris, the log has harmless warnings about classes that weren't found.
+- **After an Iris update, look at a coloured lamp with any pack.** A moved hook fails silently and the light looks like the pack made it.
+
+### What shader packs can't show
+
+- **Packs with strongly coloured torches** mix their colour with the colour of the lamp. In Sildur's Vibrant Shaders, where all torches are deep orange, a purple lamp looks red and a cyan lamp green.
+- **Light never gets brighter than in the pack.** A layer that glows in the dark gets its hue, but a pack that keeps caves black still shows black.
+- **Parts of a pack that ignore the vertex colour** stay as they are, such as the water of packs that paint it in one fixed colour.
+- **Terrain drawn by mods for far views,** such as Distant Horizons, has its own shaders and stays as it is.
+- **Shader packs that aren't loaded by Iris** stay as they are.
 
 ## Known limits
 
