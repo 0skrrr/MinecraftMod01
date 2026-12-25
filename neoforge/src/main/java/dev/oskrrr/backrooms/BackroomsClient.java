@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms;
 
 import dev.oskrrr.backrooms.features.rifts.client.RiftRenderer;
+import dev.oskrrr.backrooms.neoforge.client.EntityRendererRegistration;
 import dev.oskrrr.backrooms.shared.services.ServicesClient;
 import dev.oskrrr.backrooms.shared.services.client.NeoForgeClientNetworkHelper;
 import net.neoforged.api.distmarker.Dist;
@@ -17,11 +18,7 @@ public final class BackroomsClient {
     public BackroomsClient(IEventBus eventBus) {
         BackroomsCommonClient.init();
         NeoForgeClientNetworkHelper.register(eventBus);
-    }
-
-    @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        ServicesClient.CLIENT_REGISTRY.applyEntityRendererRegistrations(event::registerEntityRenderer);
+        EntityRendererRegistration.listenTo(eventBus);
     }
 
     @SubscribeEvent

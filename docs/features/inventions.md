@@ -91,7 +91,7 @@ After that the picture is [mutated](dna-textures.md) like any other of that vers
 | `HallwayFinds` | Places blocks, chests and creatures in the hallways |
 | `Palette`, `InventedLooks` | Recolours pictures, and draws a slot with its ancestor's model |
 
-**A creature is drawn as its body.** `InventedCreatureRenderer` keeps one mob of that kind per creature, which is never in the world. It copies the position, the rotation and the walk, and lets the game draw that mob in the new colours. So every mob's own model, layers and animations work, except those that only play for its own actions.
+**A creature is drawn as its body.** `InventedCreatureRenderer` keeps one mob of that kind per creature, which is never in the world. It copies the position, the rotation and the walk, and lets the game draw that mob in the new colours. So every mob's own model, layers and animations work, except those that only play for its own actions. All these creatures share this renderer, but Minecraft 26.4 refuses to register the same object twice. `EntityRendererRegistration` therefore wraps it in a new one for each creature.
 
 `LayerBlocks` and `LayerBehaviours` treat an invention like a block with changed numbers and behaviours, so everything that asks for hardness, light or what happens when you step on something works without knowing about inventions. The slots themselves are not part of any species: nothing mutates them, and nothing guesses from them.
 

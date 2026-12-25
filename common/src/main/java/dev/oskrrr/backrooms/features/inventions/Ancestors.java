@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.inventions;
 
 import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.dna.Voice;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -54,7 +54,7 @@ final class Ancestors {
     private static final Supplier<List<Block>> SOLID_SHAPES = Suppliers.memoize(() -> blocks(Ancestors::isSolidShape));
     private static final Supplier<List<Block>> LOOSE_SHAPES = Suppliers.memoize(() -> blocks(Ancestors::isLooseShape));
     private static final Supplier<List<Item>> ITEM_SHAPES = Suppliers.memoize(() -> items(Ancestors::isItemShape));
-    private static final Map<SoundType, List<Block>> MATERIALS = new ConcurrentHashMap<>();
+    private static final Map<Block, List<Block>> MATERIALS = new ConcurrentHashMap<>();
     private static final Map<Talent, List<Item>> DONORS = new ConcurrentHashMap<>();
 
     private static final Supplier<List<EntityType<?>>> CREATURES = Suppliers.memoize(() -> creatures(_ -> true));
@@ -76,8 +76,9 @@ final class Ancestors {
         return SOLID_SHAPES.get();
     }
 
-    static List<Block> materials(SoundType sound) {
-        return MATERIALS.computeIfAbsent(sound, wanted -> blocks(block -> isBreakable(block) && block.defaultBlockState().getSoundType() == wanted));
+    static List<Block> materials(Block slot) {
+        return MATERIALS.computeIfAbsent(slot, wanted -> blocks(
+                block -> isBreakable(block) && Surfaces.haveSameMaterial(block.defaultBlockState(), wanted.defaultBlockState())));
     }
 
     static List<Item> itemShapes() {

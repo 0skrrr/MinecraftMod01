@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.builds;
 
 import dev.oskrrr.backrooms.features.hallways.HallwayGrid;
+import dev.oskrrr.backrooms.shared.game.WorldFacts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -51,11 +52,11 @@ record SafePlace(CollisionGetter world, ChunkPos chunk, double width, double hei
         if (!world.noBlockCollision(null, body)) {
             return false;
         }
-        Fluid fluid = world.getFluidState(BlockPos.containing(feet)).getType();
+        Fluid fluid = WorldFacts.sourceOf(world.getFluidState(BlockPos.containing(feet)).getType());
         if (needsWater) {
-            return fluid.isSame(Fluids.WATER);
+            return fluid == Fluids.WATER;
         }
-        boolean isInLava = fluid.isSame(Fluids.LAVA) && !isFireproof;
+        boolean isInLava = fluid == Fluids.LAVA && !isFireproof;
         return !isInLava && (floats || !world.noBlockCollision(null, body.move(0.0, -1.0, 0.0)));
     }
 }

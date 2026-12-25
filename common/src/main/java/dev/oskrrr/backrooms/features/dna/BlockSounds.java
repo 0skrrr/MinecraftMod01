@@ -1,18 +1,19 @@
 package dev.oskrrr.backrooms.features.dna;
 
+import dev.oskrrr.backrooms.shared.game.Surface;
+import dev.oskrrr.backrooms.shared.game.SurfaceSound;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-record BlockSounds(Map<SurfaceSound, SoundEvent> surface, double pitch, Replacement<NoiseFamily> noise) {
+record BlockSounds(Map<SurfaceSound, Optional<SoundEvent>> surface, double pitch, Replacement<NoiseFamily> noise) {
     static final BlockSounds VANILLA = new BlockSounds(Map.of(), 1.0, Replacement.asUsual());
 
     static BlockSounds of(Block block, BlockSoundGenes genes, Dna<Block> vanilla, Dna<Block> dna) {
-        Map<SurfaceSound, SoundEvent> surface = new EnumMap<>(SurfaceSound.class);
+        Map<SurfaceSound, Optional<SoundEvent>> surface = new EnumMap<>(SurfaceSound.class);
         genes.surface().forEach((kind, gene) -> dna.changedFrom(vanilla, block, gene)
                 .ifPresent(value -> surface.put(kind, genes.libraries().get(kind).soundOf(value))));
         double pitch = dna.changedFrom(vanilla, block, BlockSoundGenes.PITCH).stream()
@@ -21,18 +22,16 @@ record BlockSounds(Map<SurfaceSound, SoundEvent> surface, double pitch, Replacem
         return new BlockSounds(surface, pitch, Replacement.of(block, genes.noise(), genes.families(), dna));
     }
 
-    SoundType surface(SoundType vanilla) {
-        if (surface.isEmpty() && pitch == VANILLA.pitch()) {
-            return vanilla;
-        }
-        return new SoundType(
-                vanilla.getVolume(), (float) (vanilla.getPitch() * pitch),
-                soundOf(SurfaceSound.BREAK, vanilla), soundOf(SurfaceSound.STEP, vanilla), soundOf(SurfaceSound.PLACE, vanilla),
-                soundOf(SurfaceSound.HIT, vanilla), soundOf(SurfaceSound.FALL, vanilla));
+    boolean isUsualSurface() {
+        return surface.isEmpty() && pitch == VANILLA.pitch();
     }
 
-    private SoundEvent soundOf(SurfaceSound kind, SoundType vanilla) {
-        return surface.getOrDefault(kind, kind.of(vanilla));
+    Surface surface(Surface vanilla) {
+        Map<SurfaceSound, SoundEvent> sounds = new EnumMap<>(SurfaceSound.class);
+        for (SurfaceSound kind : SurfaceSound.values()) {
+            surface.getOrDefault(kind, vanilla.sound(kind)).ifPresent(sound -> sounds.put(kind, sound));
+        }
+        return new Surface(vanilla.volume(), (float) (vanilla.pitch() * pitch), sounds);
     }
 
     Optional<Utterance> noise(String kind, Utterance vanilla) {

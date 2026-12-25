@@ -12,8 +12,6 @@ neoForge {
     addModdingDependenciesTo(sourceSets.test)
 }
 
-sourceSets.test.java.srcDir "src/minecraft-${minecraft}/test"
-
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
 }

@@ -3,7 +3,7 @@ package dev.oskrrr.backrooms.fabric.mixin.dna.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.oskrrr.backrooms.features.dna.SoundBehaviours;
+import dev.oskrrr.backrooms.features.dna.MutatedSurfaces;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
@@ -25,6 +25,6 @@ public class HitSoundMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;")
     )
     private SoundType backrooms$hitMutatedSurface(BlockState state, Operation<SoundType> vanilla, @Local(argsOnly = true) BlockPos pos) {
-        return SoundBehaviours.surface(minecraft.level, pos, state, vanilla.call(state));
+        return MutatedSurfaces.at(minecraft.level, pos, state, vanilla.call(state));
     }
 }

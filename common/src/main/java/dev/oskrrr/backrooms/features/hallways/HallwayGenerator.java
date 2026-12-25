@@ -21,25 +21,17 @@ import dev.oskrrr.backrooms.features.dna.CopiedNotes;
 import dev.oskrrr.backrooms.mixin.builds.ChunkMapAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.status.WorldGenContext;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
@@ -102,8 +94,8 @@ public final class HallwayGenerator extends EmptyGenerator {
     }
 
     @Override
-    public void createStructures(RegistryAccess registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates, ResourceKey<Level> dimension) {
-        copier.createStarts(registries, structures, chunk, templates);
+    CompletableFuture<ChunkAccess> copyStructures(StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates) {
+        return copier.createStarts(structures, chunk, templates);
     }
 
     @Override
@@ -162,15 +154,5 @@ public final class HallwayGenerator extends EmptyGenerator {
     @Override
     public int getSeaLevel() {
         return MIN_Y;
-    }
-
-    @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
-        return MIN_Y + HEIGHT;
-    }
-
-    @Override
-    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState randomState) {
-        return new NoiseColumn(MIN_Y, new BlockState[0]);
     }
 }

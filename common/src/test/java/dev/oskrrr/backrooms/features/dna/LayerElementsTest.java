@@ -7,6 +7,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
@@ -94,11 +95,15 @@ class LayerElementsTest {
         assertEquals(Blocks.SAND, lavaWith(FluidGenes.FLOW_REACTION, Gene.NOTHING + 1).reaction(false).piece().orElseThrow());
     }
 
+    private static Fluid flowing(Block fluid) {
+        return fluid.defaultBlockState().setValue(LiquidBlock.LEVEL, 1).getFluidState().getType();
+    }
+
     @Test
     void flowingFluidFollowsItsSource() {
         LayerElements deep = mutated(300, 1L, MutationEngine.DEFAULT_MUTATION_CHANCE);
-        assertEquals(deep.fluid(Fluids.WATER), deep.fluid(Fluids.FLOWING_WATER));
-        assertEquals(deep.fluid(Fluids.LAVA), deep.fluid(Fluids.FLOWING_LAVA));
+        assertEquals(deep.fluid(Fluids.WATER), deep.fluid(flowing(Blocks.WATER)));
+        assertEquals(deep.fluid(Fluids.LAVA), deep.fluid(flowing(Blocks.LAVA)));
     }
 
     @Test

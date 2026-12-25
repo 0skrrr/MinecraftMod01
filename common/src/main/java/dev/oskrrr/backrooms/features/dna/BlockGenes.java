@@ -3,6 +3,8 @@ package dev.oskrrr.backrooms.features.dna;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import dev.oskrrr.backrooms.features.inventions.Inventable;
+import dev.oskrrr.backrooms.shared.game.SurfaceSound;
+import dev.oskrrr.backrooms.shared.game.Surfaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -22,6 +24,8 @@ final class BlockGenes {
     static final Gene<Block> LIGHT_EMISSION = Gene.whole("block.light_emission", 0, 15, BlockGenes::brightestLight);
 
     static final List<Gene<Block>> ALL = List.of(HARDNESS, EXPLOSION_RESISTANCE, FRICTION, SPEED_FACTOR, JUMP_FACTOR, LIGHT_EMISSION);
+
+    private static final String SILENT = "minecraft:intentionally_empty";
 
     private static final Supplier<Species<Block>> SPECIES = Suppliers.memoize(BlockGenes::readVanilla);
 
@@ -50,6 +54,6 @@ final class BlockGenes {
     static List<String> traits(Block block) {
         return List.of(
                 block.getClass().getName(),
-                block.defaultBlockState().getSoundType().getBreakSound().location().toString());
+                Surfaces.of(block.defaultBlockState()).sound(SurfaceSound.BREAK).map(sound -> sound.location().toString()).orElse(SILENT));
     }
 }

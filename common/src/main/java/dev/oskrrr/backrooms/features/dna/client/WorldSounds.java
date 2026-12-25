@@ -19,7 +19,7 @@ public final class WorldSounds {
 
     public static float pitch(SoundInstance sound, float vanilla) {
         ClientLevel level = Minecraft.getInstance().level;
-        return isInWorld(sound, level) ? Mth.clamp(WorldBehaviours.pitch(level, vanilla), LOWEST_PITCH, HIGHEST_PITCH) : vanilla;
+        return isInWorld(sound, level) ? Math.clamp(WorldBehaviours.pitch(level, vanilla), LOWEST_PITCH, HIGHEST_PITCH) : vanilla;
     }
 
     public static int earshot(SoundInstance sound, int vanilla) {
