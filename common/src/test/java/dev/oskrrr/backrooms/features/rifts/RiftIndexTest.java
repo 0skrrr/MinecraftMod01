@@ -74,6 +74,18 @@ class RiftIndexTest {
     }
 
     @Test
+    void replacedRiftIsFoundEverywhereInsteadOfTheOldOne() {
+        Rift linked = ACROSS_CHUNK_BORDER.linkedTo(RiftSeam.onFloor(new BlockPos(3, 5, 8), Direction.Axis.X, 2));
+        index.add(ACROSS_CHUNK_BORDER);
+
+        index.replace(ACROSS_CHUNK_BORDER, linked);
+
+        assertEquals(List.of(linked), index.all());
+        assertEquals(List.of(linked), index.startingIn(ChunkPos.pack(0, 0)));
+        assertEquals(List.of(linked), index.touchableAlong(linked.seam().strip()));
+    }
+
+    @Test
     void closestRiftIsMeasuredToTheNearestPartOfTheSeam() {
         Rift startsCloser = new Rift(RiftSeam.onFloor(new BlockPos(30, 64, 8), Direction.Axis.X, 1), 1);
         index.add(startsCloser);

@@ -1,6 +1,6 @@
 # Rifts
 
-A rift is a seam 1 pixel wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
+A rift is a seam 1 pixel wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player into another layer, at the same coordinates or the nearest free spot to them. Another rift near there leads back.
 
 ## How it behaves
 
@@ -16,6 +16,17 @@ A rift is a seam 1 pixel wide between two blocks, with no border, that you can s
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
 - Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into them.
+
+## The other end
+
+Every rift between the Overworld and a layer, or between two layers, has another end that leads back.
+
+- **It opens near the matching coordinates.** If the same seam fits there, it is used. Otherwise it is the nearest floor or wall seam that fits, in sight of the spot where a player arrives, at most 8 blocks away sideways and 3 up or down. It can be shorter than the rift it belongs to, and a floor rift can have a wall rift as its other end.
+- **It opens when somebody goes through,** or earlier for a rift in the Overworld: once the place in its target layer is loaded, one attempt every 5 seconds opens it without anybody having used the rift. So you can run into the other ends of Overworld rifts while exploring a layer. This never happens in sight of a player and never loads the place.
+- **Going back ends beside the original rift,** not at the surface. If that place has been filled in, you arrive like from a passage: on the surface of the Overworld, or in the nearest free spot of a layer.
+- **You don't bounce back.** After a trip no rift takes you until you have landed and your body is clear of every rift by 0.1 block. The same holds after joining the server or respawning. In water, on a ladder or while flying you count as landed.
+- If no seam fits near the arrival spot, the rift stays one-way until the next trip or attempt. A rift that an operator places in the Nether or the End always stays one-way.
+- Rifts from older versions get their other end in the same way.
 
 ## Natural spawning
 
@@ -64,9 +75,11 @@ Rifts open over time instead of being generated with the world, so the command f
 | Part | Job |
 |---|---|
 | `RiftSeam` | The visible geometry, and the test whether a moving body touches it |
-| `Rift` | A seam plus its target layer |
+| `Rift` | A seam, its target layer, the seam of its other end, and whether it is a way back |
 | `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
 | `RiftPassage` | Notices that a player enters a rift and sends them on their way through `LayerTravel` |
+| `OtherEnds`, `OtherEndFinder` | Opens the other end of a rift and finds the seam for it |
+| `RiftArrivals`, `RiftTraveller` | Finds the spot beside the original rift, and keeps players from bouncing back |
 | `RiftSpawner`, `RiftSiteFinder` | Natural spawning |
 | `RiftSync`, `RiftsInChunkPayload`, `ClientRifts`, `RiftRenderer` | Sending and drawing |
 
