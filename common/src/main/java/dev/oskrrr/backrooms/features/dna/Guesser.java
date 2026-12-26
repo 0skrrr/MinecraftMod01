@@ -26,7 +26,8 @@ final class Guesser<T> {
         int thing = slot / species.genes().size();
         boolean isRecognised = random.nextUnit() < species.clues().shareLeft(thing, memory[thing]);
         double guess = isRecognised ? guess(thing, gene, random) : Gene.ABSENT;
-        return Double.isNaN(guess) ? imagine(thing, gene, random) : guess;
+        double filled = Double.isNaN(guess) ? imagine(thing, gene, random) : guess;
+        return species.genes().get(gene).eitherWay(species.vanilla()[slot], filled, random.nextUnit());
     }
 
     private double guess(int thing, int gene, DnaRandom random) {

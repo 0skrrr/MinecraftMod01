@@ -45,6 +45,10 @@ record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, At
                 List.of(attribute), AttributeModifier.Operation.ADD_VALUE, (vanilla, mutated) -> mutated - vanilla);
     }
 
+    BodyGene mirrored() {
+        return new BodyGene(gene.mirrored(), attributes, operation, amount);
+    }
+
     Optional<AttributeModifier> modifier(EntityType<?> type, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
         return dna.changedFrom(vanilla, type, gene).stream()
                 .mapToObj(mutated -> new AttributeModifier(MODIFIER, amount.applyAsDouble(vanilla.valueOf(type, gene), mutated), operation))

@@ -23,6 +23,7 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar creatures. A donkey that lost its size is measured by a horse or a mule.
 
 - **Real sizes and speeds are compared,** such as 1.4 blocks for a cow. The result stays within half to double of the creature's own.
+- **Growing and shrinking are equally likely.** The guess says how much the size changes, and a coin says in which direction. A zombie that is mistaken for something half as tall becomes half or double its size. Without the coin, tall creatures would nearly always shrink and short ones nearly always grow, because most others are shorter or taller than they are. The whole creature changes: skin, model and hitbox.
 - **A value outside the limits never changes and is never taken over,** so wardens and withers keep their health and nobody gets it from them.
 - **Voices and drops are nearly always wrong,** because hardly two creatures share them. A cow that lost its voice sounds like the animal most similar to a cow.
 - **A creature that isn't recognised any more** gets an [imagined](dna.md#imagining) value. Half of its lost voices and drops become nothing at all.

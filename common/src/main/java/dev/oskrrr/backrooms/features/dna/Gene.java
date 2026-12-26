@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
 public record Gene<T>(
-        String name, double min, double max, Scale scale, boolean isBorrowed, double chanceOfNothing,
+        String name, double min, double max, Scale scale, boolean isBorrowed, boolean isMirrored, double chanceOfNothing,
         ToDoubleFunction<T> vanilla, ToDoubleFunction<T> meaning) {
     public static final double ABSENT = Double.NaN;
 
@@ -14,17 +14,18 @@ public record Gene<T>(
     static final double SHARED_CODE = -1.0;
 
     private static final double USUAL_CHANCE_OF_NOTHING = 0.5;
+    private static final double CHANCE_OF_THE_OTHER_WAY = 0.5;
 
     static <T> Gene<T> whole(String name, int min, int max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.WHOLE, true, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
+        return new Gene<>(name, min, max, Scale.WHOLE, true, false, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
     }
 
     static <T> Gene<T> decimal(String name, double min, double max, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, min, max, Scale.DECIMAL, true, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
+        return new Gene<>(name, min, max, Scale.DECIMAL, true, false, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
     }
 
     static <T> Gene<T> choice(String name, int options, ToDoubleFunction<T> vanilla) {
-        return new Gene<>(name, 0, options - 1, Scale.CHOICE, true, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
+        return new Gene<>(name, 0, options - 1, Scale.CHOICE, true, false, USUAL_CHANCE_OF_NOTHING, vanilla, vanilla);
     }
 
     static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla) {
@@ -32,7 +33,7 @@ public record Gene<T>(
     }
 
     static <T> Gene<T> fromLibrary(String name, int pieces, ToDoubleFunction<T> vanilla, ToDoubleFunction<T> usualMeaning) {
-        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, false, USUAL_CHANCE_OF_NOTHING, vanilla, usualMeaning);
+        return new Gene<>(name, AS_USUAL, NOTHING + pieces, Scale.LIBRARY, false, false, USUAL_CHANCE_OF_NOTHING, vanilla, usualMeaning);
     }
 
     static double valueOfPiece(int index) {
@@ -48,20 +49,28 @@ public record Gene<T>(
     }
 
     Gene<T> neverBorrowed() {
-        return new Gene<>(name, min, max, scale, false, chanceOfNothing, vanilla, meaning);
+        return new Gene<>(name, min, max, scale, false, isMirrored, chanceOfNothing, vanilla, meaning);
+    }
+
+    Gene<T> mirrored() {
+        return new Gene<>(name, min, max, scale, isBorrowed, true, chanceOfNothing, vanilla, meaning);
     }
 
     Gene<T> usuallyMeaning(ToDoubleFunction<T> usualMeaning) {
-        return new Gene<>(name, min, max, scale, isBorrowed, chanceOfNothing, vanilla, usualMeaning);
+        return new Gene<>(name, min, max, scale, isBorrowed, isMirrored, chanceOfNothing, vanilla, usualMeaning);
     }
 
     Gene<T> imaginedAsNothing(double chance) {
-        return new Gene<>(name, min, max, scale, isBorrowed, chance, vanilla, meaning);
+        return new Gene<>(name, min, max, scale, isBorrowed, isMirrored, chance, vanilla, meaning);
     }
 
     double readVanilla(T thing) {
         double value = vanilla.applyAsDouble(thing);
         return value >= min && value <= max ? value : ABSENT;
+    }
+
+    double eitherWay(double usual, double guess, double random) {
+        return isMirrored && random < CHANCE_OF_THE_OTHER_WAY ? Math.clamp(usual * usual / guess, min, max) : guess;
     }
 
     double invent(double random) {
