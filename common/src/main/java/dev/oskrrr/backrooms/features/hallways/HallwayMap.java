@@ -49,6 +49,10 @@ public final class HallwayMap {
         return sites.stream().filter(site -> site.isHall(cellX, storey, cellZ)).findFirst();
     }
 
+    boolean isInHall(BlockPos pos) {
+        return sites.stream().anyMatch(site -> site.coversColumn(pos.getX(), pos.getZ()));
+    }
+
     public Terrain withHallGround(Terrain outside) {
         return new Terrain() {
             @Override

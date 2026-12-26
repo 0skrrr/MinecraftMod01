@@ -43,7 +43,7 @@ Mobs that live in a build are copied with it, when the chunk they stand in is co
 
 **Where it stands.** The land under a build isn't copied, so a pen on natural ground hangs in the air. A copy first tries the original spot, then up to two blocks higher, then straight down to the storey's floor, and only then other places in the chunk. A copy that grew too large for its room ends up below it. Swimmers need water and are left out if there is none. Nobody is put into lava or solid material.
 
-Not copied: armor stands, item frames, paintings, boats, minecarts and other things that aren't mobs, and the mobs of [generated structures](copies.md).
+Not copied: armor stands, item frames, paintings, boats, minecarts and other things that aren't mobs. The mobs of generated structures come with [their structure](copies.md#mobs).
 
 ## Halls around builds
 

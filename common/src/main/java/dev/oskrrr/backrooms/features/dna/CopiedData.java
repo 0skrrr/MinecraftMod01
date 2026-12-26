@@ -33,6 +33,12 @@ public final class CopiedData {
         return changeItemsIn(copy, tag -> changeItem(tag, ops, stack -> items.copiedFrom(sourceLayer, stack)));
     }
 
+    public static void changeItemsFromOverworld(CompoundTag tag, ServerLevel layer) {
+        RegistryOps<Tag> ops = layer.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        LayerItems items = LevelDna.of(layer).items();
+        changeItemsIn(tag, item -> changeItem(item, ops, stack -> items.copiedFrom(Layers.OVERWORLD, stack)));
+    }
+
     static void changeCreaturesIn(Tag tag, UnaryOperator<Version> change) {
         if (tag instanceof ListTag list) {
             list.forEach(value -> changeCreaturesIn(value, change));

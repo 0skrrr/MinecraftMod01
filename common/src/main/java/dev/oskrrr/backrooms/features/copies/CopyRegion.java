@@ -7,10 +7,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class CopyRegion extends WorldGenRegion {
     private final Terrain terrain;
+    private final StructureMobs residents;
 
     private CopyRegion(WorldGenRegion region, WorldGenRegionAccessor internals, Terrain terrain) {
         super(region.getLevel(), ((NeighbourChunks) region).backrooms$neighbours(), internals.backrooms$generatingStep(), internals.backrooms$center());
         this.terrain = terrain;
+        this.residents = StructureMobs.besidesThoseIn(internals.backrooms$center());
     }
 
     public static CopyRegion of(WorldGenRegion region, Terrain terrain) {
@@ -25,6 +27,6 @@ public final class CopyRegion extends WorldGenRegion {
 
     @Override
     public boolean addFreshEntity(Entity entity) {
-        return false;
+        return residents.add(getChunk(entity.blockPosition()), entity, getLevel(), () -> super.addFreshEntity(entity));
     }
 }
