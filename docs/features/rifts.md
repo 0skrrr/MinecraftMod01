@@ -44,6 +44,18 @@ Operators only. `position` is the open block in front of the surface, air or wat
 
 The direction of a wall rift is the side it faces, so a rift on a wall south of you faces `north`. Without a layer, one is picked the same way as for natural rifts. The command never tells you which.
 
+## Finding the closest one
+
+Operators only.
+
+```
+/backrooms rift locate
+```
+
+It names the closest rift in the dimension you are in and the distance to the nearest part of its seam, height included. Click the coordinates to get a teleport command to the open block in front of the rift. It works for natural and hand-placed rifts, also in chunks that aren't loaded.
+
+Rifts open over time instead of being generated with the world, so the command finds only rifts that are already open. If there are none, it says so. It never tells you the target layer.
+
 ## How it is built
 
 | Part | Job |

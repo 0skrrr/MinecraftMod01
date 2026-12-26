@@ -6,10 +6,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public final class RiftIndex {
     private static final double TOUCH_MARGIN = 1.0;
@@ -52,6 +55,10 @@ public final class RiftIndex {
             }
         }
         return false;
+    }
+
+    public Optional<Rift> closestTo(Vec3 position) {
+        return rifts.stream().min(Comparator.comparingDouble(rift -> rift.seam().distanceTo(position)));
     }
 
     private static void put(Long2ObjectMap<List<Rift>> map, long chunk, Rift rift) {
