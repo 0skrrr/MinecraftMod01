@@ -117,10 +117,10 @@ Rifts are the way into the layers.
 
 **Decided**
 
-- A rift is a thin line along the edge where two blocks meet, exactly 2 pixels wide, with no border.
+- A rift is a thin line along the edge where two blocks meet, exactly 1 pixel wide, with no border.
 - You can see through it into the Backrooms. For now this is a painted depth view: a dark hallway wall that seems to sit a few blocks behind the seam and shifts as you move.
 - It can be horizontal or vertical, and from 1 to about 10 blocks long.
-- You jump into a horizontal rift and walk into a vertical one.
+- Touching a rift takes you through, from any side: walk, fall or jump into it. That still works when the blocks around it are gone.
 - You arrive at the same coordinates in the Backrooms.
 - Each rift leads to one specific layer, chosen when the rift spawns. That can be layer 300, and you have no way of telling.
 - Rifts are one-way. You can't step back through the one you came from.
