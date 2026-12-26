@@ -64,7 +64,11 @@ public final class RiftSiteFinder {
         return RiftSeam.onWall(besideWall, towardsWall.getOpposite(), RiftSeam.MIN_LENGTH);
     }
 
+<<<<<<< HEAD
     static RiftSeam extend(BlockGetter level, RiftSeam shortest, int wantedLength) {
+=======
+    private static RiftSeam extend(BlockGetter level, RiftSeam shortest, int wantedLength) {
+>>>>>>> origin/main
         RiftSeam start = shortest;
         for (int step = RiftSeam.MIN_LENGTH; step < wantedLength && Rifts.canOpen(level, start.startingOneBlockEarlier()); step++) {
             start = start.startingOneBlockEarlier();
