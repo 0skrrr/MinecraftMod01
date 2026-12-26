@@ -121,6 +121,7 @@ Rifts are the way into the layers.
 - You can see through it into the Backrooms. For now this is a painted depth view: a dark hallway wall that seems to sit a few blocks behind the seam and shifts as you move.
 - It can be horizontal or vertical, and from 1 to about 10 blocks long.
 - Touching a rift takes you through, from any side: walk, fall or jump into it. That still works when the blocks around it are gone.
+- Rifts can open anywhere, above ground and below, wherever one fits into a floor or a wall.
 - You arrive at the same coordinates in the Backrooms.
 - Each rift leads to one specific layer, chosen when the rift spawns. That can be layer 300, and you have no way of telling.
 - Rifts work both ways. Where you arrive, another rift leads back to the one you came through.
@@ -132,7 +133,7 @@ Rifts are the way into the layers.
 
 - **A faint hum** when you are close.
 - **A real view through the rift.** Instead of the painted wall, the server sends the blocks behind the rift in its target layer, and the client draws them through the slit. Every rift would then show its own place. It costs network, memory and drawing time, so it has to fit the performance targets.
-- **Where they appear:** in places that are already enclosed, such as mines, basements and corridors, and never while someone is looking.
+- **When they appear:** never while someone is looking.
 - **Safe arrival:** if the matching position is inside solid blocks, the mod moves you to the nearest open hallway.
 - **Speed and falling carry over,** so jumping into a floor rift means you are still falling on the other side.
 - **Rifts exist inside the layers too,** leading to other layers, deeper or shallower.

@@ -28,7 +28,7 @@ final class OtherEndFinder {
         return Stream.concat(sameSpot(entered, ground), seamsAround(level, entered, ground))
                 .filter(seam -> Rifts.canOpen(level, seam) && isVisibleFrom(level, eyes, seam))
                 .findFirst()
-                .flatMap(seam -> RiftSiteFinder.extend(level, seam, entered.length()));
+                .map(seam -> RiftSiteFinder.extend(level, seam, entered.length()));
     }
 
     private static Stream<RiftSeam> sameSpot(RiftSeam entered, BlockPos ground) {
