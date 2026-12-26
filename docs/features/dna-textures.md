@@ -74,6 +74,8 @@ If the space ever fills up, sprites that don't fit look like vanilla, and all ch
 
 Chunks are built on several threads. A sprite is painted on the thread that needs it first and queued. The queue is drawn into the atlas on the render thread right after the finished chunks are uploaded, so a chunk never appears before its sprites. Items are drawn at the start of the frame.
 
+Painted animations, such as lava, are kept apart from the game's own list of animations. Other mods go through that list and expect every entry to come from the game's texture loading, and Sodium Extra crashed on ours. Each painted animation moves when its original does, so it stops when another mod stops the original. For that, `TextureAtlasMixin` has a low priority: it has to run inside the conditions that other mods put around the original.
+
 The atlas closes its pictures when resources reload. Painting and closing take the same lock, because reading a closed picture would crash the game. The library reads its pictures only while painting, under that lock too.
 
 Models from other mods that use NeoForge's extra vertex normals, vertex colours or model data lose them on a mutated texture. Vanilla models have none.
@@ -92,6 +94,8 @@ Shader packs need Iris, and Iris needs Sodium. Sodium builds chunks with its own
 - **Sodium stays optional.** The mixins have a config of their own, `backrooms.sodium.mixins.json`, in which nothing is required. Without Sodium, the log has four harmless warnings about classes that weren't found.
 - **A new Sodium version can't stop the game from starting** by moving the places where the mixins hook in. Blocks would look vanilla again, so look at them after every Sodium update.
 - **The build only compiles against Sodium.** Nothing of it is in the jar. For Minecraft 26.1 it uses the oldest version that runs on every release. The hooks are in the same places in 0.8.9, 0.9.2 and 0.9.4, for both loaders. On Minecraft 26.3 and 26.4, Sodium 0.9.4 needs Fabric Loader 0.20.1. With 0.19.3 it crashes at startup, also without this mod.
+
+**Sodium Extra** can switch off the animations of water, lava, fire and other blocks. That works for painted ones too.
 
 The colours of lamps and layers take another way, see [DNA for lamps](dna-lamps.md#shader-packs).
 
