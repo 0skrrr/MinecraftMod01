@@ -1,20 +1,21 @@
 # Rifts
 
-A rift is a seam 2 pixels wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
+A rift is a seam 1 pixel wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
 
 ## How it behaves
 
 | Kind | Where | How you enter |
 |---|---|---|
-| Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Fall or jump into it. Walking across it does nothing |
+| Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Touch it: walk onto it, fall or jump into it |
 | Wall rift | On the seam between two wall blocks, 1 to 10 blocks high | Touch it, for example by walking into the wall |
 
+- Any contact counts, from every side. If the blocks around a rift are dug away, the seam hangs in the air, and touching it with any part of the body still works. So does standing still with the seam inside you.
 - Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side. You do take it when you land there.
 - If the same coordinates are inside a block, you arrive a little higher or in the nearest corridor. See [Safe arrival](hallways.md#safe-arrival).
 - Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
-- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into a wall rift, or sink into a floor rift.
+- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into them.
 
 ## Natural spawning
 
@@ -48,7 +49,7 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 
 | Part | Job |
 |---|---|
-| `RiftSeam` | The visible geometry, and the test whether a moving body enters it |
+| `RiftSeam` | The visible geometry, and the test whether a moving body touches it |
 | `Rift` | A seam plus its target layer |
 | `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
 | `RiftPassage` | Notices that a player enters a rift and sends them on their way through `LayerTravel` |
@@ -58,9 +59,9 @@ The direction of a wall rift is the side it faces, so a rift on a wall south of 
 ### Why it is built this way
 
 - **Saved data instead of chunk attachments.** Each dimension has one `data/backrooms/rifts.dat`. Both loaders offer chunk attachments, but in different formats, and a world would lose its rifts when moved between Fabric and NeoForge. Rifts are rare enough that one small file per dimension is fine.
-- **One hash lookup per move.** Every rift is listed under each chunk from which it can be touched, so the check for a moving player is a single map lookup.
+- **One hash lookup for most moves.** Every rift is listed under each chunk from which it can be touched. A move looks up only the chunks it passes through, which is one unless the player is at a chunk border. Looking up only the chunk where the move ends would miss rifts that a very fast player flies through.
 - **The check runs on the server, between movement validation and fall damage.** That is the only moment when the new position is trusted and the fall distance is still intact. The client never reports touching a rift.
-- **Whole movements are tested, not just positions,** so a player falling several blocks per tick can't skip through a rift.
+- **Whole movements are tested, not just positions,** so a player falling several blocks per tick can't skip through a rift. Floor and wall rifts share this one test. The contact zone reaches 0.05 blocks out of the surface, because a wall or floor stops the body right at the seam.
 - **Speed comes from the previous movement.** The last movement before contact is cut short by the floor or wall, so the faster of the last two is used for each axis.
 - **Rotation is sent as "unchanged" instead of a number.** Otherwise mouse movement during the network delay would snap back.
 - **The client only receives `RiftSeam`.** The target layer is never sent, so nobody can read it from the network.
@@ -73,7 +74,7 @@ The seam doesn't show the real target layer. The client doesn't have that world,
 - The texture comes from the player's own game at runtime, so no Mojang file is in the jar.
 - The seam is cut into pieces of 1/8 block, because the texture's position is only exact at the corners.
 - At a grazing angle the wall would move infinitely far away, so the stretch is capped.
-- Minecraft hides the back of a surface, and which side is the back depends on the order of its corners. `SeamPiece` turns the order around for walls facing north or east and for floor rifts along z. Without that, those rifts would work but stay invisible.
+- Minecraft hides the back of a surface, and which side is the back depends on the order of its corners. `SeamPiece` orders them for the side the viewer is on, so a rift whose surrounding blocks are gone can be seen from behind and from below too. While the blocks are there, they hide that side.
 - A real view, with the target layer's own blocks, is proposed in the [mod description](../mod-description.md#rifts).
 
 ### The cut to black

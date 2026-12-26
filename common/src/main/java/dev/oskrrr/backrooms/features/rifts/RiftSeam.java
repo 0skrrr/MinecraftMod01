@@ -17,10 +17,9 @@ import java.util.stream.IntStream;
 public record RiftSeam(BlockPos origin, Direction face, Direction.Axis along, int length) {
     public static final int MIN_LENGTH = 1;
     public static final int MAX_LENGTH = 10;
-    public static final double WIDTH = 2.0 / 16.0;
+    public static final double WIDTH = 1.0 / 16.0;
 
-    private static final double WALL_REACH = 0.05;
-    private static final double FLOOR_TOLERANCE = 1.0E-4;
+    private static final double TOUCH_REACH = 0.05;
 
     public static final Codec<RiftSeam> CODEC = RecordCodecBuilder.<RiftSeam>create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("origin").forGetter(RiftSeam::origin),
@@ -86,33 +85,19 @@ public record RiftSeam(BlockPos origin, Direction face, Direction.Axis along, in
                 .toList();
     }
 
-    public boolean isEnteredBy(AABB bodyBefore, Vec3 movement) {
-        return isHorizontal() ? isFallenInto(bodyBefore, movement) : isWalkedInto(bodyBefore, movement);
-    }
-
-    private boolean isFallenInto(AABB bodyBefore, Vec3 movement) {
-        double surface = origin.getY();
-        double heightAbove = bodyBefore.minY - surface;
-        boolean startsAbove = heightAbove > FLOOR_TOLERANCE;
-        boolean reachesSurface = heightAbove + movement.y <= FLOOR_TOLERANCE;
-        if (!startsAbove || !reachesSurface) {
-            return false;
-        }
-        double progressAtSurface = Math.min(1.0, heightAbove / -movement.y);
-        AABB bodyAtSurface = bodyBefore.move(movement.scale(progressAtSurface));
-        AABB strip = strip();
-        return bodyAtSurface.minX < strip.maxX && bodyAtSurface.maxX > strip.minX
-                && bodyAtSurface.minZ < strip.maxZ && bodyAtSurface.maxZ > strip.minZ;
-    }
-
-    private boolean isWalkedInto(AABB bodyBefore, Vec3 movement) {
-        Vec3 reach = unit(face.getAxis()).scale(WALL_REACH);
+    public boolean isTouchedBy(AABB bodyBefore, Vec3 movement) {
+        Vec3 reach = unit(face.getAxis()).scale(TOUCH_REACH);
         AABB touchZone = strip()
                 .inflate(reach.x, reach.y, reach.z)
                 .inflate(bodyBefore.getXsize() / 2, bodyBefore.getYsize() / 2, bodyBefore.getZsize() / 2);
         Vec3 from = bodyBefore.getCenter();
         Vec3 to = from.add(movement);
         return touchZone.contains(to) || touchZone.clip(from, to).isPresent();
+    }
+
+    public Direction sideFacing(Vec3 viewer) {
+        double distanceInFront = viewer.subtract(Vec3.atLowerCornerOf(origin)).dot(face.getUnitVec3());
+        return distanceInFront >= 0 ? face : face.getOpposite();
     }
 
     private List<BlockPos> blocksBeside(int depth) {
