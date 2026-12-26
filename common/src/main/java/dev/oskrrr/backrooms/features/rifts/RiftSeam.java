@@ -70,6 +70,14 @@ public record RiftSeam(BlockPos origin, Direction face, Direction.Axis along, in
         return new AABB(start.subtract(halfWidth), start.add(halfWidth).add(unit(along).scale(length)));
     }
 
+    public double distanceTo(Vec3 position) {
+        return Math.sqrt(strip().distanceToSqr(position));
+    }
+
+    public BlockPos firstOpenBlock() {
+        return isPositive(face) ? origin : origin.relative(face);
+    }
+
     public List<BlockPos> openBlocks() {
         return blocksBeside(isPositive(face) ? 0 : -1);
     }

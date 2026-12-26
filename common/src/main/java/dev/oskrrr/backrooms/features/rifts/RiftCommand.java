@@ -9,12 +9,16 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import dev.oskrrr.backrooms.shared.game.WholeNumbers;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
@@ -29,6 +33,9 @@ public final class RiftCommand {
     private static final SimpleCommandExceptionType NO_ROOM =
             new SimpleCommandExceptionType(Component.translatable("backrooms.rifts.command.noRoom"));
 
+    private static final SimpleCommandExceptionType NONE_OPEN =
+            new SimpleCommandExceptionType(Component.translatable("backrooms.rifts.command.noneOpen"));
+
     private RiftCommand() {
     }
 
@@ -36,6 +43,7 @@ public final class RiftCommand {
         dispatcher.register(Commands.literal(Constants.MOD_ID)
                 .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("rift")
+                        .then(Commands.literal("locate").executes(RiftCommand::locate))
                         .then(Commands.literal("place")
                                 .then(Commands.literal("floor").then(floorArguments()))
                                 .then(Commands.literal("wall").then(wallArguments())))));
@@ -82,6 +90,27 @@ public final class RiftCommand {
         source.sendSuccess(() -> Component.translatable("backrooms.rifts.command.placed",
                 openBlock.getX(), openBlock.getY(), openBlock.getZ()), true);
         return SUCCESS;
+    }
+
+    private static int locate(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        RiftSeam seam = RiftData.in(source.getLevel())
+                .flatMap(rifts -> rifts.closestTo(source.getPosition()))
+                .map(Rift::seam)
+                .orElseThrow(NONE_OPEN::create);
+        long distance = Math.round(seam.distanceTo(source.getPosition()));
+        source.sendSuccess(() -> Component.translatable("backrooms.rifts.command.closest",
+                teleportLink(seam.firstOpenBlock()), distance), false);
+        return SUCCESS;
+    }
+
+    private static Component teleportLink(BlockPos pos) {
+        String teleport = "/tp @s %d %d %d".formatted(pos.getX(), pos.getY(), pos.getZ());
+        return ComponentUtils.wrapInSquareBrackets(
+                        Component.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ()))
+                .withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                        .withClickEvent(new ClickEvent.SuggestCommand(teleport))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip"))));
     }
 
     @FunctionalInterface
