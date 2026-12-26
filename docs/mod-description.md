@@ -123,7 +123,8 @@ Rifts are the way into the layers.
 - Touching a rift takes you through, from any side: walk, fall or jump into it. That still works when the blocks around it are gone.
 - You arrive at the same coordinates in the Backrooms.
 - Each rift leads to one specific layer, chosen when the rift spawns. That can be layer 300, and you have no way of telling.
-- Rifts are one-way. You can't step back through the one you came from.
+- Rifts work both ways. Where you arrive, another rift leads back to the one you came through.
+- The other end of an Overworld rift is in its layer even when nobody has gone through it, so you can run into it while exploring.
 - For now, most rifts lead to layers 1 to 10, some to layers 10 to 100, and very few to layer 300 or deeper.
 - Your view direction is preserved, and the change should feel seamless.
 
@@ -226,7 +227,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 **Proposed**
 
 - You can't tell which layer a rift leads to, so finding your way back is the game.
-- There are two ways home: climb through passages, usually one layer at a time, or risk a rift that might take you deeper.
+- There are three ways home: go back through the rift you came from, climb through passages, usually one layer at a time, or risk another rift that might take you deeper.
 - Because coordinates match 1:1, distance counts. Walk 500 blocks inside a layer and you come out 500 blocks from where you entered.
 - If you die inside, you respawn normally and your items stay where you died.
 
