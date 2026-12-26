@@ -74,7 +74,7 @@ public final class TestStructures {
 
     private static final class Piece extends StructurePiece {
         Piece(BoundingBox box) {
-            super(StructurePieceType.JIGSAW, 0, box);
+            super(StructurePieceType.JIGSAW, 0, new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
         }
 
         @Override

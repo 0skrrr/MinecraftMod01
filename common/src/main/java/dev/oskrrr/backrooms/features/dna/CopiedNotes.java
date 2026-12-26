@@ -10,32 +10,31 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public final class CopiedNotes {
     private CopiedNotes() {
     }
 
-    public static void record(ServerLevel layer, ChunkPos chunk, List<BlockPos> copied, int sourceLayer) {
+    public static void record(ServerLevel layer, ChunkPos chunk, Map<BlockPos, BlockPos> origins, int sourceLayer) {
         ResourceKey<Level> source = sourceLayer == Layers.OVERWORLD ? Level.OVERWORLD : LayerKeys.of(sourceLayer);
         WorldNotes world = WorldNotes.of(layer.getServer());
-        Map<Integer, Version> notes = mutated(world.in(source), copied, sourceLayer, Layers.numberOf(layer));
+        Map<Integer, Version> notes = mutated(world.in(source), origins, sourceLayer, Layers.numberOf(layer));
         world.in(layer.dimension()).replaceChunk(chunk.pack(), notes);
         world.setDirty();
     }
 
-    static Map<Integer, Version> mutated(BlockNotes source, List<BlockPos> copied, int sourceLayer, int layer) {
+    static Map<Integer, Version> mutated(BlockNotes source, Map<BlockPos, BlockPos> origins, int sourceLayer, int layer) {
         Version ordinary = Version.ordinary(layer);
         Map<Integer, Version> notes = new HashMap<>();
-        for (BlockPos pos : copied) {
-            Version original = source.at(pos);
+        for (Map.Entry<BlockPos, BlockPos> copied : origins.entrySet()) {
+            Version original = source.at(copied.getValue());
             if (original == null) {
                 continue;
             }
             Version copy = original.copiedThrough(sourceLayer + 1, layer);
             if (!copy.equals(ordinary)) {
-                notes.put(PlacedBlocks.pack(pos), copy);
+                notes.put(PlacedBlocks.pack(copied.getKey()), copy);
             }
         }
         return notes;

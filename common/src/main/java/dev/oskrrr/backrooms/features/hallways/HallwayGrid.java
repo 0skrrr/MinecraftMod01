@@ -3,6 +3,9 @@ package dev.oskrrr.backrooms.features.hallways;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
+import java.util.Comparator;
+import java.util.stream.IntStream;
+
 public final class HallwayGrid {
     public static final int CELL_SIZE = 8;
     public static final int ROOM_HEIGHT = 11;
@@ -38,6 +41,12 @@ public final class HallwayGrid {
 
     public static int floorY(int storey) {
         return LOWEST_FLOOR_Y + storey * STOREY_HEIGHT;
+    }
+
+    public static int nearestStorey(int y) {
+        return IntStream.range(0, STOREYS).boxed()
+                .min(Comparator.comparingInt(storey -> Math.abs(floorY(storey) - y)))
+                .orElseThrow();
     }
 
     public static BlockPos originOf(int cellX, int storey, int cellZ) {

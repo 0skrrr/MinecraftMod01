@@ -3,6 +3,8 @@ package dev.oskrrr.backrooms.features.hallways;
 import dev.oskrrr.backrooms.features.builds.CopiedMobs;
 import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.Site;
+import dev.oskrrr.backrooms.features.wear.BlockWear;
+import dev.oskrrr.backrooms.features.wear.Wear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -23,8 +25,9 @@ final class HallwayBuilder {
     private final HallBuilder halls;
     private final CellTest openGaps;
     private final HallwayFinds finds;
+    private final Wear wear;
 
-    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, OverworldGround ground, CellTest openGaps, HallwayFinds finds) {
+    HallwayBuilder(ChunkAccess chunk, PieceLibrary pieces, HallwayMap map, OverworldGround ground, CellTest openGaps, HallwayFinds finds, Wear wear) {
         this.chunk = chunk;
         this.pieces = pieces;
         this.map = map;
@@ -32,6 +35,7 @@ final class HallwayBuilder {
         this.halls = new HallBuilder(blocks, map, ground);
         this.openGaps = openGaps;
         this.finds = finds;
+        this.wear = wear;
     }
 
     void build(List<StructureBlockInfo> copiedBlocks) {
@@ -109,7 +113,12 @@ final class HallwayBuilder {
         } else {
             Room room = plan.roomAt(cell);
             CellPos offset = cell.minus(room.footprint().corner());
-            blocks.place(pieces.get(room).inCell(offset.x(), room.storeyInPiece(), offset.z()), origin);
+            List<StructureBlockInfo> piece = pieces.get(room).inCell(offset.x(), room.storeyInPiece(), offset.z());
+            if (RoomShape.isOrdinary(room.piece())) {
+                placeWorn(piece, origin);
+            } else {
+                blocks.place(piece, origin);
+            }
         }
     }
 
@@ -160,6 +169,11 @@ final class HallwayBuilder {
     }
 
     private void place(CellPiece piece, BlockPos origin) {
-        blocks.place(pieces.get(piece).inCell(0, 0, 0), origin);
+        placeWorn(pieces.get(piece).inCell(0, 0, 0), origin);
+    }
+
+    private void placeWorn(List<StructureBlockInfo> piece, BlockPos origin) {
+        List<StructureBlockInfo> moved = piece.stream().map(block -> new StructureBlockInfo(origin.offset(block.pos()), block.state(), block.nbt())).toList();
+        blocks.place(BlockWear.of(wear, moved).drift((_, _) -> false).spread().turn().placed(), BlockPos.ZERO);
     }
 }

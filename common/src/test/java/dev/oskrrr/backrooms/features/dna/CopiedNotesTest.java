@@ -4,7 +4,7 @@ import dev.oskrrr.backrooms.features.builds.PlacedBlocks;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +16,7 @@ class CopiedNotesTest {
     private final BlockNotes source = new BlockNotes();
 
     private Map<Integer, Version> copy(int sourceLayer, int layer) {
-        return CopiedNotes.mutated(source, List.of(BLOCK, BLOCK.above()), sourceLayer, layer);
+        return CopiedNotes.mutated(source, Map.of(BLOCK, BLOCK, BLOCK.above(), BLOCK.above()), sourceLayer, layer);
     }
 
     @Test
