@@ -21,16 +21,18 @@ A rift is a seam 1 pixel wide between two blocks, with no border, that you can s
 
 Rifts open on their own only in worlds that have the Backrooms, see [World type](world-type.md).
 
-The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
+The Overworld makes one attempt every 2.5 minutes, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away and up to 32 blocks higher or lower, and place a rift only if all of this holds:
 
-1. The spot is air or water, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
+1. The spot is air or water, and a rift fits near it in at least one direction. It can be anywhere: under the open sky, on a hillside, on the sea floor, in a cave or in a building.
 2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
 3. There is no other rift within 8 chunks.
 4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
 
-In 24 test spawns underground in the Overworld, about 1 in 105 attempts succeeded, which is roughly one new rift per 35 minutes. Rifts in caves are mostly 1 to 4 blocks long, because cave floors are uneven. An attempt took 0.02 ms on average and 4 ms at worst, mostly the sight-line checks of the rare spot that passed everything else.
+To find a rift that fits, the spot is first moved down to the floor, at most 10 blocks. From there the finder tries six rifts in random order: one in the floor along each axis, and one in the nearest wall in each of the four directions, at most 10 blocks away. The first that fits is made as long as there is room, up to a random length. A step in the terrain one block high counts as a wall. "Fits" means the same as for the command: air or water in front, and full block faces behind. Snow, grass and flowers in front of a surface therefore keep rifts out.
 
-Hallways are enclosed everywhere, so about 1 in 4 attempts succeeds there. That is why layers try less often. The result is about the same: one new rift per 40 minutes. An attempt in a layer took 0.3 to 0.6 ms on average.
+Measured at 11 places in one Overworld, with 6000 attempts from the surface and 6000 from each of two caves below it, about 1 in 13 attempts succeeds, both on the surface and underground. That is roughly one new rift per 35 minutes. It varies with the land, from 1 in 7 to 1 in 53. For a player standing in plains, a desert or a forest, about 5 in 6 rifts open under the sky. At sea most open under water or in the caves below. Most rifts are 1 to 4 blocks long, because natural ground is uneven. An attempt took 0.01 ms on average and 21 ms at worst.
+
+In a layer about 1 in 3.5 attempts succeeds, because hallways have walls and floors everywhere. That is why layers try less often. The result is about the same: one new rift per 35 minutes.
 
 Rifts spawn in the Overworld and in layers, not in the Nether or the End.
 
@@ -65,7 +67,7 @@ Rifts open over time instead of being generated with the world, so the command f
 | `Rift` | A seam plus its target layer |
 | `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
 | `RiftPassage` | Notices that a player enters a rift and sends them on their way through `LayerTravel` |
-| `RiftSpawner`, `RiftSiteFinder`, `Enclosure` | Natural spawning |
+| `RiftSpawner`, `RiftSiteFinder` | Natural spawning |
 | `RiftSync`, `RiftsInChunkPayload`, `ClientRifts`, `RiftRenderer` | Sending and drawing |
 
 ### Why it is built this way
