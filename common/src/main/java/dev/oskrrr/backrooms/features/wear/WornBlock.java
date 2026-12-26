@@ -7,8 +7,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jspecify.annotations.Nullable;
 
 public record WornBlock(BlockPos origin, BlockState state, @Nullable CompoundTag nbt) {
-    static WornBlock of(StructureBlockInfo block) {
-        return new WornBlock(block.pos(), block.state(), block.nbt());
+    boolean isFrom(int x, int y, int z) {
+        return origin.getX() == x && origin.getY() == y && origin.getZ() == z;
+    }
+
+    boolean looksLike(@Nullable WornBlock other) {
+        return other != null && nbt == null && other.nbt == null && state == other.state;
     }
 
     WornBlock with(BlockState changed) {

@@ -43,7 +43,7 @@ Everything is taken from things the game already has, as the invention's own ver
 
 | Trait | Where it comes from |
 |---|---|
-| Body | The model and hitbox of one mob, at most 2 blocks wide and 3 blocks high |
+| Body | The model and hitbox of one mob, at most 2 blocks wide and 3 blocks high. It is as [tiny or giant](dna-creatures.md#giants-and-dwarfs) as that mob is in this version |
 | Colours | A solid block. The name is made the same way: "Green Concrete Horse" |
 | Numbers | A donor: health, speed, strength, sight, steadiness and step height of any mob, as that version knows it. Health stays below 100, strength below 20 and speed below a brisk walk |
 | Voice | The ambient, hurt and death sound of another mob, at half to double the pitch |

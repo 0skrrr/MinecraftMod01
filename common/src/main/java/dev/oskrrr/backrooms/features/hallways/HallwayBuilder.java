@@ -5,6 +5,7 @@ import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.wear.BlockWear;
 import dev.oskrrr.backrooms.features.wear.Wear;
+import dev.oskrrr.backrooms.features.wear.WornPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -113,11 +114,11 @@ final class HallwayBuilder {
         } else {
             Room room = plan.roomAt(cell);
             CellPos offset = cell.minus(room.footprint().corner());
-            List<StructureBlockInfo> piece = pieces.get(room).inCell(offset.x(), room.storeyInPiece(), offset.z());
+            PieceBlocks piece = pieces.get(room);
             if (RoomShape.isOrdinary(room.piece())) {
-                placeWorn(piece, origin);
+                placeWorn(piece.pieceIn(offset.x(), room.storeyInPiece(), offset.z()), origin);
             } else {
-                blocks.place(piece, origin);
+                blocks.place(piece.inCell(offset.x(), room.storeyInPiece(), offset.z()), origin);
             }
         }
     }
@@ -169,11 +170,10 @@ final class HallwayBuilder {
     }
 
     private void place(CellPiece piece, BlockPos origin) {
-        placeWorn(pieces.get(piece).inCell(0, 0, 0), origin);
+        placeWorn(pieces.get(piece).pieceIn(0, 0, 0), origin);
     }
 
-    private void placeWorn(List<StructureBlockInfo> piece, BlockPos origin) {
-        List<StructureBlockInfo> moved = piece.stream().map(block -> new StructureBlockInfo(origin.offset(block.pos()), block.state(), block.nbt())).toList();
-        blocks.place(BlockWear.of(wear, moved).drift((_, _) -> false).spread().turn().placed(), BlockPos.ZERO);
+    private void placeWorn(WornPiece piece, BlockPos origin) {
+        blocks.place(BlockWear.at(origin, piece, wear).drift((_, _) -> false).spread().turn().placed(), origin);
     }
 }

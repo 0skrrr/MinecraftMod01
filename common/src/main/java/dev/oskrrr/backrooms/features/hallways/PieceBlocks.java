@@ -1,5 +1,7 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import com.google.common.collect.Maps;
+import dev.oskrrr.backrooms.features.wear.WornPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.Blocks;
@@ -12,12 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 public final class PieceBlocks {
+    private static final WornPiece NOTHING = WornPiece.of(List.of());
     public static final PieceBlocks EMPTY = new PieceBlocks(Map.of());
 
     private final Map<Vec3i, List<StructureBlockInfo>> blocksByCell;
+    private final Map<Vec3i, WornPiece> piecesByCell;
 
     private PieceBlocks(Map<Vec3i, List<StructureBlockInfo>> blocksByCell) {
         this.blocksByCell = blocksByCell;
+        this.piecesByCell = Map.copyOf(Maps.transformValues(blocksByCell, WornPiece::of));
     }
 
     public static PieceBlocks arrange(List<StructureBlockInfo> blocks, Vec3i size, Orientation orientation, Vec3i offset) {
@@ -35,6 +40,10 @@ public final class PieceBlocks {
 
     public List<StructureBlockInfo> inCell(int x, int storey, int z) {
         return blocksByCell.getOrDefault(new Vec3i(x, storey, z), List.of());
+    }
+
+    WornPiece pieceIn(int x, int storey, int z) {
+        return piecesByCell.getOrDefault(new Vec3i(x, storey, z), NOTHING);
     }
 
     private static boolean isPlaced(BlockState state) {

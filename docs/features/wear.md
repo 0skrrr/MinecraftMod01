@@ -30,8 +30,8 @@ Buildings keep their height for longer. Their rows of blocks move down towards t
 ### Blocks lose their place
 
 - **Whole houses slide.** Pieces of villages and outposts move up to 8 blocks to the side, and stand on the ground they find there.
-- **Single blocks drift.** They swap places with whatever is there, or move into free space. Doors, beds, double chests, fluids and fire stay.
-- **Blocks turn.** A log lies down, or a chest faces the wall. Doors turn as one, beds and double chests don't.
+- **Single blocks drift.** They swap places with whatever is there, or move into free space. Doors, beds, double chests, fluids and fire stay. So does everything that would fall off, such as plants, torches and carpets, and the block that holds it.
+- **Blocks turn.** A log lies down, or a chest faces the wall. Doors turn as one. Beds, double chests and whatever hangs on a wall don't.
 - **Blocks spread.** A full block without contents becomes a copy of one next to it, so materials run into each other.
 
 The [staircases and drops](hallways.md#passages) of the hallways never change, because players need them to travel.
@@ -53,7 +53,8 @@ It depends on where a block is, not on the block. If you dig up a crooked block 
 |---|---|
 | `Wear`, `WearKind` | How strong each kind is between two layers, and the dice for every position |
 | `BlockWear`, `WornBlock` | Flattens, moves, spreads and turns a list of blocks |
-| `Turning`, `Partner` | How a block can turn, and which blocks belong together |
+| `Turning`, `Partner`, `Support` | How a block can turn, which blocks belong together, and which ones hold others |
+| `WornPiece`, `WornGrid` | A piece of hallway that is prepared once and then worn down in many places |
 | `LandWear`, `FlatterTerrain` | Flatter land, and structure pieces that sink or slide with it |
 | `StructureWear`, `CopyRegion` | The wear of what a structure has placed in a chunk |
 | `WearGround` | The ground under a build: the ground of a hall, or the floor of a storey |
@@ -64,6 +65,14 @@ It depends on where a block is, not on the block. If you dig up a crooked block 
 - **Blocks stay in their chunk,** because a chunk is made without its neighbours. Only whole houses cross the border, since they move before any chunk is made.
 - **A player's marks move along.** A drifted block of a build still counts as placed, so the next layer copies it from its new place.
 - **Crooked pictures are made while a chunk is drawn,** in the same step that picks a block's mutated texture. Sodium goes through that step as well.
+
+### Speed
+
+Wear adds about a tenth to the time a new chunk of layer 300 takes. Twelve areas of 100 chunks took 57 seconds together, and 53 without wear, on a server with four slow cores. Three things keep it small:
+
+- Whether something happens to a block is one hash of its position. The dice are only rolled for the details.
+- Pieces of hallways are arranged in a grid once, and every room starts with a copy of that grid.
+- Two equal blocks don't swap places.
 
 ## Known limits
 

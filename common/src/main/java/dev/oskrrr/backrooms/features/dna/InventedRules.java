@@ -35,7 +35,7 @@ final class InventedRules {
 
     static CreatureRules of(EntityType<?> slot, CreatureInvention invention, LayerCreatures known) {
         return new CreatureRules(
-                bodyLike(invention.donor(), slot, known),
+                bodyLike(invention, slot, known),
                 new Replacement<>(false, Voice.of(invention.voice())),
                 invention.pitch(),
                 Replacement.asUsual(),
@@ -45,7 +45,8 @@ final class InventedRules {
                 new Contact(invention.hit(), invention.touch(), invention.use()));
     }
 
-    private static Multimap<Holder<Attribute>, AttributeModifier> bodyLike(EntityType<?> donor, EntityType<?> slot, LayerCreatures known) {
+    private static Multimap<Holder<Attribute>, AttributeModifier> bodyLike(CreatureInvention invention, EntityType<?> slot, LayerCreatures known) {
+        EntityType<?> donor = invention.donor();
         AttributeMap wanted = attributesOf(donor);
         wanted.addTransientAttributeModifiers(known.rulesOf(donor).body());
         AttributeMap usual = attributesOf(slot);
@@ -53,6 +54,8 @@ final class InventedRules {
         MEASURES.stream()
                 .filter(measure -> wanted.hasAttribute(measure.attribute()) && usual.hasAttribute(measure.attribute()))
                 .forEach(measure -> body.put(measure.attribute(), measure.changeFrom(usual, wanted)));
+        double size = known.rulesOf(invention.body()).size();
+        body.put(Attributes.SCALE, new AttributeModifier(MODIFIER, size - CreatureRules.USUAL_SIZE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         return body.build();
     }
 

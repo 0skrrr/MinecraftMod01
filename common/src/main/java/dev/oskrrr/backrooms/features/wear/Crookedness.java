@@ -17,10 +17,10 @@ public record Crookedness(Matrix3f shape) {
     private static final double LARGEST_SOLID_SIZE = 1.5;
 
     public static Optional<Crookedness> at(Wear wear, BlockPos pos, boolean mustFillItsPlace) {
-        RandomSource random = wear.randomAt(WearKind.CROOKED, pos);
-        if (!wear.happens(WearKind.CROOKED, random)) {
+        if (!wear.happens(WearKind.CROOKED, pos.asLong())) {
             return Optional.empty();
         }
+        RandomSource random = wear.randomAt(WearKind.CROOKED, pos.asLong());
         double depth = Math.min(1.0, (double) wear.toLayer() / LAYER_WITH_LARGEST_TILT);
         Matrix3f tilt = tilt(random, depth);
         double size = mustFillItsPlace

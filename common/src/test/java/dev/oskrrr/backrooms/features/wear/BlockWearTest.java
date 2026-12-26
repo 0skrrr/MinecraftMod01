@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.wear;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -116,15 +118,37 @@ class BlockWearTest {
     }
 
     @Test
+    void whatNeedsSupportKeepsIt() {
+        List<StructureBlockInfo> field = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 15, 3, 15)) {
+            field.add(block(pos.getX(), pos.getY(), pos.getZ(), List.of(Blocks.STONE, Blocks.FARMLAND, Blocks.WHEAT).get(pos.getY() - 1)));
+        }
+        Map<BlockPos, WornBlock> after = BlockWear.of(layer(1000), field).drift((_, _) -> true).spread().turn().blocks();
+        for (BlockPos pos : BlockPos.betweenClosed(0, GROUND + 2, 0, 15, GROUND + 2, 15)) {
+            assertTrue(after.get(pos).state().is(Blocks.FARMLAND));
+            assertTrue(after.get(pos.above()).state().is(Blocks.WHEAT));
+        }
+    }
+
+    @Test
+    void aTorchStaysOnItsWall() {
+        BlockState torch = Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        assertTrue(Support.isGivenFrom(Direction.NORTH, torch));
+        assertFalse(Support.isGivenFrom(Direction.DOWN, torch));
+        List<StructureBlockInfo> wall = List.of(block(3, 3, 3, Blocks.STONE), new StructureBlockInfo(new BlockPos(3, GROUND + 3, 4), torch, null));
+        assertEquals(torch, BlockWear.of(layer(5000), wall).drift((_, _) -> true).turn().blocks().get(new BlockPos(3, GROUND + 3, 4)).state());
+    }
+
+    @Test
     void aCopyOfACopyOnlyAddsTheChangesOfTheNewLayers() {
         Wear direct = layer(300);
         Wear first = layer(200);
         Wear second = new Wear(SEED, 200, 300);
         assertEquals(direct.buildingHeightKept(), first.buildingHeightKept() * second.buildingHeightKept(), 1.0E-9);
         for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 15, 15, 15)) {
-            boolean changesOnTheWay = first.happens(WearKind.TURN, first.randomAt(WearKind.TURN, pos))
-                    || second.happens(WearKind.TURN, second.randomAt(WearKind.TURN, pos));
-            assertEquals(direct.happens(WearKind.TURN, direct.randomAt(WearKind.TURN, pos)), changesOnTheWay);
+            boolean changesOnTheWay = first.happens(WearKind.TURN, pos.asLong())
+                    || second.happens(WearKind.TURN, pos.asLong());
+            assertEquals(direct.happens(WearKind.TURN, pos.asLong()), changesOnTheWay);
         }
     }
 }

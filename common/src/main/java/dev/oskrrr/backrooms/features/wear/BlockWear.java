@@ -22,41 +22,57 @@ import java.util.function.BiPredicate;
 
 public final class BlockWear {
     private static final int FARTHEST_DRIFT = 2;
+    private static final Direction[] SIDES_THAT_HOLD = Direction.values();
 
     private final Wear wear;
-    private final Map<BlockPos, WornBlock> blocks = new HashMap<>();
+    private final BlockPos corner;
     private final List<BlockPos> order;
+    private WornGrid blocks;
 
-    private BlockWear(Wear wear, Collection<StructureBlockInfo> original) {
+    private BlockWear(Wear wear, BlockPos corner, List<BlockPos> order, WornGrid blocks) {
         this.wear = wear;
-        this.order = original.stream().map(StructureBlockInfo::pos).toList();
-        original.forEach(block -> blocks.put(block.pos(), WornBlock.of(block)));
+        this.corner = corner;
+        this.order = order;
+        this.blocks = blocks;
     }
 
     public static BlockWear of(Wear wear, Collection<StructureBlockInfo> original) {
-        return new BlockWear(wear, original);
+        WornPiece piece = WornPiece.withMargin(original, FARTHEST_DRIFT);
+        return new BlockWear(wear, BlockPos.ZERO, piece.order(), piece.blocks());
+    }
+
+    public static BlockWear at(BlockPos corner, WornPiece piece, Wear wear) {
+        return new BlockWear(wear, corner, piece.order(), piece.blocks().copy());
     }
 
     public BlockWear flatten(GroundLevel ground) {
         double kept = wear.buildingHeightKept();
+        Map<BlockPos, WornBlock> flat = new HashMap<>();
         Map<BlockPos, TreeMap<Integer, WornBlock>> columns = new HashMap<>();
         for (BlockPos pos : order) {
             int groundY = ground.under(pos);
             if (pos.getY() > groundY) {
-                columns.computeIfAbsent(pos.atY(groundY), _ -> new TreeMap<>()).put(pos.getY() - groundY - 1, blocks.remove(pos));
+                columns.computeIfAbsent(pos.atY(groundY), _ -> new TreeMap<>()).put(pos.getY() - groundY - 1, blocks.get(pos));
+            } else {
+                flat.put(pos, blocks.get(pos));
             }
         }
         columns.forEach((foot, column) -> column.forEach((height, block) ->
-                blocks.merge(foot.above(1 + (int) Math.round(height * kept)), block, BlockWear::moreImportant)));
-        List<BlockPos> lonely = blocks.entrySet().stream().filter(entry -> isLonely(entry.getKey(), entry.getValue().state())).map(Map.Entry::getKey).toList();
-        lonely.forEach(blocks::remove);
+                flat.merge(foot.above(1 + (int) Math.round(height * kept)), block, BlockWear::moreImportant)));
+        List<BlockPos> covered = new ArrayList<>(order);
+        covered.addAll(flat.keySet());
+        blocks = WornGrid.covering(covered, FARTHEST_DRIFT);
+        flat.entrySet().stream()
+                .filter(entry -> !isLonely(entry.getKey(), entry.getValue().state(), flat))
+                .forEach(entry -> blocks.set(entry.getKey(), entry.getValue()));
         return this;
     }
 
     public BlockWear drift(BiPredicate<BlockPos, BlockPos> isFreeFor) {
         for (BlockPos pos : order) {
-            RandomSource random = wear.randomAt(WearKind.DRIFT, pos);
-            if (wear.happens(WearKind.DRIFT, random)) {
+            long place = placeOf(pos);
+            if (wear.happens(WearKind.DRIFT, place)) {
+                RandomSource random = wear.randomAt(WearKind.DRIFT, place);
                 BlockPos target = pos.offset(
                         Wear.between(FARTHEST_DRIFT, random), Wear.between(FARTHEST_DRIFT, random), Wear.between(FARTHEST_DRIFT, random));
                 swap(pos, target, isFreeFor);
@@ -67,11 +83,11 @@ public final class BlockWear {
 
     public BlockWear spread() {
         for (BlockPos pos : order) {
-            RandomSource random = wear.randomAt(WearKind.SPREAD, pos);
-            if (wear.happens(WearKind.SPREAD, random)) {
-                WornBlock neighbour = blocks.get(pos.relative(Direction.getRandom(random)));
-                if (isPlainCube(blocks.get(pos)) && isPlainCube(neighbour)) {
-                    blocks.put(pos, neighbour);
+            long place = placeOf(pos);
+            if (wear.happens(WearKind.SPREAD, place) && isPlainCube(blocks.get(pos))) {
+                WornBlock neighbour = neighbourOf(pos, Direction.getRandom(wear.randomAt(WearKind.SPREAD, place)));
+                if (isPlainCube(neighbour)) {
+                    blocks.set(pos, neighbour);
                 }
             }
         }
@@ -81,42 +97,48 @@ public final class BlockWear {
     public BlockWear turn() {
         for (BlockPos pos : order) {
             WornBlock block = blocks.get(pos);
-            if (block == null || block.state().isAir() || isTiedSideways(block.state())) {
+            if (block == null || block.state().getProperties().isEmpty() || isTiedSideways(block.state()) || Support.isOnAWall(block.state())) {
                 continue;
             }
-            RandomSource random = wear.randomAt(WearKind.TURN, Partner.turnsWith(pos, block.state()));
-            if (wear.happens(WearKind.TURN, random)) {
-                blocks.put(pos, block.with(Turning.turn(block.state(), random)));
+            long place = placeOf(Partner.turnsWith(pos, block.state()));
+            if (wear.happens(WearKind.TURN, place)) {
+                blocks.set(pos, block.with(Turning.turn(block.state(), wear.randomAt(WearKind.TURN, place))));
             }
         }
         return this;
     }
 
     public Map<BlockPos, WornBlock> blocks() {
-        return blocks;
+        Map<BlockPos, WornBlock> present = HashMap.newHashMap(order.size());
+        blocks.forEach(present::put);
+        return present;
     }
 
     public List<StructureBlockInfo> placed() {
-        List<StructureBlockInfo> placed = new ArrayList<>(blocks.size());
+        List<StructureBlockInfo> placed = new ArrayList<>(order.size());
         blocks.forEach((pos, block) -> placed.add(block.at(pos)));
         return placed;
+    }
+
+    private long placeOf(BlockPos pos) {
+        return BlockPos.asLong(corner.getX() + pos.getX(), corner.getY() + pos.getY(), corner.getZ() + pos.getZ());
     }
 
     private void swap(BlockPos pos, BlockPos target, BiPredicate<BlockPos, BlockPos> isFreeFor) {
         WornBlock moving = blocks.get(pos);
         WornBlock there = blocks.get(target);
-        if (!isInSameChunk(pos, target) || !canMove(moving) || (there == null ? !isFreeFor.test(pos, target) : !canMove(there))) {
+        if (moving == null || moving.looksLike(there) || !isInSameChunk(pos, target) || !canMove(pos, moving) || (there == null ? !isFreeFor.test(pos, target) : !canMove(target, there))) {
             return;
         }
-        blocks.put(target, moving);
-        if (there == null) {
-            blocks.remove(pos);
-        } else {
-            blocks.put(pos, there);
-        }
+        blocks.set(target, moving);
+        blocks.set(pos, there);
     }
 
-    private boolean isLonely(BlockPos pos, BlockState state) {
+    private @Nullable WornBlock neighbourOf(BlockPos pos, Direction side) {
+        return blocks.get(pos.getX() + side.getStepX(), pos.getY() + side.getStepY(), pos.getZ() + side.getStepZ());
+    }
+
+    private static boolean isLonely(BlockPos pos, BlockState state, Map<BlockPos, WornBlock> blocks) {
         return Partner.sideOf(state)
                 .map(pos::relative)
                 .filter(partner -> isInSameChunk(pos, partner))
@@ -137,9 +159,19 @@ public final class BlockWear {
         return isUpperBetter ? upper : lower;
     }
 
-    private static boolean canMove(@Nullable WornBlock block) {
-        return block != null && Partner.sideOf(block.state()).isEmpty()
+    private boolean canMove(BlockPos pos, WornBlock block) {
+        return Partner.sideOf(block.state()).isEmpty() && !Support.isNeededBy(block.state()) && !holdsSomething(pos)
                 && !(block.state().getBlock() instanceof LiquidBlock) && !(block.state().getBlock() instanceof BaseFireBlock);
+    }
+
+    private boolean holdsSomething(BlockPos pos) {
+        for (Direction side : SIDES_THAT_HOLD) {
+            WornBlock held = neighbourOf(pos, side);
+            if (held != null && Support.isGivenFrom(side.getOpposite(), held.state())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isPlainCube(@Nullable WornBlock block) {
