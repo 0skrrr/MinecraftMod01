@@ -40,6 +40,18 @@ The mod needs Java 25. To play on a server, install the same version of the mod 
 
 **Shader packs:** changed blocks also show with Sodium. With Iris, the lamp colours show in shader packs too, but packs with strongly coloured torches mix in their own colour.
 
+## Start a world
+
+The Backrooms are only in worlds you choose them for. When you create a world, set **World Type** to **Backrooms** on the World tab. The land is the same as in a Default world.
+
+On a server, put this in `server.properties` before the world is created:
+
+```
+level-type=backrooms\:backrooms
+```
+
+A world from an older version of the mod keeps its Backrooms if it already has a rift in the Overworld. In any other world, an operator can turn them on by placing a rift with the command below. [The world type docs](docs/features/world-type.md) have the details.
+
 ## Try it quickly
 
 Rifts are rare, so with cheats on you can open one yourself. This one goes into the floor where you stand, is 5 blocks long and leads to layer 1:
