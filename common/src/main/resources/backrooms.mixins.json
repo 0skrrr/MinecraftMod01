@@ -31,6 +31,7 @@
     "dna.EntityGravityMixin",
     "dna.EntityMixin",
     "dna.EntityTypeMixin",
+    "dna.EntitySuffocationMixin",
     "dna.EntityVersionMixin",
     "dna.EnvironmentAttributeSystemMixin",
     "dna.EquipSoundMixin",

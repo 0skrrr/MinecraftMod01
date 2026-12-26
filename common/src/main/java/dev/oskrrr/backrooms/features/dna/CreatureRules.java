@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Optional;
@@ -24,6 +25,7 @@ record CreatureRules(
         Mind mind,
         Contact contact
 ) {
+    static final double USUAL_SIZE = 1.0;
     static final CreatureRules VANILLA = new CreatureRules(
             ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual(), 1.0, Replacement.asUsual(), Mind.VANILLA, Contact.VANILLA);
 
@@ -45,6 +47,10 @@ record CreatureRules(
             gene.modifier(type, vanilla, dna).ifPresent(modifier -> gene.attributes().forEach(attribute -> body.put(attribute, modifier)));
         }
         return body.build();
+    }
+
+    double size() {
+        return USUAL_SIZE + body.get(Attributes.SCALE).stream().mapToDouble(AttributeModifier::amount).sum();
     }
 
     void shapeBody(LivingEntity creature) {
