@@ -71,4 +71,16 @@ class RiftIndexTest {
         assertTrue(index.hasRiftWithin(new BlockPos(16 * 4, 0, 0), 4));
         assertFalse(index.hasRiftWithin(new BlockPos(16 * 5, 0, 0), 4));
     }
+
+    @Test
+    void replacedRiftIsFoundEverywhereInsteadOfTheOldOne() {
+        Rift linked = ACROSS_CHUNK_BORDER.linkedTo(RiftSeam.onFloor(new BlockPos(3, 5, 8), Direction.Axis.X, 2));
+        index.add(ACROSS_CHUNK_BORDER);
+
+        index.replace(ACROSS_CHUNK_BORDER, linked);
+
+        assertEquals(List.of(linked), index.all());
+        assertEquals(List.of(linked), index.startingIn(ChunkPos.pack(0, 0)));
+        assertEquals(List.of(linked), index.touchableAlong(linked.seam().strip()));
+    }
 }

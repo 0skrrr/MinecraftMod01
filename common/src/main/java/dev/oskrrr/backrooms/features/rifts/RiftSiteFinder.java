@@ -58,7 +58,7 @@ public final class RiftSiteFinder {
         return RiftSeam.onWall(besideWall, towardsWall.getOpposite(), RiftSeam.MIN_LENGTH);
     }
 
-    private static Optional<RiftSeam> extend(ServerLevel level, RiftSeam shortest, int wantedLength) {
+    static Optional<RiftSeam> extend(ServerLevel level, RiftSeam shortest, int wantedLength) {
         if (!Rifts.canOpen(level, shortest)) {
             return Optional.empty();
         }

@@ -68,7 +68,7 @@ public final class RiftSpawner {
                 .orElse(true);
     }
 
-    private static boolean isVisibleToAnyone(ServerLevel level, RiftSeam seam) {
+    static boolean isVisibleToAnyone(ServerLevel level, RiftSeam seam) {
         return level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(seam.origin()), false).stream()
                 .anyMatch(player -> seam.viewPoints(VIEW_POINT_DISTANCE).stream().anyMatch(point -> hasClearView(level, player, point)));
     }

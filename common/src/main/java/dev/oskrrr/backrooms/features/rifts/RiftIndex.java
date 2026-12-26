@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
@@ -23,7 +24,14 @@ public final class RiftIndex {
     public void add(Rift rift) {
         rifts.add(rift);
         put(byOriginChunk, ChunkPos.pack(rift.seam().origin()), rift);
-        chunksAround(rift.seam().strip().inflate(TOUCH_MARGIN)).forEach(chunk -> put(byTouchableChunk, chunk, rift));
+        touchableChunks(rift).forEach(chunk -> put(byTouchableChunk, chunk, rift));
+    }
+
+    public void replace(Rift current, Rift updated) {
+        UnaryOperator<Rift> update = rift -> rift.equals(current) ? updated : rift;
+        rifts.replaceAll(update);
+        byOriginChunk.get(ChunkPos.pack(current.seam().origin())).replaceAll(update);
+        touchableChunks(current).forEach(chunk -> byTouchableChunk.get(chunk).replaceAll(update));
     }
 
     public List<Rift> all() {
@@ -62,6 +70,10 @@ public final class RiftIndex {
         return IntStream.rangeClosed(minX, maxX)
                 .boxed()
                 .flatMapToLong(x -> IntStream.rangeClosed(minZ, maxZ).mapToLong(z -> ChunkPos.pack(x, z)));
+    }
+
+    private static LongStream touchableChunks(Rift rift) {
+        return chunksAround(rift.seam().strip().inflate(TOUCH_MARGIN));
     }
 
     private static void put(Long2ObjectMap<List<Rift>> map, long chunk, Rift rift) {

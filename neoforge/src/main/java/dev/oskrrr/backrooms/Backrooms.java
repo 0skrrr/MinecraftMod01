@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms;
 
 import dev.oskrrr.backrooms.features.layers.Layers;
 import dev.oskrrr.backrooms.features.inventions.InventionCommand;
+import dev.oskrrr.backrooms.features.rifts.OtherEnds;
 import dev.oskrrr.backrooms.features.rifts.RiftCommand;
 import dev.oskrrr.backrooms.features.rifts.RiftSpawner;
 import dev.oskrrr.backrooms.shared.services.NeoForgeNetworkHelper;
@@ -61,6 +62,7 @@ public class Backrooms {
     private static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             RiftSpawner.tick(level);
+            OtherEnds.tick(level);
         }
     }
 
