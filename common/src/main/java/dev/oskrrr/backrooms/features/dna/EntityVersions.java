@@ -70,6 +70,9 @@ public final class EntityVersions {
     }
 
     public static void tick(Entity entity, Runnable work) {
+        if (entity instanceof LivingEntity creature && canMutate(entity)) {
+            CreatureGrowth.tick(creature);
+        }
         if (!canMutate(entity) || of(entity).equals(LevelDna.of(entity.level()).ordinary())) {
             work.run();
             return;

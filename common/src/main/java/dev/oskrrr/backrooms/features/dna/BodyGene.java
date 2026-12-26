@@ -28,6 +28,12 @@ record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, At
                 (vanilla, mutated) -> Math.clamp(mutated / vanilla, 1.0 / LARGEST_CHANGE, LARGEST_CHANGE) - 1.0);
     }
 
+    static BodyGene sized(String name, ToDoubleFunction<EntityType<?>> measure, List<Holder<Attribute>> attributes) {
+        return new BodyGene(
+                Gene.decimal(name, SMALLEST_MEASURE, LARGEST_MEASURE, measure).mirrored(),
+                attributes, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (vanilla, mutated) -> mutated / vanilla - 1.0);
+    }
+
     static BodyGene proportional(String name, double min, double max, Holder<Attribute> attribute) {
         return new BodyGene(
                 Gene.decimal(name, min, max, type -> vanillaValue(type, attribute)),
@@ -43,10 +49,6 @@ record BodyGene(Gene<EntityType<?>> gene, List<Holder<Attribute>> attributes, At
         return new BodyGene(
                 Gene.decimal(name, min, max, type -> vanillaValue(type, attribute)),
                 List.of(attribute), AttributeModifier.Operation.ADD_VALUE, (vanilla, mutated) -> mutated - vanilla);
-    }
-
-    BodyGene mirrored() {
-        return new BodyGene(gene.mirrored(), attributes, operation, amount);
     }
 
     Optional<AttributeModifier> modifier(EntityType<?> type, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {

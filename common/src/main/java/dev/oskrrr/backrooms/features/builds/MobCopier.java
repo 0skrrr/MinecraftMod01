@@ -1,6 +1,7 @@
 package dev.oskrrr.backrooms.features.builds;
 
 import dev.oskrrr.backrooms.features.dna.CopiedData;
+import dev.oskrrr.backrooms.features.dna.CreatureGrowth;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import dev.oskrrr.backrooms.shared.game.SavedCreatures;
 import net.minecraft.core.BlockPos;
@@ -63,6 +64,7 @@ record MobCopier(BuildSpace space, SourceWorld above) {
     static CompoundTag withoutTies(CompoundTag original) {
         CompoundTag copy = original.copy();
         TIES.forEach(copy::remove);
+        CreatureGrowth.forgetIn(copy);
         CompoundTag memories = copy.getCompoundOrEmpty(LivingEntity.TAG_BRAIN).getCompoundOrEmpty(MEMORIES);
         List.copyOf(memories.keySet()).stream()
                 .filter(memory -> memories.getCompoundOrEmpty(memory).getCompoundOrEmpty(MEMORY_VALUE).contains(DIMENSION))

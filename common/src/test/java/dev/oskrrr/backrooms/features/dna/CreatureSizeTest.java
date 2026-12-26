@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.DoublePredicate;
 import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,6 +19,7 @@ class CreatureSizeTest {
     private static final double EXACT = 1.0E-9;
     private static final double MUTATION_CHANCE = 0.5;
     private static final int WORLDS = 1000;
+    private static final int DEEP_WORLDS = 30;
     private static final int FEWEST_CHANGES = 200;
     private static final double MOST_UNEVEN = 0.15;
 
@@ -51,5 +54,36 @@ class CreatureSizeTest {
             assertTrue(bigger + smaller >= FEWEST_CHANGES, creature + " changed " + (bigger + smaller) + " times");
             assertEquals(0.5, (double) bigger / (bigger + smaller), MOST_UNEVEN, creature + " grew " + bigger + " and shrank " + smaller + " times");
         }
+    }
+
+    private static List<Double> sizesIn(int layer) {
+        CreatureGenes genes = CreatureGenes.vanilla();
+        return LongStream.range(0, DEEP_WORLDS).boxed()
+                .flatMap(seed -> LayerCreatures.of(genes, layer, new MutationEngine<>(genes.species(), seed, 0.01).dnaOf(Version.ordinary(layer)), Map.of())
+                        .rules().values().stream())
+                .map(CreatureRules::size)
+                .toList();
+    }
+
+    private static double share(List<Double> sizes, DoublePredicate test) {
+        return (double) sizes.stream().filter(test::test).count() / sizes.size();
+    }
+
+    @Test
+    void sizesSpreadFurtherWithDepth() {
+        assertTrue(sizesIn(1).stream().allMatch(size -> size >= 0.49 && size <= 2.05));
+        assertTrue(sizesIn(100).stream().allMatch(size -> size >= 0.24 && size <= 4.01));
+        List<Double> deep = sizesIn(300);
+        assertTrue(deep.stream().allMatch(size -> size >= 1.0 / 16.0 - EXACT && size <= 16.0 + EXACT));
+        double giants = share(deep, size -> size >= 8.0);
+        double dwarfs = share(deep, size -> size <= 1.0 / 8.0);
+        assertTrue(giants > 0.02 && giants < 0.2, "giants: " + giants);
+        assertEquals(giants, dwarfs, 0.04);
+    }
+
+    @Test
+    void depthIsCountedInLayersThatChangedTheCreature() {
+        assertEquals(300, Version.ordinary(300).layers());
+        assertEquals(1, Version.VANILLA.copiedThrough(300, 300).layers());
     }
 }

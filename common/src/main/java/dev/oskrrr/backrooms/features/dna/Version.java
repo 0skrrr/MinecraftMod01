@@ -48,6 +48,11 @@ public record Version(Optional<Mix> mix, List<Run> runs) {
         return new Version(mix, longer);
     }
 
+    public int layers() {
+        int own = runs.stream().mapToInt(run -> run.last() - run.first() + 1).sum();
+        return own + mix.map(Mix::layers).orElse(0);
+    }
+
     int timesMixed() {
         return mix.map(Mix::times).orElse(0);
     }

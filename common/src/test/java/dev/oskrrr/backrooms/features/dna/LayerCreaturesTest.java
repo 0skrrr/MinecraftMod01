@@ -53,12 +53,12 @@ class LayerCreaturesTest {
         Species<EntityType<?>> species = genes.species();
         double[] values = species.vanilla().clone();
         values[species.slot(species.indexOf(type), species.indexOf(gene))] = value;
-        return LayerCreatures.of(genes, new Dna<>(species, values), Map.of()).rulesOf(type);
+        return LayerCreatures.of(genes, 1, new Dna<>(species, values), Map.of()).rulesOf(type);
     }
 
     private static Map<EntityType<?>, CreatureRules> mutated(int layer, double chance) {
         CreatureGenes genes = CreatureGenes.vanilla();
-        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules();
+        return LayerCreatures.of(genes, layer, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules();
     }
 
     private static double valueWith(CreatureRules rules, EntityType<? extends LivingEntity> type, Holder<Attribute> attribute) {
@@ -79,7 +79,7 @@ class LayerCreaturesTest {
     @Test
     void untouchedCreaturesFollowTheGame() {
         CreatureGenes genes = CreatureGenes.vanilla();
-        LayerCreatures.of(genes, new Dna<>(genes.species(), genes.species().vanilla()), Map.of()).rules()
+        LayerCreatures.of(genes, 1, new Dna<>(genes.species(), genes.species().vanilla()), Map.of()).rules()
                 .forEach((type, rules) -> assertEquals(CreatureRules.VANILLA, rules, type.toString()));
     }
 
@@ -143,7 +143,7 @@ class LayerCreaturesTest {
             @SuppressWarnings("unchecked")
             EntityType<? extends LivingEntity> creature = (EntityType<? extends LivingEntity>) type;
             double size = valueWith(rules, creature, Attributes.SCALE);
-            assertTrue(size >= 0.5 && size <= 2.0, type + " has size " + size);
+            assertTrue(size >= 0.48 && size <= 2.05, type + " has size " + size);
             assertTrue(valueWith(rules, creature, Attributes.MAX_HEALTH) >= 1.0, type.toString());
             assertTrue(valueWith(rules, creature, Attributes.MOVEMENT_SPEED) > 0.0, type.toString());
         });
@@ -270,6 +270,6 @@ class LayerCreaturesTest {
                 Optional.empty(), Optional.empty(), Optional.empty());
         CreatureGenes genes = CreatureGenes.vanilla();
         Dna<EntityType<?>> vanilla = new Dna<>(genes.species(), genes.species().vanilla());
-        return LayerCreatures.of(genes, vanilla, Map.of(VanillaCreatures.PIG, invention)).rulesOf(VanillaCreatures.PIG);
+        return LayerCreatures.of(genes, 1, vanilla, Map.of(VanillaCreatures.PIG, invention)).rulesOf(VanillaCreatures.PIG);
     }
 }

@@ -74,6 +74,11 @@ public final class Mix {
         return parents;
     }
 
+    int layers() {
+        double total = parents.stream().mapToInt(Parent::share).sum();
+        return (int) Math.round(parents.stream().mapToDouble(parent -> parent.share() / total * parent.version().layers()).sum());
+    }
+
     int familySize() {
         return parents.stream().mapToInt(parent -> parent.version().sizeInFamily()).sum();
     }

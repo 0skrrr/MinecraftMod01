@@ -25,7 +25,9 @@ public final class CreatureBehaviours {
     }
 
     public static double growthOf(Entity creature) {
-        return creature.level().isClientSide() ? CreatureRules.USUAL_SIZE : Math.max(CreatureRules.USUAL_SIZE, LayerCreatures.rulesOf(creature).size());
+        return creature instanceof LivingEntity body && !creature.level().isClientSide()
+                ? Math.max(CreatureRules.USUAL_SIZE, CreatureGrowth.reached(body, LayerCreatures.rulesOf(creature).size()))
+                : CreatureRules.USUAL_SIZE;
     }
 
     public static void wakeNewborn(Mob mob) {
