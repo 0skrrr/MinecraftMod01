@@ -13,6 +13,7 @@
     "builds.FlintAndSteelItemMixin",
     "builds.LevelChunkMixin",
     "builds.PistonBaseBlockMixin",
+    "copies.MobMixin",
     "copies.WorldGenRegionAccessor",
     "copies.WorldGenRegionMixin",
     "dna.AbstractVillagerMixin",

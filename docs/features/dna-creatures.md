@@ -79,8 +79,7 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 
 ## Known limits
 
-- Mobs in copied structures aren't copied yet.
-- Layers have no natural mobs. They come from [player builds](player-builds.md#mobs), from outside, from spawn eggs or from commands.
+- Hallways have no natural mobs. They come from [copied structures](copies.md#mobs), from [player builds](player-builds.md#mobs), from outside, from spawn eggs or from commands.
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.
 - Reinforcements that a zombie calls while a player hits it have the ordinary version of the place.
 - A boat, minecart, armor stand, painting or item frame gives back an item without a version. The same goes for a wither's nether star.

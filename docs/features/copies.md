@@ -15,9 +15,32 @@ Nothing is read from the Overworld's saved chunks. A layer asks the Overworld's 
 Left out: mineshafts, because they are everywhere and would hollow out every layer, and buried treasure, which is a single chest in the ground. Both are listed in the structure tag `backrooms:not_copied`, so a data pack can change the list.
 
 - **Chests keep their loot.** A copied chest gets the same loot table and the same seed as the original, so it holds the same items until something changes them. Mutation will, in a later step.
-- **No mobs.** Villagers, guardians, witches and other creatures from the structure are left out for now, and the layer doesn't spawn the mobs a structure normally attracts. Spawner blocks are copied like any other block.
+- **Everything that lives there comes along.** Villagers, cats, iron golems, witches, evokers and the rest, see [Mobs](#mobs). Spawner blocks are copied like any other block.
 - **Only the structure is copied.** What grows around it in the Overworld isn't: the sculk spreading through an ancient city, trees, mushrooms and vines. Layers have no biome decoration.
 - **Monuments are dry.** A layer has no sea, so the water around and inside a monument is air.
+
+## Mobs
+
+A structure brings the same mobs to its copy as it brings to the Overworld when it is generated: the villagers, cats, golems and farm animals of a village, the witch and cat of a swamp hut, the elder guardians of a monument, the illagers of a mansion. Things that aren't mobs but belong to the structure, such as armor stands and item frames, come too.
+
+- **They belong to the layer.** A villager of layer 200 has layer 200's body, looks, mind and trades, see [DNA for creatures](dna-creatures.md). What it wears and carries has the layer's version, like the items in a chest.
+- **They are new individuals.** The copy is made from the structure, not from the Overworld, so a villager that died up there is alive down here.
+- **They stand where the structure puts them.** One that grew too large for its room moves to the nearest place where it fits, like the [mobs of player builds](player-builds.md#mobs).
+- **A structure keeps attracting its mobs.** Pillagers spawn around an outpost, and witches and cats at a swamp hut, by Minecraft's own rules. Guardians need water, and [monuments are dry](#what-you-find), so only the elder guardians are there.
+- **Nobody is copied twice.** A village can also hold blocks a player placed, and then its villagers would come along with the [build](player-builds.md#mobs) as well. See [No twins](#no-twins).
+
+### No twins
+
+A mob that is generated with a structure remembers where, as `backrooms:home`. When a layer chunk is copied:
+
+| The mob in the layer above | What happens |
+|---|---|
+| Is in the chunk of its home, in a build | It is copied, and the structure doesn't add its own |
+| Has walked to another chunk of the same structure | It isn't copied. The structure adds a new one at its home |
+| The same, but it has a name, an owner or trading experience | It is copied, and the structure adds a new one as well |
+| Lives outside its structure | It is copied where it lives, and the structure adds a new one |
+
+A chunk can't know what other chunks will copy, so the choice depends only on the mob itself.
 
 ## Halls
 
@@ -55,7 +78,8 @@ The first tag in this order that holds the biome wins. A data pack can move biom
 |---|---|
 | `StructureCopier` | Asks the Overworld's generator for the structures that start in a chunk, and records which chunks each one reaches |
 | `OverworldTerrain`, `Terrain` | The height of the Overworld's land and sea floor at any spot, from its noise, without generating chunks |
-| `CopyRegion` | The world that structure pieces see while they are placed: it answers height questions with the Overworld's land and refuses entities |
+| `CopyRegion` | The world that structure pieces see while they are placed: it answers height questions with the Overworld's land and hands entities to `StructureMobs` |
+| `StructureMobs`, `StructureResident` | Adds a structure's mobs to a layer, and keeps them from being copied twice |
 | `Site`, `SiteHeight`, `PieceGround` | Which cells and storeys a structure takes, and where its ground is |
 | `HallwayMap`, `CellUse` | For every cell and storey: ordinary hallway, part of a hall, or solid |
 | `OverworldGround`, `GroundCover` | Which blocks the Overworld's land is made of at a spot, from its biome |
@@ -73,6 +97,9 @@ The first tag in this order that holds the biome wins. A data pack can move biom
 
 ## Known limits
 
+- Mobs from before the mod remembered homes have none, so they can turn up twice if their village also has player builds.
+- Layer chunks that were already generated stay without mobs.
+- Cats, wandering traders, patrols and raids that Minecraft adds to the Overworld later don't come to layers.
 - The ground is chosen per biome, not by the Overworld's surface rules, so details such as a desert's sandstone layers, terracotta bands in badlands or grass under snow are simplified.
 - Pieces that settle far below their saved position, such as an igloo's basement, can cut into the hallways under the hall.
 - Strongholds and trial chambers have no way in except digging.

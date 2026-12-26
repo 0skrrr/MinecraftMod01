@@ -16,6 +16,7 @@ import dev.oskrrr.backrooms.features.copies.OverworldGround;
 import dev.oskrrr.backrooms.features.copies.OverworldTerrain;
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.copies.StructureCopier;
+import dev.oskrrr.backrooms.features.copies.StructureMobs;
 import dev.oskrrr.backrooms.features.copies.Terrain;
 import dev.oskrrr.backrooms.features.dna.CopiedNotes;
 import dev.oskrrr.backrooms.mixin.builds.ChunkMapAccessor;
@@ -118,9 +119,10 @@ public final class HallwayGenerator extends EmptyGenerator {
     @Override
     CompletableFuture<ChunkAccess> build(StructureManager structures, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> copyBuild(chunk.getPos()), serverThread).thenApplyAsync(copy -> {
-            new HallwayBuilder(chunk, this.pieces, mapOf(structures, chunk.getPos()), ground, buildHalls::hasOpenGap, finds).build(copy.blocks());
+            HallwayMap map = mapOf(structures, chunk.getPos());
+            new HallwayBuilder(chunk, this.pieces, map, ground, buildHalls::hasOpenGap, finds).build(copy.blocks());
             CopiedBlockTicks.schedule(chunk, copy.blocks());
-            CopiedMobs.addTo(chunk, copy.mobs());
+            CopiedMobs.addTo(chunk, StructureMobs.withoutTwins(copy.mobs(), chunk.getPos(), map::isInHall));
             Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
             return chunk;
         }, Util.backgroundExecutor().forName("hallways"));
