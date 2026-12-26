@@ -24,6 +24,10 @@ public final class CreatureBehaviours {
         }
     }
 
+    public static double growthOf(Entity creature) {
+        return creature.level().isClientSide() ? CreatureRules.USUAL_SIZE : Math.max(CreatureRules.USUAL_SIZE, LayerCreatures.rulesOf(creature).size());
+    }
+
     public static void wakeNewborn(Mob mob) {
         changeMind(mob, LayerCreatures.rulesOf(mob).mind());
     }

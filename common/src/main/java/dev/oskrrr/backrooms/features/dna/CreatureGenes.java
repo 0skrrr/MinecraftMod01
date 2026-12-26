@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 
 record CreatureGenes(Species<EntityType<?>> species, Gene<EntityType<?>> voice, List<Voice> voices, Gene<EntityType<?>> drops, List<ResourceKey<LootTable>> lootTables,
                      Gene<EntityType<?>> steps, SoundLibrary footsteps) {
-    static final BodyGene SIZE = BodyGene.scaled("creature.size", EntityType::getHeight, List.of(Attributes.SCALE));
+    static final BodyGene SIZE = BodyGene.scaled("creature.size", EntityType::getHeight, List.of(Attributes.SCALE)).mirrored();
     static final BodyGene SPEED = BodyGene.scaled(
             "creature.speed", type -> BodyGene.vanillaValue(type, Attributes.MOVEMENT_SPEED), List.of(Attributes.MOVEMENT_SPEED, Attributes.FLYING_SPEED));
     static final BodyGene HEALTH = BodyGene.proportional("creature.health", 1.0, 100.0, Attributes.MAX_HEALTH);

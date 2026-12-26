@@ -23,12 +23,14 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar creatures. A donkey that lost its size is measured by a horse or a mule.
 
 - **Real sizes and speeds are compared,** such as 1.4 blocks for a cow. The result stays within half to double of the creature's own.
+- **Growing and shrinking are equally likely.** The guess says how much the size changes, and a coin says in which direction. A zombie that is mistaken for something half as tall becomes half or double its size. Without the coin, tall creatures would nearly always shrink and short ones nearly always grow, because most others are shorter or taller than they are. The whole creature changes: skin, model and hitbox.
 - **A value outside the limits never changes and is never taken over,** so wardens and withers keep their health and nobody gets it from them.
 - **Voices and drops are nearly always wrong,** because hardly two creatures share them. A cow that lost its voice sounds like the animal most similar to a cow.
 - **A creature that isn't recognised any more** gets an [imagined](dna.md#imagining) value. Half of its lost voices and drops become nothing at all.
 
 A few things follow from this:
 
+- **A creature that grew doesn't suffocate where it used to fit.** It breathes where its head would be at its usual size. Otherwise big villagers would die in their own houses and only the small ones would be left. `EntitySuffocationMixin` does this.
 - **Differences between individuals stay.** Genes change size, speed, health and strength in proportion. A big slime still has more health than a small one, and a fast horse stays faster than a slow one.
 - **A voice is the ambient, hurt and death sound.** Warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some tables give nothing to another creature. A table that a data pack or command gave to one creature is left alone.
@@ -83,4 +85,4 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.
 - Reinforcements that a zombie calls while a player hits it have the ordinary version of the place.
 - A boat, minecart, armor stand, painting or item frame gives back an item without a version. The same goes for a wither's nether star.
-- A creature that grew can get stuck where it used to fit.
+- A creature that grew can get stuck where it used to fit, and its head can stick into the ceiling.

@@ -95,6 +95,8 @@ class LayerCreaturesTest {
     void sizeAndSpeedDoubleOrHalve() {
         assertEquals(2.0, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT * 2.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
         assertEquals(0.5, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT / 9.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
+        assertEquals(2.0, with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT * 3.0).size(), EXACT);
+        assertEquals(1.0, CreatureRules.VANILLA.size(), EXACT);
         CreatureRules fastBee = with(VanillaCreatures.BEE, CreatureGenes.SPEED.gene(), 0.6);
         assertEquals(0.6, valueWith(fastBee, VanillaCreatures.BEE, Attributes.MOVEMENT_SPEED), EXACT);
         assertEquals(1.2, valueWith(fastBee, VanillaCreatures.BEE, Attributes.FLYING_SPEED), EXACT);

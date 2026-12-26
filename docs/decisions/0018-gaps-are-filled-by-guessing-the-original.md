@@ -13,6 +13,7 @@ A gap used to be filled with the value of a random thing that looked a bit simil
 - **Layers forget.** Each layer forgets each clue with the same chance as it removes genes. The more is forgotten, the more often a gap is imagined like before.
 - **The game's own code is compared by what it does.** "As usual" says nothing, so the engine compares a known meaning: nothing, a piece of the library, or the class that holds the code. A thing gets its own code back only if the guess means the same.
 - **Sizes and speeds are compared as real values.** Compared with vanilla, every creature would have size 1 and every guess would be perfect.
+- **A coin decides whether a size grows or shrinks** (issue #98). The guess only says by how much. Real heights alone made tall creatures shrink and short ones grow. Speed keeps its guess.
 - **One engine for everything.** Fire, fluids and body parts use it too, although they have little to compare with.
 
 - **Pictures take the pattern from others and the colours from themselves.** That way a door stays brown when it is guessed from a white one.
