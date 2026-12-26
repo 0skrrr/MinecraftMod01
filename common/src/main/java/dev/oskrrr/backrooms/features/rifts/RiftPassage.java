@@ -22,15 +22,12 @@ public final class RiftPassage {
     }
 
     private static Optional<Rift> findEntered(ServerPlayer player, Vec3 movement) {
-        List<Rift> candidates = RiftData.in(player.level())
-                .map(index -> index.touchableFrom(player.chunkPosition().pack()))
-                .orElse(List.of());
-        if (candidates.isEmpty()) {
-            return Optional.empty();
-        }
         AABB bodyBefore = player.getBoundingBox().move(movement.reverse());
-        return candidates.stream()
-                .filter(rift -> rift.seam().isEnteredBy(bodyBefore, movement))
+        return RiftData.in(player.level())
+                .map(index -> index.touchableAlong(bodyBefore.expandTowards(movement)))
+                .orElse(List.of())
+                .stream()
+                .filter(rift -> rift.seam().isTouchedBy(bodyBefore, movement))
                 .findFirst();
     }
 

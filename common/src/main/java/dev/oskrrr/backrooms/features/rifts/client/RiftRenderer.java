@@ -43,27 +43,27 @@ public final class RiftRenderer {
     }
 
     private static void drawSeam(PoseStack.Pose pose, VertexConsumer buffer, RiftSeam seam, Vec3 start, Vec3 camera) {
+        Direction side = seam.sideFacing(camera);
         for (float from = 0; from < seam.length(); from += PIECE_LENGTH) {
             float to = Math.min(from + PIECE_LENGTH, seam.length());
-            new SeamPiece(seam, from, to).cornersTowardsViewer()
-                    .forEach(corner -> drawCorner(pose, buffer, seam, start, camera, corner));
+            new SeamPiece(seam, side, from, to).cornersTowardsViewer()
+                    .forEach(corner -> drawCorner(pose, buffer, seam, side, start, camera, corner));
         }
     }
 
-    private static void drawCorner(PoseStack.Pose pose, VertexConsumer buffer, RiftSeam seam, Vec3 start, Vec3 camera,
-                                   SeamPiece.Corner corner) {
+    private static void drawCorner(PoseStack.Pose pose, VertexConsumer buffer, RiftSeam seam, Direction side, Vec3 start,
+                                   Vec3 camera, SeamPiece.Corner corner) {
         Direction alongDirection = seam.along().getPositive();
         Direction acrossDirection = seam.across().getPositive();
-        Direction face = seam.face();
-        float x = alongDirection.getStepX() * corner.along() + acrossDirection.getStepX() * corner.across() + face.getStepX() * SURFACE_OFFSET;
-        float y = alongDirection.getStepY() * corner.along() + acrossDirection.getStepY() * corner.across() + face.getStepY() * SURFACE_OFFSET;
-        float z = alongDirection.getStepZ() * corner.along() + acrossDirection.getStepZ() * corner.across() + face.getStepZ() * SURFACE_OFFSET;
-        Vec2 texture = RiftView.textureAt(start.add(x, y, z), camera, face, seam.along(), seam.across());
+        float x = alongDirection.getStepX() * corner.along() + acrossDirection.getStepX() * corner.across() + side.getStepX() * SURFACE_OFFSET;
+        float y = alongDirection.getStepY() * corner.along() + acrossDirection.getStepY() * corner.across() + side.getStepY() * SURFACE_OFFSET;
+        float z = alongDirection.getStepZ() * corner.along() + acrossDirection.getStepZ() * corner.across() + side.getStepZ() * SURFACE_OFFSET;
+        Vec2 texture = RiftView.textureAt(start.add(x, y, z), camera, side, seam.along(), seam.across());
         buffer.addVertex(pose, x, y, z)
                 .setColor(DIM_LIGHT)
                 .setUv(texture.x, texture.y)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(LightCoordsUtil.FULL_BRIGHT)
-                .setNormal(pose, face.getStepX(), face.getStepY(), face.getStepZ());
+                .setNormal(pose, side.getStepX(), side.getStepY(), side.getStepZ());
     }
 }

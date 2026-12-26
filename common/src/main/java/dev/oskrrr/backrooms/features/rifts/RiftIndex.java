@@ -6,10 +6,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 
 public final class RiftIndex {
     private static final double TOUCH_MARGIN = 1.0;
@@ -21,13 +26,7 @@ public final class RiftIndex {
     public void add(Rift rift) {
         rifts.add(rift);
         put(byOriginChunk, ChunkPos.pack(rift.seam().origin()), rift);
-
-        AABB touchable = rift.seam().strip().inflate(TOUCH_MARGIN);
-        for (int x = SectionPos.blockToSectionCoord(touchable.minX); x <= SectionPos.blockToSectionCoord(touchable.maxX); x++) {
-            for (int z = SectionPos.blockToSectionCoord(touchable.minZ); z <= SectionPos.blockToSectionCoord(touchable.maxZ); z++) {
-                put(byTouchableChunk, ChunkPos.pack(x, z), rift);
-            }
-        }
+        chunksAround(rift.seam().strip().inflate(TOUCH_MARGIN)).forEach(chunk -> put(byTouchableChunk, chunk, rift));
     }
 
     public List<Rift> all() {
@@ -38,8 +37,12 @@ public final class RiftIndex {
         return byOriginChunk.getOrDefault(chunk, List.of());
     }
 
-    public List<Rift> touchableFrom(long chunk) {
-        return byTouchableChunk.getOrDefault(chunk, List.of());
+    public List<Rift> touchableAlong(AABB sweptSpace) {
+        return chunksAround(sweptSpace)
+                .mapToObj(chunk -> byTouchableChunk.getOrDefault(chunk, List.of()))
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
     }
 
     public boolean hasRiftWithin(BlockPos center, int chunkRadius) {
@@ -52,6 +55,20 @@ public final class RiftIndex {
             }
         }
         return false;
+    }
+
+    public Optional<Rift> closestTo(Vec3 position) {
+        return rifts.stream().min(Comparator.comparingDouble(rift -> rift.seam().distanceTo(position)));
+    }
+
+    private static LongStream chunksAround(AABB space) {
+        int minX = SectionPos.blockToSectionCoord(space.minX);
+        int maxX = SectionPos.blockToSectionCoord(space.maxX);
+        int minZ = SectionPos.blockToSectionCoord(space.minZ);
+        int maxZ = SectionPos.blockToSectionCoord(space.maxZ);
+        return IntStream.rangeClosed(minX, maxX)
+                .boxed()
+                .flatMapToLong(x -> IntStream.rangeClosed(minZ, maxZ).mapToLong(z -> ChunkPos.pack(x, z)));
     }
 
     private static void put(Long2ObjectMap<List<Rift>> map, long chunk, Rift rift) {
