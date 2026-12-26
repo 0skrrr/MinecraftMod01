@@ -47,6 +47,7 @@ class RiftSeamTest {
         BlockPos openBlock = new BlockPos(5, 70, -9);
         RiftSeam seam = RiftSeam.onWall(openBlock, face, 2);
 
+        assertEquals(openBlock, seam.firstOpenBlock());
         assertTrue(seam.openBlocks().contains(openBlock));
         assertTrue(seam.openBlocks().contains(openBlock.above()));
         assertTrue(seam.supportingBlocks().contains(openBlock.relative(face.getOpposite())));
