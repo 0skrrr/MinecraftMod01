@@ -8,7 +8,7 @@ Every layer has to contain the Overworld's villages, monuments and other structu
 
 - A layer's chunk generator asks the Overworld's generator which structure starts begin in each chunk, the same call the Overworld makes for itself, and stores them in the layer's own chunk.
 - Minecraft's normal world generation steps then reference and place those structures in the layer.
-- While the pieces are placed, they see the Overworld's ground height from its noise, and no entities are added.
+- While the pieces are placed, they see the Overworld's ground height from its noise, and their mobs are added as mobs of the layer ([decision 0028](0028-structure-mobs-come-with-the-structure.md)).
 - Each structure stands in a hall cut out of the hallways, or, if it is sealed underground, in solid planks.
 
 ## Alternatives considered
@@ -21,4 +21,4 @@ Every layer has to contain the Overworld's villages, monuments and other structu
 
 - A copy follows the world generation of the Minecraft version and data packs in use, not the blocks that are really in the Overworld.
 - Structures from other mods and data packs are copied too, as long as they use Minecraft's structure system.
-- The mod overrides `createStructures`, `createReferences`, `applyBiomeDecoration` and `getMobsAt` in its generator, and calls the protected constructor of `WorldGenRegion` through an accessor. A Minecraft update that changes these breaks the build or the copies.
+- The mod overrides `createStructures`, `createReferences` and `applyBiomeDecoration` in its generator, and calls the protected constructor of `WorldGenRegion` through an accessor. A Minecraft update that changes these breaks the build or the copies.
