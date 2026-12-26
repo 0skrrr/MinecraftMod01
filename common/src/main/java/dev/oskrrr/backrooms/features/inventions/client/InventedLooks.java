@@ -8,6 +8,7 @@ import dev.oskrrr.backrooms.features.dna.client.Looks;
 import dev.oskrrr.backrooms.features.inventions.BlockInvention;
 import dev.oskrrr.backrooms.features.inventions.Inventable;
 import dev.oskrrr.backrooms.features.inventions.Invention;
+import dev.oskrrr.backrooms.features.wear.client.CrookedModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -25,7 +26,7 @@ public final class InventedLooks {
 
     public static BlockStateModel modelAt(BlockStateModel usual, BlockState state, BlockGetter blocks, BlockPos pos) {
         LevelDna dna = LevelDna.of(blocks);
-        return modelOf(usual, state, dna, dna.versionAt(pos));
+        return CrookedModel.at(modelOf(usual, state, dna, dna.versionAt(pos)), state, blocks, pos);
     }
 
     public static BlockStateModel ordinaryModelIn(BlockStateModel usual, BlockState state, BlockGetter blocks) {

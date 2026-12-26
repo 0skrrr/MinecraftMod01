@@ -4,7 +4,8 @@ enum WearKind {
     SLIDE(0.005),
     TURN(0.002),
     DRIFT(0.0015),
-    SPREAD(0.002);
+    SPREAD(0.002),
+    CROOKED(0.001);
 
     private final double chancePerLayer;
 
