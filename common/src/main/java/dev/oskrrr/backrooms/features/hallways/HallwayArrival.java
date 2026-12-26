@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.hallways;
 
 import dev.oskrrr.backrooms.features.copies.Site;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.shared.game.VanillaCreatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -30,8 +31,15 @@ public final class HallwayArrival {
     }
 
     public static Optional<Vec3> findOpenSpot(ServerLevel layer, ServerPlayer player, Vec3 position) {
-        EntityDimensions body = player.getDimensions(player.getPose());
-        EntityDimensions standing = player.getDimensions(Pose.STANDING);
+        return findOpenSpot(layer, player.getDimensions(player.getPose()), player.getDimensions(Pose.STANDING), position);
+    }
+
+    public static Optional<Vec3> findStandingSpot(ServerLevel layer, Vec3 position) {
+        EntityDimensions standing = VanillaCreatures.PLAYER.getDimensions();
+        return findOpenSpot(layer, standing, standing, position);
+    }
+
+    private static Optional<Vec3> findOpenSpot(ServerLevel layer, EntityDimensions body, EntityDimensions standing, Vec3 position) {
         Optional<Site> hall = hallAt(layer, position);
         if (hall.isPresent()) {
             return findInHall(layer, body, standing, position, hall.get());

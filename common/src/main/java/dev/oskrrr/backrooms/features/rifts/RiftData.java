@@ -34,4 +34,10 @@ public final class RiftData extends SavedData {
         data.index.add(rift);
         data.setDirty();
     }
+
+    static void replace(ServerLevel level, Rift current, Rift updated) {
+        RiftData data = level.getDataStorage().computeIfAbsent(TYPE);
+        data.index.replace(current, updated);
+        data.setDirty();
+    }
 }

@@ -117,13 +117,15 @@ Rifts are the way into the layers.
 
 **Decided**
 
-- A rift is a thin line along the edge where two blocks meet, exactly 2 pixels wide, with no border.
+- A rift is a thin line along the edge where two blocks meet, exactly 1 pixel wide, with no border.
 - You can see through it into the Backrooms. For now this is a painted depth view: a dark hallway wall that seems to sit a few blocks behind the seam and shifts as you move.
 - It can be horizontal or vertical, and from 1 to about 10 blocks long.
-- You jump into a horizontal rift and walk into a vertical one.
+- Touching a rift takes you through, from any side: walk, fall or jump into it. That still works when the blocks around it are gone.
+- Rifts can open anywhere, above ground and below, wherever one fits into a floor or a wall.
 - You arrive at the same coordinates in the Backrooms.
 - Each rift leads to one specific layer, chosen when the rift spawns. That can be layer 300, and you have no way of telling.
-- Rifts are one-way. You can't step back through the one you came from.
+- Rifts work both ways. Where you arrive, another rift leads back to the one you came through.
+- The other end of an Overworld rift is in its layer even when nobody has gone through it, so you can run into it while exploring.
 - For now, most rifts lead to layers 1 to 10, some to layers 10 to 100, and very few to layer 300 or deeper.
 - Your view direction is preserved, and the change should feel seamless.
 
@@ -131,7 +133,7 @@ Rifts are the way into the layers.
 
 - **A faint hum** when you are close.
 - **A real view through the rift.** Instead of the painted wall, the server sends the blocks behind the rift in its target layer, and the client draws them through the slit. Every rift would then show its own place. It costs network, memory and drawing time, so it has to fit the performance targets.
-- **Where they appear:** in places that are already enclosed, such as mines, basements and corridors, and never while someone is looking.
+- **When they appear:** never while someone is looking.
 - **Safe arrival:** if the matching position is inside solid blocks, the mod moves you to the nearest open hallway.
 - **Speed and falling carry over,** so jumping into a floor rift means you are still falling on the other side.
 - **Rifts exist inside the layers too,** leading to other layers, deeper or shallower.
@@ -226,7 +228,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 **Proposed**
 
 - You can't tell which layer a rift leads to, so finding your way back is the game.
-- There are two ways home: climb through passages, usually one layer at a time, or risk a rift that might take you deeper.
+- There are three ways home: go back through the rift you came from, climb through passages, usually one layer at a time, or risk another rift that might take you deeper.
 - Because coordinates match 1:1, distance counts. Walk 500 blocks inside a layer and you come out 500 blocks from where you entered.
 - If you die inside, you respawn normally and your items stay where you died.
 

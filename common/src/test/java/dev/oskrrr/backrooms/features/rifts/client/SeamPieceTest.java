@@ -17,23 +17,28 @@ class SeamPieceTest {
 
     @ParameterizedTest
     @EnumSource(value = Direction.class, names = {"NORTH", "SOUTH", "WEST", "EAST"})
-    void wallRiftsFaceTheRoom(Direction face) {
+    void wallRiftsFaceTheViewerOnBothSides(Direction face) {
         assertFacesViewer(RiftSeam.onWall(BlockPos.ZERO, face, LENGTH));
     }
 
     @ParameterizedTest
     @EnumSource(value = Direction.Axis.class, names = {"X", "Z"})
-    void floorRiftsFaceUp(Direction.Axis along) {
+    void floorRiftsFaceTheViewerOnBothSides(Direction.Axis along) {
         assertFacesViewer(RiftSeam.onFloor(BlockPos.ZERO, along, LENGTH));
     }
 
     private static void assertFacesViewer(RiftSeam seam) {
-        List<Vec3> corners = new SeamPiece(seam, 0, 1).cornersTowardsViewer().stream()
+        assertFacesViewer(seam, seam.face());
+        assertFacesViewer(seam, seam.face().getOpposite());
+    }
+
+    private static void assertFacesViewer(RiftSeam seam, Direction side) {
+        List<Vec3> corners = new SeamPiece(seam, side, 0, 1).cornersTowardsViewer().stream()
                 .map(corner -> positionOf(corner, seam)).toList();
         Vec3 firstEdge = corners.get(1).subtract(corners.get(0));
         Vec3 secondEdge = corners.get(2).subtract(corners.get(1));
         Vec3 frontSide = firstEdge.cross(secondEdge).normalize();
-        assertEquals(1.0, frontSide.dot(seam.face().getUnitVec3()), PRECISION);
+        assertEquals(1.0, frontSide.dot(side.getUnitVec3()), PRECISION);
     }
 
     private static Vec3 positionOf(SeamPiece.Corner corner, RiftSeam seam) {

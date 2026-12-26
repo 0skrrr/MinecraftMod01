@@ -25,17 +25,17 @@ public final class LayerTravel {
         }
         if (targetLayer == Layers.OVERWORLD) {
             return OverworldArrival.findSafeSpot(destination, player.position())
-                    .filter(arrival -> move(player, destination, arrival, Vec3.ZERO, NOT_FALLING))
+                    .filter(arrival -> moveTo(player, destination, arrival, Vec3.ZERO, NOT_FALLING))
                     .isPresent();
         }
         Vec3 arrival = HallwayArrival.findOpenSpot(destination, player, player.position()).orElse(player.position());
         boolean isMovedAside = arrival.x != player.getX() || arrival.z != player.getZ();
         return isMovedAside
-                ? move(player, destination, arrival, Vec3.ZERO, NOT_FALLING)
-                : move(player, destination, arrival, velocity, fallDistance);
+                ? moveTo(player, destination, arrival, Vec3.ZERO, NOT_FALLING)
+                : moveTo(player, destination, arrival, velocity, fallDistance);
     }
 
-    private static boolean move(ServerPlayer player, ServerLevel destination, Vec3 arrival, Vec3 velocity, double fallDistance) {
+    public static boolean moveTo(ServerPlayer player, ServerLevel destination, Vec3 arrival, Vec3 velocity, double fallDistance) {
         TeleportTransition transition = new TeleportTransition(
                 destination,
                 arrival,

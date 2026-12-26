@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,9 +33,9 @@ class RiftIndexTest {
     void riftIsTouchableFromEveryChunkItReaches() {
         index.add(ACROSS_CHUNK_BORDER);
 
-        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableFrom(ChunkPos.pack(0, 0)));
-        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableFrom(ChunkPos.pack(1, 0)));
-        assertEquals(List.of(), index.touchableFrom(ChunkPos.pack(2, 0)));
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableAlong(bodyInChunk(0)));
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableAlong(bodyInChunk(1)));
+        assertEquals(List.of(), index.touchableAlong(bodyInChunk(2)));
     }
 
     @Test
@@ -42,7 +43,18 @@ class RiftIndexTest {
         Rift onBorder = new Rift(RiftSeam.onWall(new BlockPos(0, 64, 8), Direction.EAST, 2), 1);
         index.add(onBorder);
 
-        assertEquals(List.of(onBorder), index.touchableFrom(ChunkPos.pack(-1, 0)));
+        assertEquals(List.of(onBorder), index.touchableAlong(bodyInChunk(-1)));
+    }
+
+    @Test
+    void aFastMovementFindsEveryRiftItPassesOnce() {
+        index.add(ACROSS_CHUNK_BORDER);
+
+        assertEquals(List.of(ACROSS_CHUNK_BORDER), index.touchableAlong(bodyInChunk(-1).expandTowards(48, 0, 0)));
+    }
+
+    private static AABB bodyInChunk(int chunkX) {
+        return AABB.ofSize(new Vec3(chunkX * 16 + 8, 65, 8), 0.6, 1.8, 0.6);
     }
 
     @Test
@@ -59,6 +71,18 @@ class RiftIndexTest {
 
         assertTrue(index.hasRiftWithin(new BlockPos(16 * 4, 0, 0), 4));
         assertFalse(index.hasRiftWithin(new BlockPos(16 * 5, 0, 0), 4));
+    }
+
+    @Test
+    void replacedRiftIsFoundEverywhereInsteadOfTheOldOne() {
+        Rift linked = ACROSS_CHUNK_BORDER.linkedTo(RiftSeam.onFloor(new BlockPos(3, 5, 8), Direction.Axis.X, 2));
+        index.add(ACROSS_CHUNK_BORDER);
+
+        index.replace(ACROSS_CHUNK_BORDER, linked);
+
+        assertEquals(List.of(linked), index.all());
+        assertEquals(List.of(linked), index.startingIn(ChunkPos.pack(0, 0)));
+        assertEquals(List.of(linked), index.touchableAlong(linked.seam().strip()));
     }
 
     @Test

@@ -1,35 +1,49 @@
 # Rifts
 
-A rift is a seam 2 pixels wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player one-way into another layer, at the same coordinates or the nearest free spot to them.
+A rift is a seam 1 pixel wide between two blocks, with no border, that you can see through into the Backrooms. Touching it moves a player into another layer, at the same coordinates or the nearest free spot to them. Another rift near there leads back.
 
 ## How it behaves
 
 | Kind | Where | How you enter |
 |---|---|---|
-| Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Fall or jump into it. Walking across it does nothing |
+| Floor rift | On the seam between two floor blocks, 1 to 10 blocks long | Touch it: walk onto it, fall or jump into it |
 | Wall rift | On the seam between two wall blocks, 1 to 10 blocks high | Touch it, for example by walking into the wall |
 
+- Any contact counts, from every side. If the blocks around a rift are dug away, the seam hangs in the air, and touching it with any part of the body still works. So does standing still with the seam inside you.
 - Position, view direction, speed and fall distance carry over. A fall into a floor rift deals no damage, because the fall simply continues on the other side. You do take it when you land there.
 - If the same coordinates are inside a block, you arrive a little higher or in the nearest corridor. See [Safe arrival](hallways.md#safe-arrival).
 - Every rift stores its target layer, picked once: 80% lead to layers 1 to 10, 19% to layers 11 to 100, and 1% to layer 300 or deeper, with no fixed bottom. A rift inside a layer never leads back to that same layer. Target layers are created on arrival, see [Layers](layers.md).
 - Spectators, dead players and players riding something don't enter. Mobs and items don't either.
 - A rift stays where it is when the blocks around it change. It never expires.
-- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into a wall rift, or sink into a floor rift.
+- Rifts open in water as well as in air, so they also turn up in flooded caves and in ocean monuments. Swim into them.
+
+## The other end
+
+Every rift between the Overworld and a layer, or between two layers, has another end that leads back.
+
+- **It opens near the matching coordinates.** If the same seam fits there, it is used. Otherwise it is the nearest floor or wall seam that fits, in sight of the spot where a player arrives, at most 8 blocks away sideways and 3 up or down. It can be shorter than the rift it belongs to, and a floor rift can have a wall rift as its other end.
+- **It opens when somebody goes through,** or earlier for a rift in the Overworld: once the place in its target layer is loaded, one attempt every 5 seconds opens it without anybody having used the rift. So you can run into the other ends of Overworld rifts while exploring a layer. This never happens in sight of a player and never loads the place.
+- **Going back ends beside the original rift,** not at the surface. If that place has been filled in, you arrive like from a passage: on the surface of the Overworld, or in the nearest free spot of a layer.
+- **You don't bounce back.** After a trip no rift takes you until you have landed and your body is clear of every rift by 0.1 block. The same holds after joining the server or respawning. In water, on a ladder or while flying you count as landed.
+- If no seam fits near the arrival spot, the rift stays one-way until the next trip or attempt. A rift that an operator places in the Nether or the End always stays one-way.
+- Rifts from older versions get their other end in the same way.
 
 ## Natural spawning
 
 Rifts open on their own only in worlds that have the Backrooms, see [World type](world-type.md).
 
-The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
+The Overworld makes one attempt every 2.5 minutes, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away and up to 32 blocks higher or lower, and place a rift only if all of this holds:
 
-1. The spot is air or water, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
+1. The spot is air or water, and a rift fits near it in at least one direction. It can be anywhere: under the open sky, on a hillside, on the sea floor, in a cave or in a building.
 2. The surrounding chunks are already loaded. An attempt never loads or generates chunks.
 3. There is no other rift within 8 chunks.
 4. No player has a clear line of sight to any part of the rift. View direction is ignored on purpose, so turning around quickly or using the third-person camera can't catch a rift appearing.
 
-In 24 test spawns underground in the Overworld, about 1 in 105 attempts succeeded, which is roughly one new rift per 35 minutes. Rifts in caves are mostly 1 to 4 blocks long, because cave floors are uneven. An attempt took 0.02 ms on average and 4 ms at worst, mostly the sight-line checks of the rare spot that passed everything else.
+To find a rift that fits, the spot is first moved down to the floor, at most 10 blocks. From there the finder tries six rifts in random order: one in the floor along each axis, and one in the nearest wall in each of the four directions, at most 10 blocks away. The first that fits is made as long as there is room, up to a random length. A step in the terrain one block high counts as a wall. "Fits" means the same as for the command: air or water in front, and full block faces behind. Snow, grass and flowers in front of a surface therefore keep rifts out.
 
-Hallways are enclosed everywhere, so about 1 in 4 attempts succeeds there. That is why layers try less often. The result is about the same: one new rift per 40 minutes. An attempt in a layer took 0.3 to 0.6 ms on average.
+Measured at 11 places in one Overworld, with 6000 attempts from the surface and 6000 from each of two caves below it, about 1 in 13 attempts succeeds, both on the surface and underground. That is roughly one new rift per 35 minutes. It varies with the land, from 1 in 7 to 1 in 53. For a player standing in plains, a desert or a forest, about 5 in 6 rifts open under the sky. At sea most open under water or in the caves below. Most rifts are 1 to 4 blocks long, because natural ground is uneven. An attempt took 0.01 ms on average and 21 ms at worst.
+
+In a layer about 1 in 3.5 attempts succeeds, because hallways have walls and floors everywhere. That is why layers try less often. The result is about the same: one new rift per 35 minutes.
 
 Rifts spawn in the Overworld and in layers, not in the Nether or the End.
 
@@ -60,19 +74,21 @@ Rifts open over time instead of being generated with the world, so the command f
 
 | Part | Job |
 |---|---|
-| `RiftSeam` | The visible geometry, and the test whether a moving body enters it |
-| `Rift` | A seam plus its target layer |
+| `RiftSeam` | The visible geometry, and the test whether a moving body touches it |
+| `Rift` | A seam, its target layer, the seam of its other end, and whether it is a way back |
 | `RiftData`, `RiftIndex` | Saves the rifts of one dimension and finds them by chunk |
 | `RiftPassage` | Notices that a player enters a rift and sends them on their way through `LayerTravel` |
-| `RiftSpawner`, `RiftSiteFinder`, `Enclosure` | Natural spawning |
+| `OtherEnds`, `OtherEndFinder` | Opens the other end of a rift and finds the seam for it |
+| `RiftArrivals`, `RiftTraveller` | Finds the spot beside the original rift, and keeps players from bouncing back |
+| `RiftSpawner`, `RiftSiteFinder` | Natural spawning |
 | `RiftSync`, `RiftsInChunkPayload`, `ClientRifts`, `RiftRenderer` | Sending and drawing |
 
 ### Why it is built this way
 
 - **Saved data instead of chunk attachments.** Each dimension has one `data/backrooms/rifts.dat`. Both loaders offer chunk attachments, but in different formats, and a world would lose its rifts when moved between Fabric and NeoForge. Rifts are rare enough that one small file per dimension is fine.
-- **One hash lookup per move.** Every rift is listed under each chunk from which it can be touched, so the check for a moving player is a single map lookup.
+- **One hash lookup for most moves.** Every rift is listed under each chunk from which it can be touched. A move looks up only the chunks it passes through, which is one unless the player is at a chunk border. Looking up only the chunk where the move ends would miss rifts that a very fast player flies through.
 - **The check runs on the server, between movement validation and fall damage.** That is the only moment when the new position is trusted and the fall distance is still intact. The client never reports touching a rift.
-- **Whole movements are tested, not just positions,** so a player falling several blocks per tick can't skip through a rift.
+- **Whole movements are tested, not just positions,** so a player falling several blocks per tick can't skip through a rift. Floor and wall rifts share this one test. The contact zone reaches 0.05 blocks out of the surface, because a wall or floor stops the body right at the seam.
 - **Speed comes from the previous movement.** The last movement before contact is cut short by the floor or wall, so the faster of the last two is used for each axis.
 - **Rotation is sent as "unchanged" instead of a number.** Otherwise mouse movement during the network delay would snap back.
 - **The client only receives `RiftSeam`.** The target layer is never sent, so nobody can read it from the network.
@@ -85,7 +101,7 @@ The seam doesn't show the real target layer. The client doesn't have that world,
 - The texture comes from the player's own game at runtime, so no Mojang file is in the jar.
 - The seam is cut into pieces of 1/8 block, because the texture's position is only exact at the corners.
 - At a grazing angle the wall would move infinitely far away, so the stretch is capped.
-- Minecraft hides the back of a surface, and which side is the back depends on the order of its corners. `SeamPiece` turns the order around for walls facing north or east and for floor rifts along z. Without that, those rifts would work but stay invisible.
+- Minecraft hides the back of a surface, and which side is the back depends on the order of its corners. `SeamPiece` orders them for the side the viewer is on, so a rift whose surrounding blocks are gone can be seen from behind and from below too. While the blocks are there, they hide that side.
 - A real view, with the target layer's own blocks, is proposed in the [mod description](../mod-description.md#rifts).
 
 ### The cut to black

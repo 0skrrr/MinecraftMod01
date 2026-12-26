@@ -86,7 +86,8 @@
     "minds.MobMixin",
     "minds.WalkNodeEvaluatorMixin",
     "rifts.PlayerChunkSenderMixin",
-    "rifts.ServerGamePacketListenerImplMixin"
+    "rifts.ServerGamePacketListenerImplMixin",
+    "rifts.ServerPlayerMixin"
   ],
   "client": [
     "dna.client.AccessibilityOptionsScreenMixin",

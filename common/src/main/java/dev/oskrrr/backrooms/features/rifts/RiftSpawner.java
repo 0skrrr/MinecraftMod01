@@ -14,7 +14,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class RiftSpawner {
-    private static final int TICKS_BETWEEN_ATTEMPTS = 400;
+    private static final int TICKS_BETWEEN_ATTEMPTS = 3_000;
     private static final int TICKS_BETWEEN_ATTEMPTS_IN_LAYERS = 12_000;
     private static final int MIN_PLAYER_DISTANCE = 24;
     private static final int MAX_PLAYER_DISTANCE = 96;
@@ -68,7 +68,7 @@ public final class RiftSpawner {
                 .orElse(true);
     }
 
-    private static boolean isVisibleToAnyone(ServerLevel level, RiftSeam seam) {
+    static boolean isVisibleToAnyone(ServerLevel level, RiftSeam seam) {
         return level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(seam.origin()), false).stream()
                 .anyMatch(player -> seam.viewPoints(VIEW_POINT_DISTANCE).stream().anyMatch(point -> hasClearView(level, player, point)));
     }
