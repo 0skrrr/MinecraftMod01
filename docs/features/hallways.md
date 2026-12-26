@@ -16,6 +16,8 @@ Everything except the [staircases](#staircases) and drops is made of the woodlan
 
 Apart from a rare [invented creature](inventions.md#creatures) there are no mobs, and the chests in the mansion rooms are empty. Some corners hold a block or a chest with something the layer [invented](inventions.md). The Overworld's structures are copied into the hallways too, see [Copied structures](copies.md).
 
+Deeper layers [wear down](wear.md): blocks of rooms and corridors are out of place, turned, tilted or have an odd size.
+
 ## Passages
 
 | Kind | Where it leads | How it works |
@@ -50,6 +52,7 @@ Going up to the Overworld works differently, because what is on the surface ther
 | `DropShaft` | The entrance and landing of a drop. The mansion has no such room, so the mod builds its own |
 | `HallwayGenerator`, `HallwayBuilder`, `HallwayPlans` | Fill chunks, and remember the plans of the last 256 regions |
 | `HallwayMap`, `CellUse` | Decide whether a cell is hallway, part of a [hall](copies.md#halls) or solid |
+| `WearGround` | The ground that builds sink towards, see [Wear](wear.md) |
 | `ChunkBlocks` | Collects the blocks of a whole chunk before they are written |
 | `SectionBlocks` | Collects the blocks of one chunk section and packs them |
 | `HallwayPassages`, `HallwayArrival` | Move players through passages and find them a place to stand |

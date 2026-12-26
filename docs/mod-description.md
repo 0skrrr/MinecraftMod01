@@ -41,10 +41,14 @@ Under your world there is another world, and under that one another, without end
 - **Copies are snapshots.** A part of a layer is copied when someone first visits it, and never updated afterwards. Layer 1 may hold your base as it was weeks ago.
 - **Chests are copied with their items.** The items are cursed like everything else in that layer, and the chest itself can be too damaged to use.
 - **Valuable blocks are copied too.** A diamond block in layer 5 isn't a normal diamond block. It is layer 5's cursed variant, and every layer has a different one.
+- **Layers get flatter with depth.** After many copies there is less difference in height between the blocks. See [Wear](features/wear.md).
+- **Blocks lose their place.** In deep layers blocks aren't in the same positions any more, and some have strange rotations and sizes.
 - **Mobs and other entities are copied as well,** but only from build steps 5 and 6 on.
 
 **Proposed**
 
+- **Buildings flatten more slowly than land,** so a village in layer 300 is still a village.
+- **Crooked blocks only look crooked.** You walk on them and click on them as on ordinary blocks.
 - **Generated structures are known without generating terrain.** The world seed tells the mod where villages, monuments and outposts are, so a layer can find them even in Overworld areas nobody has explored. No Overworld chunks have to be generated.
 - **Player builds are found by tracking placed blocks.** The mod remembers which blocks players placed, in a compact form per chunk.
 - **Moved blocks stay tracked.** A placed block pushed by a piston, or sand and gravel that fall, still counts as placed at its new position.
@@ -108,6 +112,8 @@ At 1% per layer, about 90% of the original is left in layer 10, 37% in layer 100
 | Effects and enchantments | Strength, duration, what they actually do |
 | Recipes, loot and trades | Ingredients, results, amounts |
 | World rules | Gravity, fall damage, hunger, breathing, light, sounds |
+
+**Mobs can grow and shrink enormously (decided),** and both are equally likely. The proposed limits widen with depth, from half and double in layer 1 to 1/16 and 16 times in layer 300. Giants need open space, so in narrow rooms they stay small.
 
 Examples of results: fire that doesn't burn but freezes, a villager that has lost its idea of doors and walks into walls, or a chest that opens a crafting table.
 

@@ -8,7 +8,7 @@ Nothing is read from the Overworld's saved chunks. A layer asks the Overworld's 
 
 | Kind of structure | Examples | What it looks like in a layer |
 |---|---|---|
-| Standing in the open | Villages, outposts, temples, igloos, shipwrecks, monuments, mansions, ruined portals | A large dark hall around the structure. Its floor follows the shape and the ground of the Overworld's land, see [Ground](#ground) |
+| Standing in the open | Villages, outposts, temples, igloos, shipwrecks, monuments, mansions, ruined portals | A large dark hall around the structure. Its floor follows the shape and the ground of the Overworld's land, but [flatter](wear.md) with every layer, see [Ground](#ground) |
 | Underground but open | Ancient cities | A hall with a flat floor at the city's own level |
 | Sealed in rock | Strongholds, trial chambers, trail ruins | Built into solid planks where hallways would be. Like in the Overworld, you have to dig to find them |
 
@@ -18,6 +18,10 @@ Left out: mineshafts, because they are everywhere and would hollow out every lay
 - **Everything that lives there comes along.** Villagers, cats, iron golems, witches, evokers and the rest, see [Mobs](#mobs). Spawner blocks are copied like any other block.
 - **Only the structure is copied.** What grows around it in the Overworld isn't: the sculk spreading through an ancient city, trees, mushrooms and vines. Layers have no biome decoration.
 - **Monuments are dry.** A layer has no sea, so the water around and inside a monument is air.
+
+## Wear
+
+The deeper the layer, the less a copy looks like the original. Its land and its buildings get flatter, houses slide out of line and single blocks lose their place. See [Wear](wear.md).
 
 ## Mobs
 
@@ -80,6 +84,7 @@ The first tag in this order that holds the biome wins. A data pack can move biom
 | `OverworldTerrain`, `Terrain` | The height of the Overworld's land and sea floor at any spot, from its noise, without generating chunks |
 | `CopyRegion` | The world that structure pieces see while they are placed: it answers height questions with the Overworld's land and hands entities to `StructureMobs` |
 | `StructureMobs`, `StructureResident` | Adds a structure's mobs to a layer, and keeps them from being copied twice |
+| `LandWear`, `FlatterTerrain`, `StructureWear` | What [wear](wear.md) does to the land, the pieces and the blocks of a structure |
 | `Site`, `SiteHeight`, `PieceGround` | Which cells and storeys a structure takes, and where its ground is |
 | `HallwayMap`, `CellUse` | For every cell and storey: ordinary hallway, part of a hall, or solid |
 | `OverworldGround`, `GroundCover` | Which blocks the Overworld's land is made of at a spot, from its biome |
