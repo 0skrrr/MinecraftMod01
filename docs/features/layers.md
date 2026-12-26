@@ -43,7 +43,7 @@ A layer without players is not just idle, it isn't in memory at all. What remain
 
 Minecraft warns about "Experimental Settings" when any entry in any of its registries comes from something other than vanilla. This mod used to trigger that in two ways: with a dimension listed in a data file, and with its own dimension type and biome.
 
-The listed dimension is gone, because layers are created at runtime. For the other two, `MappedRegistryMixin` registers everything in the `backrooms` namespace as stable. Nothing else is trusted, so a world that also has another mod's dimension or a custom data pack still warns. The one gap is a data pack that replaces the mod's own files, which doesn't cause a warning.
+The listed dimension is gone, because layers are created at runtime. For the other two, `MappedRegistryMixin` registers everything in the `backrooms` namespace as stable. Nothing else is trusted, so a world that also has another mod's dimension or a custom data pack still warns. The marker of the [world type](world-type.md) counts as own content too. The one gap is a data pack that replaces the mod's own files, which doesn't cause a warning.
 
 NeoForge splits `MappedRegistry.register` into two methods, and only the second one reads the stability. The mixin therefore targets `register*`, which means every method with that name. Plain `register` would only look at the first one and crash NeoForge at startup.
 

@@ -18,6 +18,8 @@ A rift is a seam 2 pixels wide between two blocks, with no border, that you can 
 
 ## Natural spawning
 
+Rifts open on their own only in worlds that have the Backrooms, see [World type](world-type.md).
+
 The Overworld makes one attempt every 20 seconds, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away, and place a rift only if all of this holds:
 
 1. The spot is air or water, can't see the sky, has a ceiling within 6 blocks and is at most 9 blocks wide in one direction.
