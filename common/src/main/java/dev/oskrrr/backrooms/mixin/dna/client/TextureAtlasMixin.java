@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.mixin.dna.client;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
 import dev.oskrrr.backrooms.features.dna.client.AtlasBrush;
 import dev.oskrrr.backrooms.features.dna.client.AtlasSize;
 import dev.oskrrr.backrooms.features.dna.client.Looks;
@@ -48,9 +47,6 @@ public abstract class TextureAtlasMixin implements PaintableAtlas {
     @Shadow
     private int maxMipLevel;
 
-    @Shadow
-    private GpuTextureView[] mipViews;
-
     @Unique
     private final List<AtlasBrush.Animation> backrooms$animations = new ArrayList<>();
 
@@ -79,7 +75,7 @@ public abstract class TextureAtlasMixin implements PaintableAtlas {
 
     @Override
     public void backrooms$show(List<PaintedSprite> sprites) {
-        AtlasBrush brush = new AtlasBrush(backrooms$size(), mipViews);
+        AtlasBrush brush = new AtlasBrush(backrooms$size(), (TextureAtlas) (Object) this);
         brush.draw(sprites.stream().filter(sprite -> !sprite.contents().isAnimated()).toList());
         List<AtlasBrush.Animation> added = sprites.stream().filter(sprite -> sprite.contents().isAnimated()).map(brush::animate).toList();
         if (added.isEmpty()) {

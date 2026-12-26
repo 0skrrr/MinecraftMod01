@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.shared.game.WholeNumbers;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -15,6 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -31,7 +34,7 @@ public final class RiftCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(Constants.MOD_ID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("rift")
                         .then(Commands.literal("place")
                                 .then(Commands.literal("floor").then(floorArguments()))
@@ -57,9 +60,9 @@ public final class RiftCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> lengthAndLayer(SeamFactory seams) {
-        return Commands.argument(LENGTH, IntegerArgumentType.integer(RiftSeam.MIN_LENGTH, RiftSeam.MAX_LENGTH))
+        return Commands.argument(LENGTH, WholeNumbers.between(RiftSeam.MIN_LENGTH, RiftSeam.MAX_LENGTH))
                 .executes(context -> place(context, seams, pickLayer(context.getSource().getLevel())))
-                .then(Commands.argument(LAYER, IntegerArgumentType.integer(Layers.FIRST_LAYER))
+                .then(Commands.argument(LAYER, WholeNumbers.from(Layers.FIRST_LAYER))
                         .executes(context -> place(context, seams, IntegerArgumentType.getInteger(context, LAYER))));
     }
 

@@ -2,6 +2,7 @@ package dev.oskrrr.backrooms.features.dna;
 
 import dev.oskrrr.backrooms.features.builds.PlacedBlocks;
 import dev.oskrrr.backrooms.features.builds.PlacementTracker;
+import dev.oskrrr.backrooms.shared.game.WorldFacts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -90,14 +91,14 @@ public final class NoteTracker {
             return newState.getBlock() instanceof BaseFireBlock;
         }
         Fluid oldFluid = fluidOf(oldState);
-        return !oldFluid.isSame(Fluids.EMPTY) && oldFluid.isSame(fluidOf(newState));
+        return oldFluid != Fluids.EMPTY && oldFluid == fluidOf(newState);
     }
 
     private static Fluid fluidOf(BlockState state) {
         if (state.getBlock() instanceof IceBlock) {
             return Fluids.WATER;
         }
-        return LayerElements.isElement(state.getBlock()) ? state.getFluidState().getType() : Fluids.EMPTY;
+        return LayerElements.isElement(state.getBlock()) ? WorldFacts.sourceOf(state.getFluidState().getType()) : Fluids.EMPTY;
     }
 
     private static void note(Level level, BlockPos pos, Version version) {

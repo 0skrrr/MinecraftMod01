@@ -22,8 +22,8 @@ record PlaceGenes(Species<Place> species, @Nullable Place layer, Gene<Place> amb
     static final Gene<Place> PITCH = Gene.<Place>decimal("world.pitch", -1.0, 1.0, _ -> 0.0).neverBorrowed();
     static final Gene<Place> EARSHOT = sameEverywhere("world.earshot", 0.25, 3.0);
     static final Gene<Place> TORCH_HUE = Gene.<Place>decimal("world.torch_hue", 0.0, 1.0, _ -> 0.0).neverBorrowed();
-    static final Gene<Place> GLOW = colour("world.glow", EnvironmentAttributes.AMBIENT_LIGHT_COLOR);
-    static final Gene<Place> FOG = colour("world.fog", EnvironmentAttributes.FOG_COLOR);
+    static final Gene<Place> GLOW = colour("world.glow", WorldColour.GLOW);
+    static final Gene<Place> FOG = colour("world.fog", WorldColour.FOG);
     static final Gene<Place> CLARITY = Gene.decimal("world.clarity", 5.0, 11.0, PlaceGenes::clarity);
     static final Gene<Place> DRIES_WATER = yesOrNo("world.dries_water", EnvironmentAttributes.WATER_EVAPORATES);
     static final Gene<Place> RUSHES_LAVA = yesOrNo("world.rushes_lava", EnvironmentAttributes.FAST_LAVA);
@@ -64,8 +64,8 @@ record PlaceGenes(Species<Place> species, @Nullable Place layer, Gene<Place> amb
         return Gene.<Place>decimal(name, min, max, _ -> UNCHANGED).neverBorrowed();
     }
 
-    private static Gene<Place> colour(String name, EnvironmentAttribute<Integer> attribute) {
-        return Gene.choice(name, COLOURS, place -> place.valueOf(attribute) & (COLOURS - 1));
+    private static Gene<Place> colour(String name, WorldColour colour) {
+        return Gene.choice(name, COLOURS, place -> colour.in(place) & (COLOURS - 1));
     }
 
     private static Gene<Place> yesOrNo(String name, EnvironmentAttribute<Boolean> attribute) {

@@ -9,7 +9,7 @@ public final class CopyRegion extends WorldGenRegion {
     private final Terrain terrain;
 
     private CopyRegion(WorldGenRegion region, WorldGenRegionAccessor internals, Terrain terrain) {
-        super(region.getLevel(), internals.backrooms$cache(), internals.backrooms$generatingStep(), internals.backrooms$center());
+        super(region.getLevel(), ((NeighbourChunks) region).backrooms$neighbours(), internals.backrooms$generatingStep(), internals.backrooms$center());
         this.terrain = terrain;
     }
 

@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.rifts;
 
+import dev.oskrrr.backrooms.features.layers.BackroomsWorldType;
 import dev.oskrrr.backrooms.features.layers.Layers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +48,11 @@ public final class RiftSpawner {
     }
 
     private static boolean canHostRifts(ServerLevel level) {
-        return level.dimension() == Level.OVERWORLD || Layers.isLayer(level.dimension());
+        return Layers.isLayer(level.dimension()) || level.dimension() == Level.OVERWORLD && hasBackrooms(level);
+    }
+
+    private static boolean hasBackrooms(ServerLevel overworld) {
+        return BackroomsWorldType.isChosenIn(overworld.getServer()) || RiftData.in(overworld).isPresent();
     }
 
     private static BlockPos randomPositionAround(ServerPlayer player, RandomSource random) {

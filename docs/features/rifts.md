@@ -18,6 +18,8 @@ A rift is a seam 2 pixels wide between two blocks, with no border, that you can 
 
 ## Natural spawning
 
+Rifts open on their own only in worlds that have the Backrooms, see [World type](world-type.md).
+
 The Overworld makes one attempt every 2.5 minutes, and a layer makes one every 10 minutes, as long as there are players in it: pick a random player, pick a random spot 24 to 96 blocks away and up to 32 blocks higher or lower, and place a rift only if all of this holds:
 
 1. The spot is air or water, and a rift fits near it in at least one direction. It can be anywhere: under the open sky, on a hillside, on the sea floor, in a cave or in a building.
@@ -27,7 +29,7 @@ The Overworld makes one attempt every 2.5 minutes, and a layer makes one every 1
 
 To find a rift that fits, the spot is first moved down to the floor, at most 10 blocks. From there the finder tries six rifts in random order: one in the floor along each axis, and one in the nearest wall in each of the four directions, at most 10 blocks away. The first that fits is made as long as there is room, up to a random length. A step in the terrain one block high counts as a wall. "Fits" means the same as for the command: air or water in front, and full block faces behind. Snow, grass and flowers in front of a surface therefore keep rifts out.
 
-Measured at 8 places in one Overworld, with 6000 attempts from the surface and 6000 from each of two caves below it, about 1 in 13 attempts succeeds, both on the surface and underground. That is roughly one new rift per 35 minutes. It varies with the land, from 1 in 7 to 1 in 37. Even for a player on the surface, about 3 in 4 rifts open somewhere without a view of the sky, because the search also reaches the caves below and rifts in the open are more often in sight. Most rifts are 1 to 4 blocks long, because natural ground is uneven. An attempt took 0.01 ms on average and 21 ms at worst.
+Measured at 11 places in one Overworld, with 6000 attempts from the surface and 6000 from each of two caves below it, about 1 in 13 attempts succeeds, both on the surface and underground. That is roughly one new rift per 35 minutes. It varies with the land, from 1 in 7 to 1 in 53. For a player standing in plains, a desert or a forest, about 5 in 6 rifts open under the sky. At sea most open under water or in the caves below. Most rifts are 1 to 4 blocks long, because natural ground is uneven. An attempt took 0.01 ms on average and 21 ms at worst.
 
 In a layer about 1 in 3.5 attempts succeeds, because hallways have walls and floors everywhere. That is why layers try less often. The result is about the same: one new rift per 35 minutes.
 
@@ -82,4 +84,4 @@ Minecraft shows a loading screen during every dimension change. When the new dim
 
 ### A trap in `handleMovePlayer`
 
-The method calls `doCheckFallDamage` twice, once for accepted moves and once for rejected ones. The order of the two calls in the compiled class **differs between Fabric and NeoForge**, because NeoForge recompiles the game. Selecting "the first call" therefore picks the wrong one on Fabric. `ServerGamePacketListenerImplMixin` selects the first call after `setOnGroundWithMovement`, which only accepted moves reach.
+The method calls `doCheckFallDamage` twice, once for accepted moves and once for rejected ones. The order of the two calls in the compiled class **differs between Fabric and NeoForge**, because NeoForge recompiles the game. Selecting "the first call" therefore picks the wrong one on Fabric. `ServerGamePacketListenerImplMixin` selects the first call after `setOnGroundWithMovement`, which only accepted moves reach. In 26.3 this code moved to `handlePlayerPositionChange`, so the mixin names both methods. 26.4 calls `updateFallDistanceAndCheckFallDamageForClientControlledEntity` instead, also twice, so it has a mixin of its own that is built the same way.

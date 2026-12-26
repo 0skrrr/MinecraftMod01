@@ -95,7 +95,7 @@ public final class RecipeVersions {
     private VersionedRecipes mutate(Version version) {
         Dna<RecipeFacts> dna = engine.dnaOf(version);
         List<RecipeHolder<?>> mutated = vanilla.stream().<RecipeHolder<?>>map(recipe -> mutate(recipe, dna)).toList();
-        return new VersionedRecipes(version, RecipeMap.create(mutated));
+        return new VersionedRecipes(version, RecipeData.mapOf(mutated));
     }
 
     private RecipeHolder<?> mutate(RecipeHolder<?> recipe, Dna<RecipeFacts> dna) {
@@ -104,7 +104,7 @@ public final class RecipeVersions {
     }
 
     private RecipeHolder<?> build(RecipeHolder<?> original, JsonObject data) {
-        return Recipe.CODEC.parse(ops, withPossibleCount(data))
+        return RecipeData.CODEC.parse(ops, withPossibleCount(data))
                 .resultOrPartial(problem -> Constants.LOG.warn("Keeping the recipe {} as it was: {}", original.id().identifier(), problem))
                 .<RecipeHolder<?>>map(recipe -> new RecipeHolder<>(original.id(), recipe))
                 .orElse(original);

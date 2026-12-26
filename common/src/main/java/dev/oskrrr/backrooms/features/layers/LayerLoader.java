@@ -4,6 +4,8 @@ import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.hallways.HallwayGenerator;
 import dev.oskrrr.backrooms.mixin.layers.MinecraftServerAccessor;
 import dev.oskrrr.backrooms.mixin.layers.ServerLevelAccessor;
+import dev.oskrrr.backrooms.shared.game.ServerGame;
+import dev.oskrrr.backrooms.shared.game.WorldFacts;
 import dev.oskrrr.backrooms.shared.services.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -12,13 +14,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
 final class LayerLoader {
@@ -63,28 +63,20 @@ final class LayerLoader {
 
     private static ServerLevel create(MinecraftServer server, int layer) {
         MinecraftServerAccessor internals = (MinecraftServerAccessor) server;
-        long seed = server.getWorldGenSettings().options().seed();
-        boolean isDebugWorld = false;
-        boolean advancesWorldTime = false;
         HallwayGenerator generator = hallwayGenerator(server, layer);
-        ServerLevel level = new ServerLevel(
+        ServerLevel level = WorldFacts.createLevel(
                 server,
                 internals.backrooms$executor(),
                 internals.backrooms$storageSource(),
                 new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
                 LayerKeys.of(layer),
-                new LevelStem(server.registryAccess().getOrThrow(LAYER_TYPE), generator),
-                isDebugWorld,
-                BiomeManager.obfuscateSeed(seed),
-                List.of(),
-                advancesWorldTime
-        );
+                new LevelStem(server.registryAccess().getOrThrow(LAYER_TYPE), generator));
         generator.startGeneratingFor(level);
         return level;
     }
 
     private static HallwayGenerator hallwayGenerator(MinecraftServer server, int layer) {
         Holder<Biome> biome = server.registryAccess().getOrThrow(LAYER_BIOME);
-        return new HallwayGenerator(biome, server.getStructureManager(), server.overworld(), layer);
+        return new HallwayGenerator(biome, ServerGame.templatesOf(server), server.overworld(), layer);
     }
 }

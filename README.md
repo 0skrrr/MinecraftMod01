@@ -1,32 +1,79 @@
-# MultiLoader Template
+# Backrooms
 
-This project provides a Gradle project template that can compile Minecraft mods for multiple modloaders using a common project for the sources. This project does not require any third party libraries or dependencies. If you have any questions or want to discuss the project, please join our [Discord](https://discord.myceliummod.network).
+An endlessly recursive Backrooms mod for Minecraft 26.1, 26.3 and 26.4, on Fabric, Quilt and NeoForge.
 
-## Getting Started
+Under your world there is another world, and under that one another, without end. Every layer has its own hallways, and it copies villages, monuments and the things players built from the layer above. Every copy is damaged, and something that never saw the original fills in the gaps. One layer down, a door is slightly wrong. Three hundred layers down, nothing works the way you know it.
 
-### IntelliJ IDEA
-This guide will show how to import the MultiLoader Template into IntelliJ IDEA. The setup process is roughly equivalent to setting up the modloaders independently and should be very familiar to anyone who has worked with their MDKs.
+The mood is inspired by Kane Pixels' Backrooms, but the hallways are not yellow offices. They are made of Minecraft's own architecture, starting with the corridors of the woodland mansion.
 
-1. Clone or download this repository to your computer.
-2. Configure the project by setting the properties in the `gradle.properties` file. You will also need to change the `rootProject.name`  property in `settings.gradle`, this should match the folder name of your project, or else IDEA may complain.
-3. Open the template's root folder as a new project in IDEA. This is the folder that contains this README.md file and the gradlew executable.
-4. If your default JVM/JDK is not Java 25 you will encounter an error when opening the project. This error is fixed by going to `File > Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JVM` and changing the value to a valid Java 25 JVM. You will also need to set the Project SDK to Java 25. This can be done by going to `File > Project Structure > Project SDK`. Once both have been set open the Gradle tab in IDEA and click the refresh button to reload the project.
-5. Open your Run/Debug Configurations. Under the `Application` category there should now be options to run Fabric and NeoForge projects. Select one of the client options and try to run it.
-6. Assuming you were able to run the game in step 5 your workspace should now be set up.
+> **This is an early test version.** Back up your world before you add it.
 
-### Eclipse
-While it is possible to use this template in Eclipse it is not recommended. During the development of this template multiple critical bugs and quirks related to Eclipse were found at nearly every level of the required build tools. While we continue to work with these tools to report and resolve issues support for projects like these are not there yet. For now Eclipse is considered unsupported by this project. The development cycle for build tools is notoriously slow so there are no ETAs available.
+## What is in it
 
-## Development Guide
-When using this template the majority of your mod should be developed in the `common` project. The `common` project is compiled against the vanilla game and is used to hold code that is shared between the different loader-specific versions of your mod. The `common` project has no knowledge or access to ModLoader specific code, apis, or concepts. Code that requires something from a specific loader must be done through the project that is specific to that loader, such as the `fabric` or `neoforge` projects.
+- **Rifts.** Thin seams between two blocks, in caves and other enclosed places, also under water. Touch one in a wall or fall into one in a floor, and you are in the Backrooms at the same coordinates. Most lead to layers 1 to 10, a few to layer 300 or deeper, and you can't tell which. They only work one way.
+- **Endless layers.** Every layer is a dimension of its own, made when someone first enters it. Some staircases lead one layer up or down, and some shafts drop you several layers at once. Going up from layer 1 brings you home.
+- **Copies.** A layer copies structures, player builds and the mobs that live in them from the layer above. Even a single torch you placed counts. It takes its copy when someone first visits the place and never updates it.
+- **Mutations.** Each layer forgets about 1% of everything and guesses what was there. That changes textures, recipes, sounds and lamps, how blocks, fire and water behave, how mobs look and act, what villagers trade, and even gravity and hunger.
+- **Things keep their layer's rules.** A block from layer 31 still works like a layer 31 block when you carry it home.
+- **Hybrids.** Craft with items from different layers and you get a mix of both. The same ingredients always give the same hybrid.
+- **Inventions.** Layers make up blocks, items and creatures that never existed. The deeper you go, the more there are.
 
-Loader specific projects such as the `fabric` and `neoforge` project are used to load the `common` project into the game. These projects also define code that is specific to that loader. Loader specific projects can access all the code in the `common` project. It is important to remember that the `common` project can not access code from loader specific projects.
+[The mod description](docs/mod-description.md) has the whole idea, including parts that aren't built yet. [The feature docs](docs/features) explain how each part works.
 
-## Removing Platforms and Loaders
-While this template has support for many modloaders, new loaders may appear in the future, and existing loaders may become less relevant.
+## Install
 
-Removing loader specific projects is as easy as deleting the folder, and removing the `include("projectname")` line from the `settings.gradle` file.
-For example if you wanted to remove support for `forge` you would follow the following steps:
+1. Download the file for your loader and your Minecraft version from the [releases page](https://github.com/0skrrr/backrooms-releases/releases).
+2. Put it in the `mods` folder of your Minecraft installation.
+3. On Fabric and Quilt, also add the [Fabric API](https://modrinth.com/mod/fabric-api).
 
-1. Delete the subproject folder. For example, delete `MultiLoader-Template/forge`.
-2. Remove the project from `settings.gradle`. For example, remove `include("forge")`. 
+The Minecraft version is in the file name, for example `backrooms-fabric-26.3-….jar`. The Fabric file is also the one for Quilt, but nobody has tested it there yet.
+
+| Minecraft | Fabric Loader | NeoForge |
+|---|---|---|
+| 26.1 | 0.18.4 or newer | 26.1.0.1-beta or newer |
+| 26.3 | 0.20.1 or newer | 26.3.0.119 or newer |
+| 26.4 | 0.20.1 or newer | 26.4.0.34-beta or newer |
+
+The mod needs Java 25. To play on a server, install the same version of the mod on the server and on every player's game.
+
+**Flickering lights:** some lamps flicker. Turn on **Steady Lamps** in Minecraft's accessibility settings to stop that.
+
+**Shader packs:** changed blocks also show with Sodium. With Iris, the lamp colours show in shader packs too, but packs with strongly coloured torches mix in their own colour.
+
+## Start a world
+
+The Backrooms are only in worlds you choose them for. When you create a world, set **World Type** to **Backrooms** on the World tab. The land is the same as in a Default world.
+
+On a server, put this in `server.properties` before the world is created:
+
+```
+level-type=backrooms\:backrooms
+```
+
+A world from an older version of the mod keeps its Backrooms if it already has a rift in the Overworld. In any other world, an operator can turn them on by placing a rift with the command below. [The world type docs](docs/features/world-type.md) have the details.
+
+## Try it quickly
+
+Rifts are rare, so with cheats on you can open one yourself. This one goes into the floor where you stand, is 5 blocks long and leads to layer 1:
+
+```
+/backrooms rift place floor ~ ~ ~ x 5 1
+```
+
+Change the last number to go deeper, or leave it out to be surprised. `/backrooms inventions 300` lists what layer 300 has invented.
+
+## Build it yourself
+
+You need JDK 25. If it is missing, Gradle tries to download it.
+
+```bash
+./gradlew build
+```
+
+This builds for Minecraft 26.3. For another version, add it to the command, for example `./gradlew build -Pminecraft=26.4`. The files end up in `fabric/build/libs` and `neoforge/build/libs`. To start the game with the mod, run `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient`. The [development guide](docs/development.md) covers the project layout, the Minecraft versions and tests, and [AGENTS.md](AGENTS.md) has the rules for contributing.
+
+## Licence
+
+[CC0 1.0](LICENSE). The mod contains no Minecraft textures or code. It makes its mutations while you play, from your own copy of the game.
+
+Backrooms is not made by, or connected to, Mojang, Microsoft or Kane Pixels.

@@ -27,6 +27,7 @@ Under your world there is another world, and under that one another, without end
 
 **Decided**
 
+- **The Backrooms are a world type.** A player picks them when creating a world. Other worlds have no Backrooms. See [World type](features/world-type.md).
 - There is one world of layers, and every layer follows the same rules.
 - Coordinates are 1:1 with the Overworld on every layer.
 - Each layer has its own **core structure** of hallways and rooms. See [Hallways](#hallways).
@@ -274,7 +275,7 @@ An AI could be used as an offline tool that suggests **new building blocks or co
 
 ## Platforms
 
-**Decided:** Minecraft 26.1 on Fabric, Quilt (through the Fabric jar) and NeoForge. See [decision 0001](decisions/0001-supported-loaders.md).
+**Decided:** Minecraft 26.1, 26.3 and 26.4 on Fabric, Quilt (through the Fabric jar) and NeoForge, with 26.3 as the most important one. See [decision 0001](decisions/0001-supported-loaders.md) and [decision 0026](decisions/0026-one-source-tree-for-several-minecraft-versions.md).
 
 ## Not in this mod
 

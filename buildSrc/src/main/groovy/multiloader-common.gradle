@@ -13,6 +13,12 @@ java {
     withJavadocJar()
 }
 
+minecraft_folders.split(',').each {
+    sourceSets.main.java.srcDir "src/minecraft-${it}/java"
+    sourceSets.main.resources.srcDir "src/minecraft-${it}/resources"
+    sourceSets.test.java.srcDir "src/minecraft-${it}/test"
+}
+
 repositories {
     mavenCentral()
     exclusiveContent {

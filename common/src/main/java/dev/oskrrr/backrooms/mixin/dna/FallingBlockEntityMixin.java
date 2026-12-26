@@ -3,6 +3,8 @@ package dev.oskrrr.backrooms.mixin.dna;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import dev.oskrrr.backrooms.features.dna.LevelDna;
 import dev.oskrrr.backrooms.features.dna.NoteTracker;
 import dev.oskrrr.backrooms.features.dna.Version;
@@ -23,6 +25,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FallingBlockEntity.class)
 public class FallingBlockEntityMixin implements VersionCarrier {
@@ -37,26 +40,23 @@ public class FallingBlockEntityMixin implements VersionCarrier {
         backrooms$version = version;
     }
 
-    @WrapOperation(
-            method = "fall",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z")
-    )
-    private static boolean backrooms$pickUpVersion(
-            Level level, BlockPos pos, BlockState state, int flags, Operation<Boolean> original, @Local FallingBlockEntity entity) {
-        ((VersionCarrier) entity).backrooms$carryVersion(LevelDna.of(level).versionAt(pos));
-        return original.call(level, pos, state, flags);
+    @Inject(method = "fall", at = @At("HEAD"))
+    private static void backrooms$readVersion(
+            Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<FallingBlockEntity> callback, @Share("version") LocalRef<Version> version) {
+        version.set(LevelDna.of(level).versionAt(pos));
     }
 
-    @WrapOperation(
-            method = "tick",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z")
-    )
-    private boolean backrooms$putDownVersion(Level level, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
-        boolean hasLanded = original.call(level, pos, state, flags);
-        if (hasLanded && backrooms$version != null) {
+    @Inject(method = "fall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+    private static void backrooms$pickUpVersion(
+            CallbackInfoReturnable<FallingBlockEntity> callback, @Local FallingBlockEntity entity, @Share("version") LocalRef<Version> version) {
+        ((VersionCarrier) entity).backrooms$carryVersion(version.get());
+    }
+
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getChunkSource()Lnet/minecraft/server/level/ServerChunkCache;", ordinal = 0))
+    private void backrooms$putDownVersion(CallbackInfo callback, @Local BlockPos pos, @Local ServerLevel level) {
+        if (backrooms$version != null) {
             NoteTracker.onPlaced(level, pos, backrooms$version);
         }
-        return hasLanded;
     }
 
     @WrapOperation(

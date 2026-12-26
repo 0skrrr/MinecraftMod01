@@ -1,5 +1,6 @@
 package dev.oskrrr.backrooms.features.hallways;
 
+import dev.oskrrr.backrooms.shared.game.VanillaThings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -28,20 +29,20 @@ final class DropShaft {
     }
 
     static List<StructureBlockInfo> entrance() {
-        return BlockPos.betweenClosedStream(BlockPos.ZERO, new BlockPos(SIZE).offset(-1, -1, -1))
+        return BlockPos.betweenClosedStream(BlockPos.ZERO, BlockPos.ZERO.offset(SIZE).offset(-1, -1, -1))
                 .map(pos -> new StructureBlockInfo(pos.immutable(), entranceBlock(pos), null))
                 .toList();
     }
 
     static List<StructureBlockInfo> landing() {
-        return BlockPos.betweenClosedStream(BlockPos.ZERO, new BlockPos(SIZE).offset(-1, -1, -1))
+        return BlockPos.betweenClosedStream(BlockPos.ZERO, BlockPos.ZERO.offset(SIZE).offset(-1, -1, -1))
                 .map(pos -> new StructureBlockInfo(pos.immutable(), landingBlock(pos), null))
                 .toList();
     }
 
     private static BlockState entranceBlock(BlockPos pos) {
         if (isInShaft(pos)) {
-            return pos.getY() == 0 ? Blocks.BLACK_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return pos.getY() == 0 ? VanillaThings.BLACK_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState();
         }
         if (pos.getY() < UPPER_FLOOR) {
             return Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -57,10 +58,10 @@ final class DropShaft {
             return Blocks.BIRCH_PLANKS.defaultBlockState();
         }
         if (pos.getY() < HallwayGrid.ROOM_HEIGHT) {
-            return pos.getY() == 1 && isInShaft(pos) ? Blocks.RED_CARPET.defaultBlockState() : torchOrAir(pos, 0);
+            return pos.getY() == 1 && isInShaft(pos) ? VanillaThings.RED_CARPET.defaultBlockState() : torchOrAir(pos, 0);
         }
         if (isInShaft(pos)) {
-            return pos.getY() == SIZE.getY() - 1 ? Blocks.BLACK_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return pos.getY() == SIZE.getY() - 1 ? VanillaThings.BLACK_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState();
         }
         return pos.getY() == UPPER_FLOOR ? Blocks.BIRCH_PLANKS.defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState();
     }

@@ -47,7 +47,7 @@ final class Staircase {
     }
 
     private List<StructureBlockInfo> blocks() {
-        return BlockPos.betweenClosedStream(BlockPos.ZERO, new BlockPos(SIZE).offset(-1, -1, -1))
+        return BlockPos.betweenClosedStream(BlockPos.ZERO, BlockPos.ZERO.offset(SIZE).offset(-1, -1, -1))
                 .map(pos -> new StructureBlockInfo(pos.immutable(), blockAt(pos.getX(), pos.getY(), distanceFromStart(pos)), null))
                 .toList();
     }

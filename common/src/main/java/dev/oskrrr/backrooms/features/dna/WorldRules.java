@@ -1,6 +1,5 @@
 package dev.oskrrr.backrooms.features.dna;
 
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.AmbientSounds;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
@@ -42,9 +41,9 @@ record WorldRules(
     private static EnvironmentAttributeMap surroundingsOf(PlaceGenes genes, Dna<Place> dna) {
         Dna<Place> vanilla = new Dna<>(genes.species(), genes.species().vanilla());
         EnvironmentAttributeMap.Builder changed = EnvironmentAttributeMap.builder();
-        ifChanged(genes, vanilla, dna, PlaceGenes.GLOW, colour -> changed.set(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, opaque(colour)));
-        ifChanged(genes, vanilla, dna, PlaceGenes.TORCH_HUE, shift -> changed.set(EnvironmentAttributes.BLOCK_LIGHT_TINT, torchlight(shift)));
-        ifChanged(genes, vanilla, dna, PlaceGenes.FOG, colour -> changed.set(EnvironmentAttributes.FOG_COLOR, opaque(colour)));
+        ifChanged(genes, vanilla, dna, PlaceGenes.GLOW, colour -> WorldColour.GLOW.change(changed, (int) colour));
+        ifChanged(genes, vanilla, dna, PlaceGenes.TORCH_HUE, shift -> WorldColour.TORCHES.change(changed, torchlight(shift)));
+        ifChanged(genes, vanilla, dna, PlaceGenes.FOG, colour -> WorldColour.FOG.change(changed, (int) colour));
         ifChanged(genes, vanilla, dna, PlaceGenes.CLARITY, clarity -> changed.set(EnvironmentAttributes.FOG_END_DISTANCE, (float) Math.pow(2.0, clarity)));
         ifChanged(genes, vanilla, dna, PlaceGenes.DRIES_WATER, value -> changed.set(EnvironmentAttributes.WATER_EVAPORATES, value == YES));
         ifChanged(genes, vanilla, dna, PlaceGenes.RUSHES_LAVA, value -> changed.set(EnvironmentAttributes.FAST_LAVA, value == YES));
@@ -58,11 +57,7 @@ record WorldRules(
         dna.changedFrom(vanilla, genes.layer(), gene).ifPresent(change);
     }
 
-    private static int opaque(double colour) {
-        return ARGB.opaque((int) colour);
-    }
-
     private static int torchlight(double shift) {
-        return ARGB.opaque(Mth.hsvToRgb(Mth.frac(TORCH_HUE + (float) shift), TORCH_SATURATION, 1.0F));
+        return Mth.hsvToRgb(Mth.frac(TORCH_HUE + (float) shift), TORCH_SATURATION, 1.0F);
     }
 }
