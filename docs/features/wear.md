@@ -31,7 +31,7 @@ Buildings keep their height for longer. Their rows of blocks move down towards t
 
 - **Whole houses slide.** Pieces of villages and outposts move up to 8 blocks to the side, and stand on the ground they find there.
 - **Single blocks drift.** They swap places with whatever is there, or move into free space. Doors, beds, double chests, fluids and fire stay. So does everything that would fall off, such as plants, torches and carpets, and the block that holds it.
-- **Blocks turn.** A log lies down, or a chest faces the wall. Doors turn as one. Beds, double chests and whatever hangs on a wall don't.
+- **Blocks turn.** A log lies down, or a chest faces the wall. Doors turn as one. Beds, double chests, stems with a melon or pumpkin and whatever hangs on a wall don't.
 - **Blocks spread.** A full block without contents becomes a copy of one next to it, so materials run into each other.
 
 The [staircases and drops](hallways.md#passages) of the hallways never change, because players need them to travel.

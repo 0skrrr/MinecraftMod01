@@ -17,6 +17,7 @@ import java.util.List;
 final class Support {
     private static final List<Class<?>> FIRM_BUT_ATTACHED = List.of(
             CarpetBlock.class, DiodeBlock.class, DoorBlock.class, LadderBlock.class, LanternBlock.class, VegetationBlock.class);
+    private static final List<Class<?>> STANDING = List.of(DiodeBlock.class, DoorBlock.class, VegetationBlock.class);
 
     private Support() {
     }
@@ -30,12 +31,15 @@ final class Support {
     }
 
     static boolean isOnAWall(BlockState state) {
-        boolean isStanding = state.getBlock() instanceof DoorBlock || state.getBlock() instanceof DiodeBlock;
-        return !isStanding && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && isNeededBy(state);
+        return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && isNeededBy(state) && !isStanding(state);
     }
 
     static boolean isGivenFrom(Direction side, BlockState state) {
         return isNeededBy(state) && side == sideOf(state);
+    }
+
+    private static boolean isStanding(BlockState state) {
+        return STANDING.stream().anyMatch(type -> type.isInstance(state.getBlock()));
     }
 
     private static Direction sideOf(BlockState state) {
