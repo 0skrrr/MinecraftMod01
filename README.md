@@ -13,6 +13,8 @@ The mood is inspired by Kane Pixels' Backrooms, but the hallways are not yellow 
 - **Rifts.** Seams between two blocks, one pixel wide. They open anywhere one fits: under the open sky, in caves, in buildings and under water. Touch one from any side and you are in the Backrooms at the same coordinates. Most lead to layers 1 to 10, a few to layer 300 or deeper, and you can't tell which. They work both ways, so the other end takes you back.
 - **Endless layers.** Every layer is a dimension of its own, made when someone first enters it. Some staircases lead one layer up or down, and some shafts drop you several layers at once. Going up from layer 1 brings you home.
 - **Copies.** A layer copies structures, player builds and the mobs that live in both from the layer above. Even a single torch you placed counts. It takes its copy when someone first visits the place and never updates it.
+- **Wear.** The deeper you go, the flatter the land and buildings get, and the more blocks have moved, turned or look crooked. By layer 300 the land under a village is nearly flat.
+- **Giant and tiny mobs.** Mobs grow as often as they shrink. In layer 1 they are half to double their usual size, in layer 300 they can be 16 times smaller or larger.
 - **Mutations.** Each layer forgets about 1% of everything and guesses what was there. That changes textures, recipes, sounds and lamps, how blocks, fire and water behave, how mobs look and act, what villagers trade, and even gravity and hunger.
 - **Things keep their layer's rules.** A block from layer 31 still works like a layer 31 block when you carry it home.
 - **Hybrids.** Craft with items from different layers and you get a mix of both. The same ingredients always give the same hybrid.
