@@ -25,6 +25,7 @@
     "dna.ChunkAccessMixin",
     "dna.ConsumableMixin",
     "dna.CreatureSoundMixin",
+    "dna.CropBlockMixin",
     "dna.DispenserBlockMixin",
     "dna.EntityBehaviourMixin",
     "dna.EntityBounceMixin",

@@ -47,6 +47,16 @@ This is how many lamps are not like in vanilla:
 | 100 | 42% | 28% | 18% | 63% |
 | 300 | 91% | 63% | 44% | 18% |
 
+## Crops in the dark
+
+In vanilla, a crop in the dark stays until something changes next to it. Then it breaks, and that breaks its neighbours too. Lamps that stopped giving light would clear whole fields this way: the wheat rooms of the hallways, village farms and copied farms of players. In layer 300, about 250 wheat seeds lay around after 50 seconds.
+
+So crops in layers survive without light. `CropBlockMixin` changes the one check that all crops share, and `CropLight` decides. Everything else is like in vanilla:
+
+- Crops still need light to grow.
+- Crops still break without farmland, and when somebody breaks them.
+- In the Overworld, crops still need light to survive, even if they came from a layer.
+
 ## Flickering and photosensitive players
 
 - **No flicker flashes more than twice in a second.** Three is the limit that accessibility guidelines give. A test checks every kind.
