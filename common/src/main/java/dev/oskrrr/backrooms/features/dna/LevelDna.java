@@ -244,7 +244,7 @@ public final class LevelDna {
     private LayerCreatures mutatedCreatures(Version version) {
         return version.equals(Version.VANILLA)
                 ? LayerCreatures.VANILLA
-                : LayerCreatures.of(CreatureGenes.vanilla(), creatureEngine.get().dnaOf(version), inventionsOf(version).creatures());
+                : LayerCreatures.of(CreatureGenes.vanilla(), version.layers(), creatureEngine.get().dnaOf(version), inventionsOf(version).creatures());
     }
 
     private WorldRules worldRulesOf(PlaceGenes places) {

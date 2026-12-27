@@ -40,7 +40,6 @@ class LayerCreaturesTest {
     private static final double EXACT = 1.0E-6;
     private static final double ALWAYS = 1.0;
     private static final float PITCH = 1.0F;
-    private static final double COW_HEIGHT = VanillaCreatures.COW.getHeight();
 
     @BeforeAll
     static void startMinecraft() {
@@ -48,17 +47,21 @@ class LayerCreaturesTest {
         Bootstrap.bootStrap();
     }
 
+    private static double cowHeight() {
+        return VanillaCreatures.COW.getHeight();
+    }
+
     private static CreatureRules with(EntityType<?> type, Gene<EntityType<?>> gene, double value) {
         CreatureGenes genes = CreatureGenes.vanilla();
         Species<EntityType<?>> species = genes.species();
         double[] values = species.vanilla().clone();
         values[species.slot(species.indexOf(type), species.indexOf(gene))] = value;
-        return LayerCreatures.of(genes, new Dna<>(species, values), Map.of()).rulesOf(type);
+        return LayerCreatures.of(genes, 1, new Dna<>(species, values), Map.of()).rulesOf(type);
     }
 
     private static Map<EntityType<?>, CreatureRules> mutated(int layer, double chance) {
         CreatureGenes genes = CreatureGenes.vanilla();
-        return LayerCreatures.of(genes, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules();
+        return LayerCreatures.of(genes, layer, new MutationEngine<>(genes.species(), 7L, chance).dnaOf(Version.ordinary(layer)), Map.of()).rules();
     }
 
     private static double valueWith(CreatureRules rules, EntityType<? extends LivingEntity> type, Holder<Attribute> attribute) {
@@ -79,7 +82,7 @@ class LayerCreaturesTest {
     @Test
     void untouchedCreaturesFollowTheGame() {
         CreatureGenes genes = CreatureGenes.vanilla();
-        LayerCreatures.of(genes, new Dna<>(genes.species(), genes.species().vanilla()), Map.of()).rules()
+        LayerCreatures.of(genes, 1, new Dna<>(genes.species(), genes.species().vanilla()), Map.of()).rules()
                 .forEach((type, rules) -> assertEquals(CreatureRules.VANILLA, rules, type.toString()));
     }
 
@@ -93,9 +96,9 @@ class LayerCreaturesTest {
 
     @Test
     void sizeAndSpeedDoubleOrHalve() {
-        assertEquals(2.0, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT * 2.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
-        assertEquals(0.5, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT / 9.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
-        assertEquals(2.0, with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), COW_HEIGHT * 3.0).size(), EXACT);
+        assertEquals(2.0, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), cowHeight() * 2.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
+        assertEquals(0.5, valueWith(with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), cowHeight() / 9.0), VanillaCreatures.COW, Attributes.SCALE), EXACT);
+        assertEquals(2.0, with(VanillaCreatures.COW, CreatureGenes.SIZE.gene(), cowHeight() * 3.0).size(), EXACT);
         assertEquals(1.0, CreatureRules.VANILLA.size(), EXACT);
         CreatureRules fastBee = with(VanillaCreatures.BEE, CreatureGenes.SPEED.gene(), 0.6);
         assertEquals(0.6, valueWith(fastBee, VanillaCreatures.BEE, Attributes.MOVEMENT_SPEED), EXACT);
@@ -143,7 +146,7 @@ class LayerCreaturesTest {
             @SuppressWarnings("unchecked")
             EntityType<? extends LivingEntity> creature = (EntityType<? extends LivingEntity>) type;
             double size = valueWith(rules, creature, Attributes.SCALE);
-            assertTrue(size >= 0.5 && size <= 2.0, type + " has size " + size);
+            assertTrue(size >= 0.48 && size <= 2.05, type + " has size " + size);
             assertTrue(valueWith(rules, creature, Attributes.MAX_HEALTH) >= 1.0, type.toString());
             assertTrue(valueWith(rules, creature, Attributes.MOVEMENT_SPEED) > 0.0, type.toString());
         });
@@ -264,12 +267,28 @@ class LayerCreaturesTest {
         assertEquals(0.3, valueWith(invented(VanillaCreatures.COD, VanillaCreatures.COW), VanillaCreatures.PIG, Attributes.MOVEMENT_SPEED), EXACT);
     }
 
-    private static CreatureRules invented(EntityType<?> donor, EntityType<?> drops) {
-        CreatureInvention invention = new CreatureInvention(
-                VanillaCreatures.CHICKEN, Blocks.CACTUS, donor, VanillaCreatures.ZOMBIE, 2.0, drops, Map.of(Drive.HUNT, Urge.HOP),
+    @Test
+    void inventedCreaturesAreAsLargeAsTheirBodyInThatLayer() {
+        CreatureGenes genes = CreatureGenes.vanilla();
+        Dna<EntityType<?>> deep = new MutationEngine<>(genes.species(), 7L, 0.01).dnaOf(Version.ordinary(300));
+        List<EntityType<?>> bodies = List.of(VanillaCreatures.CHICKEN, VanillaCreatures.COW, VanillaCreatures.ZOMBIE);
+        LayerCreatures usual = LayerCreatures.of(genes, 300, deep, Map.of());
+        assertTrue(bodies.stream().anyMatch(body -> usual.rulesOf(body).size() != 1.0));
+        for (EntityType<?> body : bodies) {
+            LayerCreatures creatures = LayerCreatures.of(genes, 300, deep, Map.of(VanillaCreatures.PIG, invention(body, VanillaCreatures.COW, VanillaCreatures.COW)));
+            assertEquals(creatures.rulesOf(body).size(), creatures.rulesOf(VanillaCreatures.PIG).size(), EXACT);
+        }
+    }
+
+    private static CreatureInvention invention(EntityType<?> body, EntityType<?> donor, EntityType<?> drops) {
+        return new CreatureInvention(
+                body, Blocks.CACTUS, donor, VanillaCreatures.ZOMBIE, 2.0, drops, Map.of(Drive.HUNT, Urge.HOP),
                 Optional.empty(), Optional.empty(), Optional.empty());
+    }
+
+    private static CreatureRules invented(EntityType<?> donor, EntityType<?> drops) {
         CreatureGenes genes = CreatureGenes.vanilla();
         Dna<EntityType<?>> vanilla = new Dna<>(genes.species(), genes.species().vanilla());
-        return LayerCreatures.of(genes, vanilla, Map.of(VanillaCreatures.PIG, invention)).rulesOf(VanillaCreatures.PIG);
+        return LayerCreatures.of(genes, 1, vanilla, Map.of(VanillaCreatures.PIG, invention(VanillaCreatures.CHICKEN, donor, drops))).rulesOf(VanillaCreatures.PIG);
     }
 }

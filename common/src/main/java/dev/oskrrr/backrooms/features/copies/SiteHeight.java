@@ -7,13 +7,11 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 record SiteHeight(int lowestStorey, int entranceStorey, int highestStorey, boolean isUnderground, int centreGroundY) {
-    private static final Set<StructureType<?>> FIND_THEIR_HEIGHT_WHILE_PLACED = Set.of(
+    static final Set<StructureType<?>> FIND_THEIR_HEIGHT_WHILE_PLACED = Set.of(
             StructureType.SHIPWRECK, StructureType.OCEAN_RUIN, StructureType.IGLOO,
             StructureType.SWAMP_HUT, StructureType.JUNGLE_TEMPLE, StructureType.DESERT_PYRAMID);
     private static final int SPACE_ABOVE = 3;
@@ -67,9 +65,7 @@ record SiteHeight(int lowestStorey, int entranceStorey, int highestStorey, boole
 
     private static SiteHeight between(int bottomY, int centreGroundY, int topY, boolean isUnderground) {
         int last = HallwayGrid.STOREYS - 1;
-        int entrance = IntStream.rangeClosed(0, last).boxed()
-                .min(Comparator.comparingInt(storey -> Math.abs(HallwayGrid.floorY(storey) - centreGroundY)))
-                .orElseThrow();
+        int entrance = HallwayGrid.nearestStorey(centreGroundY);
         int lowest = entrance;
         while (lowest > 0 && HallwayGrid.floorY(lowest) - DEEPEST_GROUND_IN_GAP > bottomY) {
             lowest--;

@@ -29,9 +29,9 @@ record CreatureRules(
     static final CreatureRules VANILLA = new CreatureRules(
             ImmutableMultimap.of(), Replacement.asUsual(), 1.0, Replacement.asUsual(), 1.0, Replacement.asUsual(), Mind.VANILLA, Contact.VANILLA);
 
-    static CreatureRules of(EntityType<?> type, CreatureGenes genes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
+    static CreatureRules of(EntityType<?> type, CreatureGenes genes, SizeRange sizes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
         return new CreatureRules(
-                bodyOf(type, vanilla, dna),
+                bodyOf(type, sizes, vanilla, dna),
                 Replacement.of(type, genes.voice(), genes.voices(), dna),
                 Math.pow(2.0, dna.valueOf(type, CreatureGenes.PITCH)),
                 Replacement.of(type, genes.steps(), genes.footsteps().sounds(), dna),
@@ -41,10 +41,10 @@ record CreatureRules(
                 Contact.of(type, vanilla, dna));
     }
 
-    private static Multimap<Holder<Attribute>, AttributeModifier> bodyOf(EntityType<?> type, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
+    private static Multimap<Holder<Attribute>, AttributeModifier> bodyOf(EntityType<?> type, SizeRange sizes, Dna<EntityType<?>> vanilla, Dna<EntityType<?>> dna) {
         ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> body = ImmutableMultimap.builder();
         for (BodyGene gene : CreatureGenes.BODY) {
-            gene.modifier(type, vanilla, dna).ifPresent(modifier -> gene.attributes().forEach(attribute -> body.put(attribute, modifier)));
+            gene.modifier(type, vanilla, dna).map(modifier -> gene == CreatureGenes.SIZE ? sizes.limited(modifier) : modifier).ifPresent(modifier -> gene.attributes().forEach(attribute -> body.put(attribute, modifier)));
         }
         return body.build();
     }
@@ -55,11 +55,13 @@ record CreatureRules(
 
     void shapeBody(LivingEntity creature) {
         creature.getAttributes().addTransientAttributeModifiers(body);
+        CreatureGrowth.start(creature, size());
         creature.setHealth(creature.getMaxHealth());
     }
 
     void releaseBody(LivingEntity creature) {
         creature.getAttributes().removeAttributeModifiers(body);
+        CreatureGrowth.forget(creature);
     }
 
     Optional<Utterance> say(Utterance vanilla) {

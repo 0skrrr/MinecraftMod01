@@ -28,23 +28,25 @@ public final class StructureCopier {
     private final RegistryAccess registries;
     private final ChunkGenerator overworldGenerator;
     private final ChunkGeneratorStructureState overworldStructures;
+    private final LandWear land;
 
-    public StructureCopier(ServerLevel overworld) {
+    public StructureCopier(ServerLevel overworld, LandWear land) {
         this.registries = overworld.registryAccess();
         this.overworldGenerator = overworld.getChunkSource().getGenerator();
         this.overworldStructures = overworld.getChunkSource().getGeneratorState();
+        this.land = land;
     }
 
     public CompletableFuture<ChunkAccess> createStarts(StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates) {
-        return OverworldStructures.create(overworldGenerator, overworldStructures, registries, structures, chunk, templates).thenApply(this::withoutUnwanted);
+        return OverworldStructures.create(overworldGenerator, overworldStructures, registries, structures, chunk, templates).thenApply(this::changed);
     }
 
-    private ChunkAccess withoutUnwanted(ChunkAccess chunk) {
+    private ChunkAccess changed(ChunkAccess chunk) {
         Registry<Structure> registry = registries.lookupOrThrow(Registries.STRUCTURE);
         Map<Structure, StructureStart> copied = new HashMap<>(chunk.getAllStarts());
-        if (copied.keySet().removeIf(structure -> registry.wrapAsHolder(structure).is(NOT_COPIED))) {
-            chunk.setAllStarts(copied);
-        }
+        copied.keySet().removeIf(structure -> registry.wrapAsHolder(structure).is(NOT_COPIED));
+        copied.replaceAll((_, start) -> land.moved(start));
+        chunk.setAllStarts(copied);
         return chunk;
     }
 

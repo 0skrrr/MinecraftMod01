@@ -8,7 +8,7 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 
 | Gene | Changes | Limits |
 |---|---|---|
-| Size | Model and hitbox | Half to double |
+| Size | Model and hitbox | Half to double in layer 1, 1/16 to 16 times in layer 300, see [Giants and dwarfs](#giants-and-dwarfs) |
 | Speed | Walking and flying speed | Half to double |
 | Health | Maximum health | 1 to 100 |
 | Strength | Damage of its attack | 1 to 20 |
@@ -22,7 +22,7 @@ A "creature" is anything alive except players and the ender dragon, so armor sta
 
 Each gene is removed with a 1% chance per layer and then [guessed](dna.md#guessing) from the most similar creatures. A donkey that lost its size is measured by a horse or a mule.
 
-- **Real sizes and speeds are compared,** such as 1.4 blocks for a cow. The result stays within half to double of the creature's own.
+- **Real sizes and speeds are compared,** such as 1.4 blocks for a cow. A speed stays within half to double of the creature's own, and a size within the limits of its layer.
 - **Growing and shrinking are equally likely.** The guess says how much the size changes, and a coin says in which direction. A zombie that is mistaken for something half as tall becomes half or double its size. Without the coin, tall creatures would nearly always shrink and short ones nearly always grow, because most others are shorter or taller than they are. The whole creature changes: skin, model and hitbox.
 - **A value outside the limits never changes and is never taken over,** so wardens and withers keep their health and nobody gets it from them.
 - **Voices and drops are nearly always wrong,** because hardly two creatures share them. A cow that lost its voice sounds like the animal most similar to a cow.
@@ -35,6 +35,23 @@ A few things follow from this:
 - **A voice is the ambient, hurt and death sound.** Warnings, such as a creeper's hiss, always stay. A creature that never made an ambient sound doesn't start to.
 - **A loot table keeps its own conditions,** so some tables give nothing to another creature. A table that a data pack or command gave to one creature is left alone.
 - **What shearing gives** doesn't change yet.
+
+### Giants and dwarfs
+
+The deeper the layer, the further a size can go. The limit doubles about every 100 layers:
+
+| Layer | Smallest | Largest |
+|---|---|---|
+| 1 | 1/2 | 2 times |
+| 100 | 1/4 | 4 times |
+| 200 | 1/8 | 8 times |
+| 300 and below | 1/16 | 16 times |
+
+- **Extremes stay special.** Some kinds in layer 300 are more than eight times or less than an eighth of their size, but most are in between.
+- **Giants need room.** A mob starts at no more than double its size. Every 5 seconds it grows as far as there is room around it, until it has its full size or is 32 blocks long. In a hallway it stays small, and in a village's hall it becomes a giant. It never shrinks back.
+- **Giants step over what is in their way.** The larger they are, the higher they can step.
+- **Giants find their way** as if they were at most 5 blocks large, because the search for a path takes much longer for large bodies. They can get stuck between houses.
+- **A copy grows again.** A giant that comes along with a [build](player-builds.md#mobs) starts small in its new layer.
 
 ## Versions
 
@@ -66,12 +83,13 @@ To see a creature of any layer anywhere, summon it with its version:
 |---|---|
 | `VersionedEntity`, `EntityVersions` | Every entity's version: at birth, from an item, when saved and loaded |
 | `CreatureGenes`, `BodyGene` | The genes, their limits, and how each changes the game's attributes |
+| `SizeRange`, `CreatureGrowth` | How large a mob of a layer can be, and how it grows into its room |
 | `Voice`, `Cry`, `Utterance` | A creature's three sounds, which of them a sound is, and one sound with its pitch |
 | `CreatureRules`, `LayerCreatures` | What changed for one creature, and for all creatures of one version |
 | `CreatureBehaviours` | Called by the mixins for bodies, sounds and drops |
 | `LootVersions` | Finds the version of whatever is dropping loot |
 
-**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so clients don't compute them. They use a creature's version for [right-clicks](dna-use.md#how-it-is-built) and for [looks](dna-looks.md#how-it-is-built). The modifiers aren't saved. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
+**Bodies are attribute modifiers** called `backrooms:mutated`. The game sends attributes to clients by itself, so clients don't compute them. They use a creature's version for [right-clicks](dna-use.md#how-it-is-built) and for [looks](dna-looks.md#how-it-is-built). The modifiers aren't saved, except `backrooms:room`, which says how far a giant has grown. They are computed again when the creature loads, before its health is read, so health above the vanilla maximum survives.
 
 **The version that is active on the thread** also decides the version of new entities. While a creature from elsewhere ticks, its version is active, as with [fire and fluids](dna-fire-and-fluids.md#how-it-is-built). A creature that is at home needs no active version.
 
@@ -85,4 +103,5 @@ A tick takes about 10 ns longer for a creature that is at home and 120 to 160 ns
 - Creatures that move by jumping or swimming in their own way, such as slimes, squids and rabbits, follow the speed gene only partly or not at all.
 - Reinforcements that a zombie calls while a player hits it have the ordinary version of the place.
 - A boat, minecart, armor stand, painting or item frame gives back an item without a version. The same goes for a wither's nether star.
+- Twenty-four giants in one hall took about 4 ms more per tick.
 - A creature that grew can get stuck where it used to fit, and its head can stick into the ceiling.

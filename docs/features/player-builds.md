@@ -1,6 +1,6 @@
 # Player builds
 
-Every block a player places is remembered, and the [layer](layers.md) below copies it to the same coordinates, together with the [mobs](#mobs) that live there. This is the second half of points of interest. The first half is [copied structures](copies.md).
+Every block a player places is remembered, and the [layer](layers.md) below copies it to the same coordinates, or [near them](wear.md) in deep layers, together with the [mobs](#mobs) that live there. This is the second half of points of interest. The first half is [copied structures](copies.md).
 
 ## What counts as placed
 
@@ -18,6 +18,7 @@ Not tracked yet: the head of an extended piston, so extended pistons are copied 
 - **From the nearest visited layer above.** Layer 9 copies from layer 2 if layers 3 to 8 were never visited at that place. If nobody has been in any layer there, it copies from the Overworld. A layer that was visited before the build existed counts as visited, so nothing from higher up passes through it.
 - **Copies count as placed**, so they carry on into the next layer down.
 - **Contents come along.** Chests keep their items, signs their text. The items get the version of the layer that copies them, see [DNA](dna.md). So do bees inside a hive.
+- **Builds wear down.** In deep layers a build is lower, and some of its blocks are out of place, see [Wear](wear.md). A build copied from layer 100 to layer 300 only gets the wear between the two.
 - **Fluids flow and fire burns.** A copied water or lava source, waterlogged blocks included, starts flowing as soon as the layer chunk is loaded, and copied fire starts burning.
 - **Fire is only copied on a placed block.** A fire lit on natural ground would stand on the layer's wooden hallway floor and could burn down a large part of the layer. A fire on a placed block, such as a netherrack fireplace, is copied together with what it stands on.
 - **The lowest and highest block of the world are skipped**, because they are the layer's bedrock.
@@ -83,6 +84,7 @@ In the same step `CopiedWorkplaces` registers copied beds, workstations, bells a
 
 ## Known limits
 
+- Where a build gets lower, two chests above each other can become one. Only the contents of the lower one stay.
 - Chunks are copied one by one. A mob that walks into the next chunk between two copies can turn up twice or not at all.
 - A copied trader's trades don't mutate, only their goods.
 - A copied pen on natural ground has no floor, so its animals stand below it and can walk away.

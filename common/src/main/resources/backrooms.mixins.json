@@ -59,6 +59,7 @@
     "dna.LootTableMixin",
     "dna.MilkedMobMixin",
     "dna.MobMixin",
+    "dna.NodeEvaluatorMixin",
     "dna.PistonBaseBlockMixin",
     "dna.PlayerChunkSenderMixin",
     "dna.PlayerMixin",

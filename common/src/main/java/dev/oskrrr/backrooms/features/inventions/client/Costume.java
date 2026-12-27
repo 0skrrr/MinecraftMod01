@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -34,6 +35,7 @@ record Costume(LivingEntity body) {
 
     private void imitate(InventedCreature wearer) {
         ((VersionedEntity) body).backrooms$rememberVersion(EntityVersions.of(wearer));
+        body.getAttribute(Attributes.SCALE).setBaseValue(wearer.getAttributeValue(Attributes.SCALE));
         body.setId(wearer.getId());
         body.setPos(wearer.position());
         body.xo = wearer.xo;

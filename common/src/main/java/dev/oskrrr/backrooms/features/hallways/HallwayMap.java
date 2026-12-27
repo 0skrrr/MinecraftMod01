@@ -67,7 +67,7 @@ public final class HallwayMap {
         };
     }
 
-    private Optional<Integer> hallGroundAt(int x, int z) {
+    Optional<Integer> hallGroundAt(int x, int z) {
         return sites.stream().filter(site -> site.coversColumn(x, z)).findFirst().map(site -> site.groundY(x, z));
     }
 
@@ -91,7 +91,7 @@ public final class HallwayMap {
         return hallAt(cellX, storey, cellZ).isPresent() || isSealed(cellX, storey, cellZ);
     }
 
-    private boolean isSealed(int cellX, int storey, int cellZ) {
+    boolean isSealed(int cellX, int storey, int cellZ) {
         return sites.stream().anyMatch(site -> site.isSealed(cellX, storey, cellZ));
     }
 }

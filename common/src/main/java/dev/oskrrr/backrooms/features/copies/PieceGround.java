@@ -20,8 +20,12 @@ record PieceGround(BoundingBox box, int y) {
         }
         return start.getPieces().stream()
                 .filter(PieceGround::isRigid)
-                .map(piece -> new PieceGround(piece.getBoundingBox(), piece.getBoundingBox().minY() + groundLevelOf(piece) - 1))
+                .map(PieceGround::of)
                 .toList();
+    }
+
+    static PieceGround of(StructurePiece piece) {
+        return new PieceGround(piece.getBoundingBox(), piece.getBoundingBox().minY() + groundLevelOf(piece) - 1);
     }
 
     static double blend(List<PieceGround> pieces, int x, int z, double terrainY) {
@@ -38,7 +42,7 @@ record PieceGround(BoundingBox box, int y) {
         return Math.hypot(outsideX, outsideZ);
     }
 
-    private static boolean isRigid(StructurePiece piece) {
+    static boolean isRigid(StructurePiece piece) {
         return !(piece instanceof PoolElementStructurePiece element)
                 || element.getElement().getProjection() == StructureTemplatePool.Projection.RIGID;
     }

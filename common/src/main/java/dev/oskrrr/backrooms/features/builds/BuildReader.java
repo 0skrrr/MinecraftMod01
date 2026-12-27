@@ -2,7 +2,10 @@ package dev.oskrrr.backrooms.features.builds;
 
 import dev.oskrrr.backrooms.Constants;
 import dev.oskrrr.backrooms.features.dna.CopiedData;
+import dev.oskrrr.backrooms.features.hallways.HallwayGrid;
 import dev.oskrrr.backrooms.features.layers.Layers;
+import dev.oskrrr.backrooms.features.wear.BlockWear;
+import dev.oskrrr.backrooms.features.wear.Wear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -26,11 +29,11 @@ public final class BuildReader {
         this.builds = builds;
     }
 
-    public FoundBuild readFor(ServerLevel layer, ChunkPos chunk) {
+    public FoundBuild readFor(ServerLevel layer, ChunkPos chunk, BlockWear.GroundLevel ground) {
         int number = Layers.numberOf(layer);
         BuildSpace space = new BuildSpace(builds, number);
         if (!space.isNear(chunk)) {
-            return new FoundBuild(List.of(), List.of());
+            return FoundBuild.NONE;
         }
         PlacedBlocks placed = builds.sourceFor(number, chunk).map(WorldBuilds.Source::placed).orElseGet(PlacedBlocks::new);
         SourceWorld above = new SourceWorld(layer, builds.sourceLayerFor(number, chunk).orElse(Layers.OVERWORLD));
@@ -38,8 +41,11 @@ public final class BuildReader {
         Optional<SerializableChunkData> saved = mayHoldCopies
                 ? orSkip("chunk", above, chunk, () -> above.chunkAt(chunk), Optional.empty())
                 : Optional.empty();
-        return new FoundBuild(
-                orSkip("blocks", above, chunk, () -> saved.map(data -> blocksOf(data, placed, above)).orElse(List.of()), List.of()),
+        Wear wear = new Wear(layer.getSeed(), above.number(), number);
+        List<StructureBlockInfo> original =
+                orSkip("blocks", above, chunk, () -> saved.map(data -> blocksOf(data, placed, above)).orElse(List.of()), List.of());
+        return FoundBuild.of(
+                BlockWear.of(wear, original).flatten(ground).drift(BuildReader::staysInRoom).spread().turn(),
                 orSkip("mobs", above, chunk, () -> mobsOf(saved, space, above, chunk), List.of()));
     }
 
@@ -71,6 +77,12 @@ public final class BuildReader {
     private static BlockState withoutPistonHead(BlockState state) {
         boolean isPiston = state.is(Blocks.PISTON) || state.is(Blocks.STICKY_PISTON);
         return isPiston ? state.setValue(BlockStateProperties.EXTENDED, false) : state;
+    }
+
+    static boolean staysInRoom(BlockPos pos, BlockPos target) {
+        int floorY = HallwayGrid.floorY(HallwayGrid.storeyAt(pos.getY()));
+        int height = target.getY() - floorY;
+        return target.getY() == pos.getY() || (height > 0 && height < HallwayGrid.ROOM_HEIGHT);
     }
 
     static boolean isCopied(StructureBlockInfo block, PlacedBlocks placed) {
