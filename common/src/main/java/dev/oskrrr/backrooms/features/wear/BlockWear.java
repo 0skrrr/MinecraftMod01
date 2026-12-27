@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -180,6 +181,7 @@ public final class BlockWear {
 
     private static boolean isTiedSideways(BlockState state) {
         return state.hasProperty(BlockStateProperties.BED_PART)
+                || state.getBlock() instanceof AttachedStemBlock
                 || (state.hasProperty(BlockStateProperties.CHEST_TYPE) && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE);
     }
 

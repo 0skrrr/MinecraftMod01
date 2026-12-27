@@ -131,6 +131,26 @@ class BlockWearTest {
     }
 
     @Test
+    void aStemStaysOnItsFieldAndKeepsPointingAtItsFruit() {
+        BlockState stem = Blocks.ATTACHED_MELON_STEM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+        List<StructureBlockInfo> field = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 15, 0, 15)) {
+            boolean isStem = pos.getX() % 2 == 0;
+            field.add(block(pos.getX(), 1, pos.getZ(), isStem ? Blocks.FARMLAND : Blocks.DIRT));
+            field.add(isStem
+                    ? new StructureBlockInfo(new BlockPos(pos.getX(), GROUND + 2, pos.getZ()), stem, null)
+                    : block(pos.getX(), 2, pos.getZ(), Blocks.MELON));
+        }
+        Map<BlockPos, WornBlock> after = BlockWear.of(layer(1000), field).drift((_, _) -> true).spread().turn().blocks();
+        for (BlockPos pos : BlockPos.betweenClosed(0, GROUND + 1, 0, 15, GROUND + 1, 15)) {
+            if (pos.getX() % 2 == 0) {
+                assertTrue(after.get(pos).state().is(Blocks.FARMLAND));
+                assertEquals(stem, after.get(pos.above()).state());
+            }
+        }
+    }
+
+    @Test
     void aTorchStaysOnItsWall() {
         BlockState torch = Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
         assertTrue(Support.isGivenFrom(Direction.NORTH, torch));
